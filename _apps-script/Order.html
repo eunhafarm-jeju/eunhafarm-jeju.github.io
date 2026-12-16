@@ -84,6 +84,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .bar .big{width:auto;padding:0 22px}
 #err{color:var(--bad);font-size:14px;margin:8px 0 0}
 #done{display:none}
+body.emb>header{display:none}body.emb main{margin-top:12px}
 table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:var(--soft)}.scroll{overflow-x:auto}
 #done pre{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font:14px/1.6 "Noto Sans KR",sans-serif;max-height:420px;overflow:auto}
 .acts{display:grid;gap:10px;margin-top:12px}
@@ -162,6 +163,9 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <div class="bar" id="bar"><div class="in"><div class="t">합계<b id="barTot">0원</b></div><button type="submit" form="f" class="big" id="sendBtn">주문하기</button></div></div>
 
 <script>
+// 직원 사이트 안에 들어가 있을 때: 서버 호출은 바깥 페이지(직원 사이트)의 연결을 써요
+const EMB=window.parent!==window&&!!(function(){try{return window.parent.staffPhoneDone}catch(e){return null}})();
+if(EMB){try{if(!window.google)window.google=window.parent.google}catch(e){}document.body.classList.add("emb")}
 {
 const CFG=<?!= cfgJson ?>;
 const P=CFG.products;
@@ -312,6 +316,7 @@ $("#f").addEventListener("submit",e=>{
   $("#payChk").hidden=MODE!=="onsite";$("#payChk").classList.remove("ok");$("#payState").textContent="결제 확인 전";
   $("#f").style.display="none";$("#bar").style.display="none";$("#done").style.display="block";window.scrollTo(0,0);
   try{localStorage.removeItem("gyulOrder_"+CFG.mode)}catch(e){}
+  if(EMB)try{window.parent.staffPhoneDone(r.no)}catch(e){}
   if(MODE==="onsite")poll(r.no);
  }).withFailureHandler(er=>{btn.disabled=false;btn.textContent="주문하기";$("#err").textContent="주문을 보내지 못했어요. "+(er&&er.message||"잠시 뒤 다시 눌러주세요.")}).submitOrder(payload);
 });
