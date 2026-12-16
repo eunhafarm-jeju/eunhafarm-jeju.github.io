@@ -148,7 +148,7 @@ function showPhone(on){
  if(on){tab="전화·문자";draw()}
  try{localStorage.setItem("staffPhoneOpen",on?"1":"")}catch(e){}
 }
-try{if(localStorage.getItem("staffPhoneOpen")==="1")setTimeout(()=>showPhone(true),0)}catch(e){}
+try{if(window.PG_DRAFT||localStorage.getItem("staffPhoneOpen")==="1")setTimeout(()=>showPhone(true),0)}catch(e){}
 $("#phoneOpen").onclick=()=>{$("#phoneMsg").hidden=true;showPhone(true)};
 $("#phoneClose").onclick=()=>showPhone(false);
 window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 아래 '전화·문자' 목록에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;$("#phoneP").scrollIntoView({block:"start"});tab="전화·문자";load()};

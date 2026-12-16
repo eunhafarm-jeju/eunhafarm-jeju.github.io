@@ -47,8 +47,10 @@ body.pgwide main{max-width:1320px}
 #pgPc{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
 #pgPc .in{background:#fff;border-radius:14px;width:min(520px,100%);height:min(600px,90vh);display:flex;flex-direction:column;overflow:hidden}
 #pgPc .hd{display:flex;align-items:center;padding:8px 12px}#pgPc .hd b{flex:1}#pgPc #pgPcBox{flex:1}
+#pg .draft{display:flex;align-items:center;gap:10px;background:#fff6d6;border:1.5px solid #f0d58a;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:700}#pg .draft span{flex:1}#pg .draft button{background:#fff;border:1.5px solid var(--ink);font-weight:700;min-height:40px}
 </style>
 <div id="pg">
+<div class="draft" id="pgDraft" hidden><span>작성 중이던 내용을 불러왔어요.</span><button type="button" id="pgNew">새로 쓰기</button></div>
 <div class="sbox">
 <label for="pgPaste">문자·카톡 내용 붙여넣기 (자동으로 채워요. 채운 뒤 꼭 확인해 주세요)</label>
 <div class="pastebar"><textarea id="pgPaste" aria-label="문자·카톡 내용"></textarea><div class="pbtns"><button type="button" id="pgClip">붙여넣기</button><button type="button" id="pgFill">자동으로 채우기</button></div></div>
@@ -76,7 +78,7 @@ const plabel=p=>`${p.variety} ${p.weight} ${p.size} ${p.pack}`;
 const newRow=(o)=>Object.assign({self:false,name:"",phone:"",raw:"",addr:"",zip:"",addr2:"",memo:"",prod:0,sizeEtc:"",qty:1,ok:false},o||{});
 let R=[newRow()],warned=false;
 const KEY="gyulGrid";
-try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.rows&&d.rows.length){R=d.rows.map(r=>newRow({...r,busy:false,cands:null}));for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).value=d[k]||"";$("#pgPaySame").checked=d.paySame!==false}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.rows&&d.rows.length){const has=d.Sn||d.Sp||d.Note||d.rows.some(r=>r.name||r.phone||r.raw||r.addr||r.memo);if(has){window.PG_DRAFT=true;setTimeout(()=>{$("#pgDraft").hidden=false},0)}R=d.rows.map(r=>newRow({...r,busy:false,cands:null}));for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).value=d[k]||"";$("#pgPaySame").checked=d.paySame!==false}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({rows:R.map(r=>({...r,busy:false,cands:null})),Sn:$("#pgSn").value,Sp:$("#pgSp").value,Pay:$("#pgPay").value,Note:$("#pgNote").value,paySame:$("#pgPaySame").checked}))}catch(e){}};
 const syncPay=()=>{const on=$("#pgPaySame").checked;$("#pgPay").disabled=on;if(on)$("#pgPay").value=$("#pgSn").value};
 const COLS=["name","phone","raw","addr","addr2","prod","qty","memo"];
@@ -247,6 +249,7 @@ $("#pgClip").onclick=async()=>{
  catch(e){$("#pgPaste").focus();$("#pgPmsg").textContent="여기서는 버튼으로 붙여넣기가 안 돼요. 위 칸을 누르고 Ctrl+V(휴대폰은 길게 눌러 붙여넣기) 하면 바로 채워져요."}
 };
 $("#pgPaste").addEventListener("paste",()=>setTimeout(()=>{if($("#pgPaste").value.trim())$("#pgFill").click()},0));
+$("#pgNew").onclick=()=>{R=[newRow()];for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).value="";$("#pgPaste").value="";$("#pgPmsg").textContent="";$("#pgErr").textContent="";$("#pgPaySame").checked=true;syncPay();try{localStorage.removeItem(KEY)}catch(e){}$("#pgDraft").hidden=true;warned=false;render()};
 $("#pgSave").onclick=()=>{
  const err=m=>{$("#pgErr").textContent=m};err("");
  const sn=$("#pgSn").value.trim(),sp=$("#pgSp").value.trim();syncPay();
@@ -270,7 +273,7 @@ $("#pgSave").onclick=()=>{
  google.script.run.withSuccessHandler(res=>{
   b.disabled=false;b.textContent="주문 저장";warned=false;
   R=[newRow()];for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).value="";$("#pgPaste").value="";$("#pgPmsg").textContent="";$("#pgPaySame").checked=true;syncPay();
-  try{localStorage.removeItem(KEY)}catch(e){}render();
+  try{localStorage.removeItem(KEY)}catch(e){}$("#pgDraft").hidden=true;render();
   if(window.staffPhoneDone)window.staffPhoneDone(res.no,res.boxes,res.total);
  }).withFailureHandler(er=>{b.disabled=false;b.textContent="주문 저장";err("저장하지 못했어요. "+(er&&er.message||""))}).submitOrder(payload);
 };
