@@ -1,14 +1,14 @@
 <style>
 #pg .sbox{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 #pg .srow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 2fr;gap:10px;align-items:end}
-@media(max-width:900px){#pg .srow{grid-template-columns:1fr 1fr}#pg .srow>div:last-child{grid-column:1/-1}#pg .pastebar{flex-direction:column;align-items:stretch}#pg .pastebar textarea{height:90px}#pg .pastebar button{height:48px}}
+@media(max-width:900px){#pg .srow{grid-template-columns:1fr 1fr}#pg .srow>div:last-child{grid-column:1/-1}#pg .pastebar{flex-direction:column;align-items:stretch}#pg .pastebar textarea{height:90px}#pg .pastebar .pbtns{flex-direction:row;width:100%}#pg .pbtns button{flex:1 1 0;min-width:0;min-height:48px}#pg .foot2 .save{width:100%}}
 #pg label{display:block;font-size:13px;color:var(--sub);margin-bottom:2px}
 #pg .srow input{width:100%}
 #pg .chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);white-space:nowrap}
 #pg .chk input{width:20px;height:20px;min-height:0}
 #pg textarea{width:100%;font:15px inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
 #pg .pastebar{display:flex;gap:8px;align-items:flex-start}#pg .pastebar textarea{flex:1;height:64px;resize:vertical}
-#pg .pastebar button{background:var(--ink);color:#fff;border:0;font-weight:700;height:64px}
+#pg .pbtns{display:flex;flex-direction:column;gap:6px}#pg .pastebar button{background:var(--ink);color:#fff;border:0;font-weight:700;min-height:40px;padding:0 16px}#pg #pgClip{background:var(--or);color:#fff}
 #pg .pmsg{font-size:13px;color:var(--sub);margin:4px 0 0}
 #pg .grid{}
 #pg .gh{display:none}
@@ -37,11 +37,21 @@ body.pgwide main{max-width:1320px}
  #pg .r .n{text-align:left;padding:0}
  #pg .amt{padding-top:28px}#pg .rb{padding-top:0}
 }
+#pg .foot2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 10px}
+#pg .foot2 .add{background:#fff;border:2px solid var(--line);font-weight:700;min-height:48px}
+#pg .foot2 .tot{margin-left:auto;font-size:22px;font-weight:700;color:var(--orD)}
+#pg .foot2 .save{background:var(--leaf);color:#fff;border:0;font-weight:700;font-size:17px;min-width:170px;min-height:52px}
+#pg .err{color:var(--bad);font-weight:700;width:100%;margin:0}
+#pg .tip{font-size:14px;color:var(--sub);margin:8px 2px 10px}
+#pg .pbtns button{white-space:nowrap}
+#pgPc{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+#pgPc .in{background:#fff;border-radius:14px;width:min(520px,100%);height:min(600px,90vh);display:flex;flex-direction:column;overflow:hidden}
+#pgPc .hd{display:flex;align-items:center;padding:8px 12px}#pgPc .hd b{flex:1}#pgPc #pgPcBox{flex:1}
 </style>
 <div id="pg">
 <div class="sbox">
 <label for="pgPaste">문자·카톡 내용 붙여넣기 (자동으로 채워요. 채운 뒤 꼭 확인해 주세요)</label>
-<div class="pastebar"><textarea id="pgPaste" aria-label="문자·카톡 내용"></textarea><button type="button" id="pgFill">자동으로 채우기</button></div>
+<div class="pastebar"><textarea id="pgPaste" aria-label="문자·카톡 내용"></textarea><div class="pbtns"><button type="button" id="pgClip">붙여넣기</button><button type="button" id="pgFill">자동으로 채우기</button></div></div>
 <p class="pmsg" id="pgPmsg"></p>
 </div>
 <div class="sbox"><div class="srow">
@@ -232,6 +242,11 @@ $("#pgFill").onclick=()=>{
  const miss=[];if(!o.sName)miss.push("보내는 분");if(!o.sPhone)miss.push("보내는 분 연락처");
  $("#pgPmsg").textContent=`${R.length}줄을 채웠어요.`+(miss.length?` 직접 확인할 칸: ${miss.join(", ")}`:" 품목과 수량을 확인해 주세요.");
 };
+$("#pgClip").onclick=async()=>{
+ try{const t=await navigator.clipboard.readText();if(!t||!t.trim())throw 0;$("#pgPaste").value=t;$("#pgFill").click()}
+ catch(e){$("#pgPaste").focus();$("#pgPmsg").textContent="여기서는 버튼으로 붙여넣기가 안 돼요. 위 칸을 누르고 Ctrl+V(휴대폰은 길게 눌러 붙여넣기) 하면 바로 채워져요."}
+};
+$("#pgPaste").addEventListener("paste",()=>setTimeout(()=>{if($("#pgPaste").value.trim())$("#pgFill").click()},0));
 $("#pgSave").onclick=()=>{
  const err=m=>{$("#pgErr").textContent=m};err("");
  const sn=$("#pgSn").value.trim(),sp=$("#pgSp").value.trim();syncPay();

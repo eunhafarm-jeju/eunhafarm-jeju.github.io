@@ -49,6 +49,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 [hidden]{display:none!important}
 @media(max-width:600px){header b{flex:1 1 100%}header a,header button{padding:6px 10px;font-size:13px}}
 .newo{width:100%;border:0;cursor:pointer}
+#phoneP{border-bottom:3px solid var(--line);padding-bottom:6px;margin-bottom:16px}
 #phoneP .phead{display:flex;align-items:center;gap:10px;margin-bottom:8px}#phoneP .phead b{flex:1;font-size:18px}
 #phoneP .phead button{background:var(--card);border:2px solid var(--line);font-weight:700}
 .pok{background:#e3f3e6;color:var(--leaf);font-weight:700;border-radius:10px;padding:10px 14px;margin-bottom:8px}
@@ -66,6 +67,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 </section>
 <section id="app" hidden>
 <button type="button" class="newo" id="phoneOpen">+ 전화·문자 주문 넣기</button>
+<div id="phoneP" hidden><div class="phead"><b>전화·문자 주문 넣기</b><button type="button" id="phoneClose">접기 ▲</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
 <div id="listArea">
 <div class="tabs" id="tabs"></div>
 <div class="bar">
@@ -78,7 +80,6 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <div id="list"></div>
 <p class="empty" id="upd"></p>
 </div>
-<div id="phoneP" hidden><div class="phead"><b>전화·문자 주문 넣기</b><button type="button" id="phoneClose">← 주문 목록으로</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
 </section>
 </main>
 <script>
@@ -143,13 +144,14 @@ $("#list").addEventListener("click",async e=>{
 });
 // 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안의 표에서 바로 입력
 function showPhone(on){
- $("#listArea").hidden=on;$("#phoneOpen").hidden=on;$("#phoneP").hidden=!on;document.body.classList.toggle("pgwide",on);
- if(!on){tab="전화·문자";load()}
- window.scrollTo(0,0);
+ $("#phoneOpen").hidden=on;$("#phoneP").hidden=!on;document.body.classList.toggle("pgwide",on);
+ if(on){tab="전화·문자";draw()}
+ try{localStorage.setItem("staffPhoneOpen",on?"1":"")}catch(e){}
 }
+try{if(localStorage.getItem("staffPhoneOpen")==="1")setTimeout(()=>showPhone(true),0)}catch(e){}
 $("#phoneOpen").onclick=()=>{$("#phoneMsg").hidden=true;showPhone(true)};
 $("#phoneClose").onclick=()=>showPhone(false);
-window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 목록 '전화·문자' 탭에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;window.scrollTo(0,0);tab="전화·문자";load()};
+window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 아래 '전화·문자' 목록에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;$("#phoneP").scrollIntoView({block:"start"});tab="전화·문자";load()};
 if(PIN)login(PIN);
 }
 </script>
