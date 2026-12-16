@@ -195,9 +195,10 @@ function readSettings_() {
     if (k === '품종' && String(r[1]).trim() === '무게') pRow = i;
     else if (pRow < 0 && k) kv[k] = r[1];
   });
-  const products = [];
+  const products = [], inv = {};
   if (pRow >= 0) for (let i = pRow + 1; i < vals.length; i++) {
     const r = vals[i]; if (!String(r[0]).trim()) break;
+    inv[[r[0], r[1], r[2], r[3]].map(v => String(v).trim()).join('|')] = String(r[6] == null ? '' : r[6]).trim();
     if (!String(r[1]).trim() || !(Number(r[4]) > 0)) continue;
     if (String(r[5]).trim().toUpperCase() === 'X') continue;
     products.push({ variety: String(r[0]).trim(), weight: String(r[1]).trim(), size: String(r[2]).trim(), pack: String(r[3]).trim(), price: Number(r[4]) || 0 });
@@ -206,14 +207,14 @@ function readSettings_() {
   return {
     farm: str('농장 이름'), phones: [str('농장 연락처1'), str('농장 연락처2')].filter(String), addr: str('농장 주소'),
     bank: str('입금 은행'), account: str('계좌번호'), holder: str('예금주'), courier: str('택배사'),
-    notice: str('주문서 안내 문구'), pin: str('직원 비밀번호'), products,
+    notice: str('주문서 안내 문구'), pin: str('직원 비밀번호'), products, inv,
   };
 }
 
 /* ---------- 웹 페이지 ---------- */
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  ensureJusoRow_();
+  ensureJusoRow_(); ensureInvCol_();
   if (p.api) return api_(p);
   const cfg = readSettings_();
   if (p.page === 'staff') {
@@ -271,6 +272,32 @@ function ensureJusoRow_() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try { jusoKey_(); props.setProperty('jusoRow', '1'); } catch (err) {} finally { lock.releaseLock(); }
+}
+
+/** 설정 탭 품목표에 '송장 표기' 칸(G열)이 없으면 만들고 지금 규칙으로 채워요 (한 번만) */
+function ensureInvCol_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('invCol') === '1') return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.set);
+    const vals = s.getDataRange().getValues();
+    const h = vals.findIndex(r => String(r[0]).trim() === '품종' && String(r[1]).trim() === '무게');
+    if (h >= 0 && String((vals[h][6] == null ? '' : vals[h][6])).trim() !== '송장 표기') {
+      s.getRange(h + 1, 6).copyTo(s.getRange(h + 1, 7));
+      s.getRange(h + 1, 7).setValue('송장 표기');
+      for (let i = h + 1; i < vals.length && String(vals[i][0]).trim(); i++) {
+        const size = String(vals[i][2]).trim();
+        const v = size === '혼합' ? '' : size === '기타' ? '(직접입력)' : /^작은/.test(size) ? '(2)' : '(' + size + ')';
+        s.getRange(i + 1, 6).copyTo(s.getRange(i + 1, 7), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+        s.getRange(i + 1, 7).setNumberFormat('@').setValue(v);
+      }
+      s.setColumnWidth(7, 110);
+      s.getRange(h + 1, 7).setNote("롯데 송장 품목명에서 무게 뒤에 붙는 글자예요. 예: (2) → 조생귤 10kg(2). 비워두면 아무것도 안 붙어요. (직접입력)은 주문서에 적은 숫자로 바뀌어요.");
+    }
+    props.setProperty('invCol', '1');
+  } catch (err) {} finally { lock.releaseLock(); }
 }
 
 function cleanAddr_(raw) {
@@ -464,14 +491,20 @@ function staffSetFinal(pin, no, finalAmt) {
   });
 }
 
+/** 품목표에 '송장 표기' 칸이 있으면(값이 하나라도 있으면) 빈칸도 '아무것도 안 붙임'으로 봐요 */
+function cfgHasInvCol_(cfg) { return !!cfg.inv && Object.keys(cfg.inv).some(k => cfg.inv[k]); }
+
 /** 주문 한 줄을 롯데택배 양식 한 줄로 */
 function invRow_(cfg, r) {
   const ph = x => fmtPhone_(x, ' ');
   const self = r[C['본인수령']] === 'Y';
   let size = String(r[C['사이즈']]);
+  const typed = size.indexOf('기타:') === 0 ? size.slice(3).replace(/\s*번$/, '') : '';
+  const key = [r[C['품종']], r[C['무게']], typed ? '기타' : size, r[C['포장']]].map(v => String(v).trim()).join('|');
+  const mark = cfg.inv && Object.prototype.hasOwnProperty.call(cfg.inv, key) ? cfg.inv[key] : null;
   size = size.indexOf('기타:') === 0 ? size.slice(3).replace(/\s*번$/, '') : size;
   if (/^작은\s*사이즈$|^작은$|^소$/.test(size)) size = '2';   // 작은사이즈는 송장에 10kg(2)처럼
-  const item = r[C['품종']] + ' ' + r[C['무게']] + (size && size !== '혼합' ? '(' + size + ')' : '');
+  const item = r[C['품종']] + ' ' + r[C['무게']] + (mark != null && (mark || cfgHasInvCol_(cfg)) ? mark.replace('직접입력', typed) : (size && size !== '혼합' ? '(' + size + ')' : ''));
   return [self ? cfg.farm : String(r[C['보내는분']]), self ? ph(cfg.phones[0] || '') : ph(r[C['보내는분연락처']]), self ? ph(cfg.phones[1] || '') : '',
     cfg.addr, r[C['받는분']] + ' 님', ph(r[C['받는분연락처']]), '', (r[C['주소']] + ' ' + r[C['상세주소']]).trim(), item, Number(r[C['수량']]), String(r[C['배송메모']])];
 }
