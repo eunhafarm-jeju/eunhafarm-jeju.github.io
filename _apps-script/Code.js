@@ -213,6 +213,7 @@ function readSettings_() {
 /* ---------- 웹 페이지 ---------- */
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  ensureJusoRow_();
   if (p.api) return api_(p);
   const cfg = readSettings_();
   if (p.page === 'staff') {
@@ -257,6 +258,15 @@ function jusoKey_() {
     s.getRange(pinRow + 1, 2).setBackground('#fff6d6');
   }
   return '';
+}
+
+/** 웹앱이 열릴 때 한 번만 확인해서 '주소 API 키' 칸이 없으면 만들어요 (동시에 열려도 한 줄만) */
+function ensureJusoRow_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('jusoRow') === '1') return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try { jusoKey_(); props.setProperty('jusoRow', '1'); } catch (err) {} finally { lock.releaseLock(); }
 }
 
 function cleanAddr_(raw) {
