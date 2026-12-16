@@ -66,8 +66,8 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <p id="lmsg" style="color:var(--bad)"></p>
 </section>
 <section id="app" hidden>
-<button type="button" class="newo" id="phoneOpen">+ 전화·문자 주문 넣기</button>
-<div id="phoneP" hidden><div class="phead"><b>전화·문자 주문 넣기</b><button type="button" id="phoneClose">접기 ▲</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
+<button type="button" class="newo" id="phoneOpen">+ 직접 주문 작성</button>
+<div id="phoneP" hidden><div class="phead"><b>직접 주문 작성</b><button type="button" id="phoneClose">접기 ▲</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
 <div id="listArea">
 <div class="tabs" id="tabs"></div>
 <div class="bar">
@@ -88,6 +88,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
 const TYPES=["일반","현장","단체","전화·문자"];
+const TLABEL={"전화·문자":"직접 작성"};
 let PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null;
 try{PIN=sessionStorage.getItem("staffPin")||""}catch(e){}
 const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
@@ -107,7 +108,7 @@ async function load(){
 }
 $("#refresh").onclick=load;
 function draw(){
- $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${t} 주문<span class="cnt">${ORD.filter(o=>o.type===t&&o.status!=="완료").length||""}</span></button>`).join("");
+ $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${TLABEL[t]||t} 주문<span class="cnt">${ORD.filter(o=>o.type===t&&o.status!=="완료").length||""}</span></button>`).join("");
  const q=$("#q").value.trim();
  const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done")===(o.status==="완료"))&&(!q||[o.no,o.sn,o.payer,o.grp,o.note,...o.lines.map(l=>l.rn)].join(" ").includes(q)));
  $("#list").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":"주문이 없어요."}</p>`;
@@ -151,7 +152,7 @@ function showPhone(on){
 try{if(window.PG_DRAFT||localStorage.getItem("staffPhoneOpen")==="1")setTimeout(()=>showPhone(true),0)}catch(e){}
 $("#phoneOpen").onclick=()=>{$("#phoneMsg").hidden=true;showPhone(true)};
 $("#phoneClose").onclick=()=>showPhone(false);
-window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 아래 '전화·문자' 목록에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;$("#phoneP").scrollIntoView({block:"start"});tab="전화·문자";load()};
+window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 아래 '직접 작성' 목록에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;$("#phoneP").scrollIntoView({block:"start"});tab="전화·문자";load()};
 if(PIN)login(PIN);
 }
 </script>

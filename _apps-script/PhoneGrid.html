@@ -1,9 +1,9 @@
 <style>
 #pg .sbox{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-#pg .srow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 2fr;gap:10px;align-items:end}
-@media(max-width:900px){#pg .srow{grid-template-columns:1fr 1fr}#pg .srow>div:last-child{grid-column:1/-1}#pg .pastebar{flex-direction:column;align-items:stretch}#pg .pastebar textarea{height:90px}#pg .pastebar .pbtns{flex-direction:row;width:100%}#pg .pbtns button{flex:1 1 0;min-width:0;min-height:48px}#pg .foot2 .save{width:100%}}
+#pg .srow{display:grid;grid-template-columns:9.5em 10.5em 9em auto minmax(12em,1fr);gap:12px;align-items:end}
+@media(max-width:820px){#pg .srow{grid-template-columns:1fr 1fr}#pg .srow>div:last-child{grid-column:1/-1}#pg .pastebar{flex-direction:column;align-items:stretch}#pg .pastebar textarea{height:90px}#pg .pastebar .pbtns{flex-direction:row;width:100%}#pg .pbtns button{flex:1 1 0;min-width:0;min-height:48px}#pg .foot2 .save{width:100%}}
 #pg label{display:block;font-size:13px;color:var(--sub);margin-bottom:2px}
-#pg .srow input{width:100%}
+#pg .srow input{width:100%;font-size:16px;min-height:46px}
 #pg .chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);white-space:nowrap}
 #pg .chk input{width:20px;height:20px;min-height:0}
 #pg textarea{width:100%;font:15px inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
@@ -12,14 +12,18 @@
 #pg .pmsg{font-size:13px;color:var(--sub);margin:4px 0 0}
 #pg .grid{}
 #pg .gh{display:none}
-#pg .r{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));grid-template-areas:"n nm nm ph ph ad ad ad a2" "n pr pr qt am me me me rb";gap:12px 16px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
-#pg .r>div{min-width:0}
-#pg .r .n{grid-area:n;font-weight:700;color:var(--ink);font-size:18px;padding-top:24px;text-align:center}
-#pg .r .c-nm{grid-area:nm}#pg .r .c-ph{grid-area:ph}#pg .r .c-addr{grid-area:ad}#pg .r .c-addr2{grid-area:a2}
-#pg .r .c-prod{grid-area:pr}#pg .r .c-qty{grid-area:qt}#pg .r .amt{grid-area:am}#pg .r .c-memo{grid-area:me}#pg .r .rb{grid-area:rb}
+#pg .r{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:14px}
+#pg .r:focus-within{border-color:var(--or);box-shadow:0 0 0 3px #f28c1833}
+#pg .r .n{font-weight:700;color:var(--ink);font-size:18px;padding-top:26px;width:28px;text-align:center;flex:none}
+#pg .lines{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+#pg .ln{display:flex;gap:12px;align-items:flex-start}
+#pg .ln>div{min-width:0}
+#pg .w-nm{flex:0 0 9.5em}#pg .w-ph{flex:0 0 10.5em}#pg .w-ad{flex:1 1 22em}#pg .w-a2{flex:0 1 13em}
+#pg .w-pr{flex:0 0 17em}#pg .w-qt{flex:0 0 5.5em}#pg .w-am{flex:0 0 7.5em}#pg .w-me{flex:1 1 14em}#pg .w-rb{flex:0 0 auto}
 #pg .r input,#pg .r select{width:100%;min-height:46px;border:1.5px solid #e6cfb4;border-radius:8px;padding:8px 10px;font-size:16px;background:#fff;color:var(--ink)}
-#pg .r input:focus,#pg .r select:focus{border-color:var(--or);outline:2px solid var(--or);outline-offset:0}
+#pg .r input:focus,#pg .r select:focus,#pg .srow input:focus,#pg textarea:focus{border-color:var(--or);outline:2px solid var(--or);outline-offset:0;background:#fffdf8}
 #pg .r input:disabled{background:#f3ece3;color:var(--sub)}
+#pg .w-qt input{text-align:center}
 #pg .ml{display:block;font-size:13px;color:var(--sub);margin-bottom:4px;font-weight:500}
 #pg .self{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:6px;color:var(--sub);cursor:pointer}#pg .self input{width:20px;height:20px;min-height:0}
 #pg .ab{display:flex;gap:6px;margin-top:6px}#pg .ab button{flex:1;min-height:42px;font-size:15px;font-weight:700}
@@ -29,13 +33,17 @@
 #pg .res.no{background:#fff1df;color:#a24a0c}#pg .res.busy{background:#f3ece3;color:var(--sub)}
 #pg .cands{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 #pg .cands button{text-align:left;background:#fff;border:1.5px solid var(--line);min-height:40px;font-size:14px;padding:6px 10px}
-#pg .amt{font-weight:700;font-size:18px;white-space:nowrap;padding-top:30px;color:var(--orD)}
-#pg .rb{display:flex;gap:6px;padding-top:21px}#pg .rb button{flex:1;min-height:46px;padding:0 8px;font-size:14px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:var(--sub);white-space:nowrap}
+#pg .amt{font-weight:700;font-size:18px;white-space:nowrap;padding-top:30px;color:var(--orD);text-align:right}
+#pg .rb{display:flex;gap:6px;padding-top:21px}#pg .res .clr{float:right;min-height:30px;padding:0 10px;font-size:13px;background:#fff;border:1.5px solid #9cc7a6;border-radius:8px;color:#a33;font-weight:700;margin:-2px -4px 0 8px}#pg .rb button{flex:1;min-height:46px;padding:0 8px;font-size:14px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:var(--sub);white-space:nowrap}
 body.pgwide main{max-width:1320px}
-@media(max-width:999px){
- #pg .r{grid-template-columns:1fr 1fr;grid-template-areas:"n n" "nm ph" "ad ad" "a2 a2" "pr pr" "qt am" "me me" "rb rb";padding:12px}
- #pg .r .n{text-align:left;padding:0}
- #pg .amt{padding-top:28px}#pg .rb{padding-top:0}
+@media(max-width:820px){
+ #pg .r{padding:12px;gap:8px}#pg .r .n{padding-top:0;text-align:left;width:auto}
+ #pg .r{flex-direction:column}#pg .lines{width:100%}
+ #pg .ln{flex-wrap:wrap;gap:10px}
+ #pg .w-nm,#pg .w-ph{flex:1 1 40%}#pg .w-ad,#pg .w-a2,#pg .w-pr,#pg .w-me{flex:1 1 100%}
+ #pg .w-qt{flex:0 0 6em}#pg .w-am{flex:1 1 auto}#pg .w-rb{flex:1 1 100%}
+ #pg .amt{padding-top:28px}#pg .rb{padding-top:0}#pg .rb button{flex:1;min-height:44px}
+}
 }
 #pg .foot2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 10px}
 #pg .foot2 .add{background:#fff;border:2px solid var(--line);font-weight:700;min-height:48px}
@@ -57,8 +65,8 @@ body.pgwide main{max-width:1320px}
 <p class="pmsg" id="pgPmsg"></p>
 </div>
 <div class="sbox"><div class="srow">
-<div><label for="pgSn">보내는 분</label><input id="pgSn" class="sf" autocomplete="off"></div>
-<div><label for="pgSp">보내는 분 연락처</label><input id="pgSp" class="sf" inputmode="tel" autocomplete="off"></div>
+<div><label for="pgSn">보내는 분</label><input id="pgSn" class="sf" autocomplete="off" maxlength="20" placeholder="이름"></div>
+<div><label for="pgSp">보내는 분 연락처</label><input id="pgSp" class="sf" inputmode="tel" autocomplete="off" maxlength="13" placeholder="010-0000-0000"></div>
 <div><label for="pgPay">입금자명</label><input id="pgPay" class="sf" autocomplete="off"></div>
 <div><label class="chk"><input type="checkbox" id="pgPaySame" checked>입금자 = 보내는 분</label></div>
 <div><label for="pgNote">농장에 전할 메시지</label><input id="pgNote" class="sf" autocomplete="off"></div>
@@ -85,21 +93,23 @@ const COLS=["name","phone","raw","addr","addr2","prod","qty","memo"];
 function rowHtml(r,i){
  const p=P[r.prod]||{};const etc=p.size==="기타";
  const res=r.busy?`<div class="res busy">확인 중…</div>`
-  :r.ok?`<div class="res ok">✓ 송장에 들어갈 주소<b>${esc(r.addr)}</b>${r.zip?`<small>우편번호 ${esc(r.zip)}</small>`:""}</div>`
+  :r.ok?`<div class="res ok"><button type="button" class="clr" data-a="clr" tabindex="-1">✕ 지우기</button>✓ 송장에 들어갈 주소<b>${esc(r.addr)}</b>${r.zip?`<small>우편번호 ${esc(r.zip)}</small>`:""}</div>`
   :r.msg?`<div class="res no">${esc(r.msg)}</div>`:r.cands&&r.cands.length?"":r.raw?`<div class="res no">아직 확인 안 됨 · 주소 확인을 눌러주세요</div>`:"";
  const cands=r.cands&&r.cands.length?`<div class="cands"><span class="ml" style="display:block">맞는 주소를 눌러주세요</span>${r.cands.map((c,ci)=>`<button type="button" data-a="pick" data-c="${ci}"><b>${esc(c.addr)}</b> <small>[${esc(c.zip)}]</small></button>`).join("")}<button type="button" data-a="kakao">여기에 없어요 · 주소 검색으로 찾기</button></div>`:"";
- return `<div class="r" data-i="${i}">
- <div class="n">${i+1}</div>
- <div class="c-nm"><span class="ml">받는 분</span><input data-k="name" value="${esc(r.self?$("#pgSn").value:r.name)}" ${r.self?"disabled":""} placeholder="이름"><label class="self"><input type="checkbox" data-k="self" ${r.self?"checked":""}>보내는 분과 같음</label></div>
- <div class="c-ph"><span class="ml">받는 분 연락처</span><input data-k="phone" inputmode="tel" value="${esc(r.self?$("#pgSp").value:r.phone)}" ${r.self?"disabled":""} placeholder="010-0000-0000"></div>
- <div class="c-addr"><span class="ml">주소 (손님이 보낸 주소 붙여넣고 주소 확인)</span><input data-k="raw" value="${esc(r.raw)}" placeholder="손님이 보낸 주소 붙여넣기"><div class="ab"><button type="button" class="k1" data-a="chk">주소 확인</button><button type="button" class="k2" data-a="kakao">주소 검색</button></div>${res}${cands}</div>
- <div class="c-addr2"><span class="ml">상세주소</span><input data-k="addr2" value="${esc(r.addr2)}" placeholder="동, 호수"></div>
- <div class="c-prod"><span class="ml">품목</span><select data-k="prod">${P.map((x,pi)=>`<option value="${pi}" ${pi===+r.prod?"selected":""}>${esc(plabel(x))}</option>`).join("")}</select>${etc?`<input data-k="sizeEtc" value="${esc(r.sizeEtc)}" placeholder="기타 사이즈 적기" style="margin-top:6px">`:""}</div>
- <div class="c-qty"><span class="ml">수량</span><input data-k="qty" inputmode="numeric" value="${esc(r.qty)}"></div>
- <div class="amt">${won((p.price||0)*(parseInt(r.qty,10)||0))}</div>
- <div class="c-memo"><span class="ml">배송 메모</span><input data-k="memo" value="${esc(r.memo)}" placeholder="선택"></div>
- <div class="rb"><button type="button" data-a="dup" title="같은 곳에 품목 하나 더">줄 복사</button><button type="button" data-a="del">삭제</button></div>
- </div>`;
+ return `<div class="r" data-i="${i}"><div class="n">${i+1}</div><div class="lines">
+ <div class="ln">
+  <div class="w-nm"><span class="ml">받는 분</span><input data-k="name" value="${esc(r.self?$("#pgSn").value:r.name)}" ${r.self?"disabled":""} placeholder="이름" maxlength="20" autocomplete="off"><label class="self"><input type="checkbox" data-k="self" tabindex="-1" ${r.self?"checked":""}>보내는 분과 같음</label></div>
+  <div class="w-ph"><span class="ml">받는 분 연락처</span><input data-k="phone" inputmode="tel" value="${esc(r.self?$("#pgSp").value:r.phone)}" ${r.self?"disabled":""} placeholder="010-0000-0000" maxlength="13" autocomplete="off"></div>
+  <div class="w-ad"><span class="ml">주소 (손님이 보낸 주소 붙여넣고 주소 확인)</span><input data-k="raw" value="${esc(r.raw)}" placeholder="손님이 보낸 주소 붙여넣기" autocomplete="off"><div class="ab"><button type="button" class="k1" data-a="chk">주소 확인</button><button type="button" class="k2" data-a="kakao" tabindex="-1">주소 검색</button></div>${res}${cands}</div>
+  <div class="w-a2"><span class="ml">상세주소</span><input data-k="addr2" value="${esc(r.addr2)}" placeholder="동, 호수" autocomplete="off"></div>
+ </div>
+ <div class="ln">
+  <div class="w-pr"><span class="ml">품목</span><select data-k="prod">${P.map((x,pi)=>`<option value="${pi}" ${pi===+r.prod?"selected":""}>${esc(plabel(x))}</option>`).join("")}</select>${etc?`<input data-k="sizeEtc" value="${esc(r.sizeEtc)}" placeholder="기타 사이즈 적기" style="margin-top:6px">`:""}</div>
+  <div class="w-qt"><span class="ml">수량</span><input data-k="qty" inputmode="numeric" value="${esc(r.qty)}" maxlength="3" autocomplete="off"></div>
+  <div class="w-am amt">${won((p.price||0)*(parseInt(r.qty,10)||0))}</div>
+  <div class="w-me"><span class="ml">배송 메모</span><input data-k="memo" value="${esc(r.memo)}" placeholder="선택" autocomplete="off"></div>
+  <div class="w-rb rb"><button type="button" data-a="dup" tabindex="-1" title="같은 곳에 품목 하나 더">줄 복사</button><button type="button" data-a="del" tabindex="-1">삭제</button></div>
+ </div></div></div>`;
 }
 function total(){return R.reduce((s,r)=>s+((P[r.prod]||{}).price||0)*(parseInt(r.qty,10)||0),0)}
 function render(focus){
@@ -139,9 +149,13 @@ function openPost(i,q){
 }
 $("#pgPcClose").onclick=()=>{$("#pgPc").hidden=true};
 const body=$("#pgBody");
+const fmtPh=v=>{const d=v.replace(/\D/g,"").slice(0,11);if(d.startsWith("02"))return d.length>9?d.slice(0,2)+"-"+d.slice(2,6)+"-"+d.slice(6):d.length>5?d.slice(0,2)+"-"+d.slice(2,5)+"-"+d.slice(5):d.length>2?d.slice(0,2)+"-"+d.slice(2):d;
+ return d.length>10?d.slice(0,3)+"-"+d.slice(3,7)+"-"+d.slice(7):d.length>6?d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6):d.length>3?d.slice(0,3)+"-"+d.slice(3):d};
+const phIn=el=>{const atEnd=el.selectionStart===el.value.length;const v=fmtPh(el.value);if(v!==el.value&&atEnd){el.value=v}};
 body.addEventListener("input",e=>{
  const el=e.target,tr=el.closest(".r"),r=R[+tr.dataset.i],k=el.dataset.k;if(!r||!k)return;
  if(k==="self"){r.self=el.checked;render();save();return}
+ if(k==="phone")phIn(el);if(k==="qty")el.value=el.value.replace(/\D/g,"");
  r[k]=el.value;warned=false;
  if(k==="raw"){r.ok=false;r.addr="";r.zip="";r.cands=null;r.msg="";r.dirty=true}
  if(k==="addr"){r.ok=false;r.zip=""}
@@ -161,11 +175,13 @@ body.addEventListener("click",e=>{
  const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.closest(".r").dataset.i,r=R[i],a=b.dataset.a;
  if(a==="chk"){r.dirty=false;check(i,true)}
  if(a==="kakao"){const t=(r.raw||"").trim();openPost(i,t?splitRaw(t).base:"")}
+ if(a==="clr"){if(r.addr2===r.autoRest)r.addr2="";r.addr="";r.zip="";r.ok=false;r.autoRest="";r.cands=null;r.msg="";render({i,k:"raw"});save();return}
  if(a==="pick"){useCand(r,r.cands[+b.dataset.c],r.pendRest);render({i,k:"addr2"});save()}
  if(a==="dup"){const c=newRow({...r,qty:1,cands:null,busy:false,msg:""});R.splice(i+1,0,c);render({i:i+1,k:"prod"});save()}
  if(a==="del"){R.splice(i,1);if(!R.length)R.push(newRow());render();save()}
 });
 $("#pgAdd").onclick=()=>{R.push(newRow({prod:(R[R.length-1]||{}).prod||0}));render({i:R.length-1,k:"name"});save()};
+$("#pgSp").addEventListener("input",e=>phIn(e.target));
 for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).addEventListener("input",()=>{syncPay();if(k==="Sn"||k==="Sp")R.forEach((r,i)=>{if(r.self){const tr=$(`#pgBody .r[data-i="${i}"]`);if(tr){tr.querySelector('[data-k="name"]').value=$("#pgSn").value;tr.querySelector('[data-k="phone"]').value=$("#pgSp").value}}});save()});
 $("#pgPaySame").onchange=()=>{syncPay();save()};
 const prodOf=it=>{let i=P.findIndex(p=>p.variety===it.variety&&p.weight===it.weight&&p.size===it.size&&p.pack===it.pack);
@@ -235,10 +251,10 @@ function parseOrderText(txt){
 $("#pgFill").onclick=()=>{
  const t=$("#pgPaste").value.trim();if(!t){$("#pgPmsg").textContent="먼저 문자나 카톡 내용을 붙여넣어 주세요.";return}
  const o=parseOrderText(t);
- if(o.sName)$("#pgSn").value=o.sName;if(o.sPhone)$("#pgSp").value=o.sPhone;
+ if(o.sName)$("#pgSn").value=o.sName;if(o.sPhone)$("#pgSp").value=fmtPh(o.sPhone);
  if(o.payer&&o.payer!==o.sName){$("#pgPaySame").checked=false;$("#pgPay").value=o.payer}
  if(o.note)$("#pgNote").value=o.note;syncPay();
- R=[];o.dests.forEach(d=>{(d.items.length?d.items:[{}]).forEach(it=>R.push(newRow({self:!!d.self,name:d.name,phone:d.phone,raw:d.addr,memo:d.memo||"",prod:prodOf(it),sizeEtc:it.sizeEtc||"",qty:it.qty||1})))});
+ R=[];o.dests.forEach(d=>{(d.items.length?d.items:[{}]).forEach(it=>R.push(newRow({self:!!d.self,name:d.name,phone:fmtPh(d.phone||""),raw:d.addr,memo:d.memo||"",prod:prodOf(it),sizeEtc:it.sizeEtc||"",qty:it.qty||1})))});
  if(!R.length)R.push(newRow());warned=false;render();save();
  const seen=new Set();R.forEach((r,i)=>{const k=(r.raw||"").trim();if(k&&!seen.has(k)){seen.add(k);check(i,false)}});
  const miss=[];if(!o.sName)miss.push("보내는 분");if(!o.sPhone)miss.push("보내는 분 연락처");
