@@ -23,8 +23,9 @@ body.pgwide main{max-width:1560px}
 #pg .xl input{width:100%;height:36px;border:0;border-radius:0;padding:0 6px;font-size:14px;background:transparent;color:var(--ink);min-height:0}
 #pg .xl input::placeholder{color:#c3b3a2}
 #pg .xl td.s input::placeholder,#pg .xl tr.dit input.dt::placeholder{color:#b49fd0;text-align:center}
-#pg .xl tr.head td.s input::placeholder{color:#d9a0a0;text-align:left}
+#pg .xl tr.head td.s input::placeholder{color:#9a8aa8;text-align:left;font-style:italic}
 #pg .xl input:focus{outline:2px solid #1f7a3a;outline-offset:-2px;background:#f4fff6}
+#pg .xl input.need{outline:2px solid #c0392b;outline-offset:-2px;background:#fdeceb}
 #pg .xl input:disabled{color:var(--sub);background:#f3ece3}
 #pg .xl td.c{text-align:center;padding-top:9px}#pg .xl td.c input{width:17px;height:17px}
 #pg .xl .qt input{text-align:center}
@@ -97,12 +98,12 @@ body.pgwide main{max-width:1560px}
 <div class="pastebar"><textarea id="pgPaste" aria-label="문자·카톡 내용" placeholder="📋 문자·카톡 내용을 여기에 붙여넣으면 아래 표에 새 주문으로 자동으로 채워져요 (표 안 어디서나 Ctrl+V 해도 돼요)"></textarea><div class="pbtns"><button type="button" id="pgClip">붙여넣기</button></div></div>
 <p class="pmsg" id="pgPmsg"></p>
 </div>
-<div class="keys"><span><kbd>방향키</kbd> <kbd>Enter</kbd> <kbd>Tab</kbd> 엑셀처럼 이동</span><span>보내는 분 비우면 윗 주문에 묶여요(〃)</span><span>품목: <kbd>10</kbd> <kbd>귤5 2</kbd> <kbd>귤10 9</kbd> 치고 Enter</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 새 주문 줄</span><span><kbd>Ctrl</kbd>+<kbd>D</kbd> 윗칸 복사</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd> 저장</span><label class="chk"><input type="checkbox" id="pgShowPay">입금자 따로 적기</label></div>
+<div class="keys"><span><kbd>방향키</kbd> <kbd>Enter</kbd> <kbd>Tab</kbd> 엑셀처럼 이동</span><span>보내는 분 비우면: 새 주문 첫 줄은 <b>농장</b>, 그 아래는 윗 주문(〃)</span><span>품목: <kbd>10</kbd> <kbd>귤5 2</kbd> <kbd>귤10 9</kbd> 치고 Enter</span><span><kbd>Alt</kbd>+<kbd>N</kbd> 줄 추가</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 새 주문</span><span><kbd>Ctrl</kbd>+<kbd>D</kbd> 윗칸 복사</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd> 저장</span><label class="chk"><input type="checkbox" id="pgShowPay">입금자 따로 적기</label></div>
 <div class="keys m"><label class="chk" style="margin-left:0"><input type="checkbox" id="pgShowPayM">입금자가 보내는 분과 다를 때 적기</label></div>
 <div class="tw"><table class="xl" id="pgT"><colgroup id="pgCols"></colgroup>
 <thead><tr><th></th><th>#</th><th class="s">보내는 분</th><th class="s">연락처</th><th class="s pay">입금자</th><th>받는 분</th><th>연락처</th><th title="받는 분 = 보내는 분" style="padding:6px 2px;text-align:center">본인</th><th>주소 (붙여넣으면 자동 확인)</th><th>상세주소</th><th>품목</th><th>수량</th><th>금액</th><th>배송 메모</th><th class="s">농장 메시지</th><th></th></tr></thead>
 <tbody id="pgBody"></tbody></table></div>
-<div class="foot2"><button type="button" class="add" id="pgAdd">+ 줄 추가</button><button type="button" class="add" id="pgAddO">+ 새 주문</button><span class="info" id="pgInfo"></span><button type="button" class="save" id="pgSave">주문 저장</button><p class="err" id="pgErr" role="alert"></p></div>
+<div class="foot2"><button type="button" class="add" id="pgAdd" title="Alt+N">+ 줄 추가</button><button type="button" class="add" id="pgAddO">+ 새 주문</button><span class="info" id="pgInfo"></span><button type="button" class="save" id="pgSave">주문 저장</button><p class="err" id="pgErr" role="alert"></p></div>
 </div>
 <div id="pgDD" hidden></div>
 <div id="pgPc" hidden><div class="in"><div class="hd"><b>주소 검색</b><button type="button" id="pgPcClose">닫기</button></div><div id="pgPcBox"></div></div></div>
@@ -118,7 +119,7 @@ const plabel=p=>p?`${p.variety} ${p.weight} ${p.size}${PACKS.size>1||p.pack!=="�
 const mark=p=>{const v=(CFG.inv||{})[[p.variety,p.weight,p.size,p.pack].join("|")];if(v)return v;return p.size==="혼합"?"":/^작은/.test(p.size)?"(2)":p.size==="기타"?"(직접입력)":"("+p.size+")"};
 const prodText=r=>{const p=P[r.prod];return p?plabel(p)+(p.size==="기타"&&r.sizeEtc?" · "+r.sizeEtc:""):""};
 const pin=()=>{try{return sessionStorage.getItem("staffPin")||""}catch(e){return ""}};
-const newRow=o=>Object.assign({nh:false,sn:"",sp:"",payer:"",note:"",self:false,name:"",phone:"",raw:"",addr:"",zip:"",addr2:"",memo:"",prod:Math.max(0,P.findIndex(p=>p.size==="혼합")),sizeEtc:"",qty:1,ok:false,touched:false},o||{});
+const newRow=o=>Object.assign({nh:false,sn:"",sp:"",payer:"",note:"",self:false,name:"",phone:"",raw:"",addr:"",zip:"",addr2:"",memo:"",prod:-1,sizeEtc:"",qty:1,ok:false,touched:false},o||{});
 const clean=r=>({...r,busy:false,cands:null,dirty:false});
 let R=[newRow()],warned=false,openC=-1,showPay=false,G=[],savedAt="";
 const nextC=()=>{openC=R.findIndex(x=>x.cands&&x.cands.length)};
@@ -169,7 +170,7 @@ function rowHtml(r,i){
  <td class="c"><input type="checkbox" data-k="self" tabindex="-1" title="받는 분 = 보내는 분" ${r.self?"checked":""}></td>
  <td class="ad"><span class="ml">주소 (붙여넣으면 자동 확인)</span><input class="dt" data-k="raw" value="${esc(r.raw)}" autocomplete="off"><div class="adb">${res}${r.ok||r.busy?"":`<span class="adw"><button type="button" class="k1" data-a="chk" tabindex="-1">주소 확인</button><button type="button" class="k2" data-a="kakao" tabindex="-1">주소 검색</button></span>`}</div>${cands}</td>
  <td class="a2"><span class="ml">상세주소</span><input class="dt" data-k="addr2" value="${esc(r.addr2)}" autocomplete="off"></td>
- <td class="pr"><span class="ml">품목 (10, 귤5 2 처럼 치고 Enter)</span><input data-k="prod" value="${esc(prodText(r))}" autocomplete="off">${etc?`<input class="etc" data-k="sizeEtc" value="${esc(r.sizeEtc)}" placeholder="기타 사이즈 숫자">`:""}</td>
+ <td class="pr"><span class="ml">품목 (10, 귤5 2 처럼 치고 Enter)</span><input data-k="prod" value="${esc(prodText(r))}" placeholder="10, 귤5 2 …" autocomplete="off">${etc?`<input class="etc" data-k="sizeEtc" value="${esc(r.sizeEtc)}" placeholder="기타 사이즈 숫자">`:""}</td>
  <td class="qt"><span class="ml">수량</span><input data-k="qty" inputmode="numeric" value="${esc(r.qty)}" maxlength="3" autocomplete="off"></td>
  <td class="amt">${won(amt(r))}</td>
  <td class="me"><span class="ml">배송 메모</span><input class="dt" data-k="memo" value="${esc(r.memo)}" autocomplete="off"></td>
@@ -192,7 +193,7 @@ function decorate(){
  trs.forEach(tr=>{const i=+tr.dataset.i,r=R[i],g=G[r._g];
   tr.className="r g"+(r._g%4)+(r._head?" head":"")+(r._dit?" dit":"");
   const ph=(k,v)=>{const el=tr.querySelector(`[data-k="${k}"]`);if(el)el.placeholder=v};
-  if(r._head){ph("sn","보내는 분");ph("sp","010-0000-0000");ph("payer",g.sn||"보내는 분과 같음");ph("note","")}
+  if(r._head){ph("sn","농장(기본)");ph("sp",(CFG.phones||[])[0]||"");ph("payer",g.sn||"보내는 분과 같음");ph("note","")}
   else{ph("sn","〃");ph("sp","〃");ph("payer","〃");ph("note","〃")}
   if(r._dit){ph("name","〃");ph("phone","〃");ph("raw","〃 윗줄과 같은 곳");ph("addr2","〃");ph("memo","〃")}
   else{ph("name","이름");ph("phone","010-0000-0000");ph("raw","손님이 보낸 주소");ph("addr2","동, 호수");ph("memo","")}
@@ -205,10 +206,10 @@ function decorate(){
   const ds=new Set(),last=g.rows[g.rows.length-1];let b=0,t=0;
   g.rows.forEach(i=>{const r=R[i];ds.add(r._dit?r._from:i);b+=parseInt(r.qty,10)||0;t+=amt(r);if(!r._dit&&!r.ok)un++});
   const self=g.rows.length&&g.rows.every(i=>{const x=R[i];return x.self||(x._dit&&R[x._from].self)});
-  const miss=[];if(!g.sn)miss.push("보내는 분 이름");if(dig(g.sp).length<9)miss.push("보내는 분 연락처");
+  const farm=!g.sn&&!g.sp,miss=[];if(!farm){if(!g.sn)miss.push("보내는 분 이름");if(dig(g.sp).length<9)miss.push("보내는 분 연락처")}
   all.o++;all.d+=ds.size;all.b+=b;all.t+=t;
   const tr=document.createElement("tr");tr.className="sub";
-  tr.innerHTML=`<td colspan="${showPay?16:15}">주문 ${all.o} · <b>${esc(g.sn||"?")}</b>${self?" (본인 수령)":` · 받는 곳 ${ds.size}곳`} · ${b}박스 · <b>${won(t)}</b>${g.payer&&g.payer!==g.sn?` · 입금자 <b>${esc(g.payer)}</b>`:""}${miss.length?` · <span class="bad">${miss.join(", ")} 적어주세요</span>`:""}</td>`;
+  tr.innerHTML=`<td colspan="${showPay?16:15}">주문 ${all.o} · <b>${esc(farm?(CFG.farm||"농장")+" (농장 기본)":g.sn)}</b>${self?" (본인 수령)":` · 받는 곳 ${ds.size}곳`} · ${b}박스 · <b>${won(t)}</b>${g.payer&&g.payer!==g.sn?` · 입금자 <b>${esc(g.payer)}</b>`:""}${miss.length?` · <span class="bad">${miss.join(", ")} 적어주세요</span>`:""}</td>`;
   const at=trs.find(x=>+x.dataset.i===last);if(at)at.after(tr);
  });
  if(all.o){const tr=document.createElement("tr");tr.className="tot";tr.innerHTML=`<td colspan="${showPay?16:15}">전체 ${all.o}건 · 받는 곳 ${all.d}곳 · ${all.b}박스<span class="sum">합계 ${won(all.t)}</span></td>`;body.appendChild(tr)}
@@ -369,7 +370,7 @@ body.addEventListener("input",e=>{
 });
 body.addEventListener("change",e=>{const el=e.target;if(el.dataset.k==="raw"){const i=+el.closest(".r").dataset.i,r=R[i];if(r&&r.dirty&&r.raw.trim()){r.dirty=false;setTimeout(()=>check(i,false),0)}}});
 const NAV=["sn","sp","payer","name","phone","raw","addr2","prod","sizeEtc","qty","memo","note"];
-function newOrderAfter(i){calc();const g=G[R[i]._g];const end=g&&g.rows.length?Math.max(i,g.rows[g.rows.length-1]):i;snap();R.splice(end+1,0,newRow({nh:true,prod:R[i].prod}));render();save();go(end+1,"sn")}
+function newOrderAfter(i){calc();const g=G[R[i]._g];const end=g&&g.rows.length?Math.max(i,g.rows[g.rows.length-1]):i;snap();R.splice(end+1,0,newRow({nh:true}));render();save();go(end+1,"sn")}
 body.addEventListener("keydown",e=>{
  const el=e.target,k=el.dataset.k;if(!k||k==="self"||e.isComposing)return;
  const i=+el.closest(".r").dataset.i;
@@ -382,10 +383,11 @@ body.addEventListener("keydown",e=>{
  const atStart=el.selectionStart===0&&el.selectionEnd===0;
  const atEnd=el.selectionStart===el.value.length&&el.selectionEnd===el.value.length;
  const leave=()=>{if(k==="raw"&&R[i]&&R[i].dirty&&R[i].raw.trim()){R[i].dirty=false;check(i,false)}if(k==="prod")resolveProd(i,el)};
- const down=()=>{leave();const j=i+1;if(j>=R.length){R.push(newRow({prod:R[i].prod}));render();save()}if(!go(j,k))go(j,"name")};
+ const down=()=>{leave();const j=i+1;if(j>=R.length){R.push(newRow());render();save()}if(!go(j,k))go(j,"name")};
  const up=()=>{if(i>0){leave();if(!go(i-1,k))go(i-1,"name")}};
  const side=d=>{let n=NAV.indexOf(k)+d;while(n>=0&&n<NAV.length){if(go(i,NAV[n]))return true;n+=d}return false};
  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();leave();newOrderAfter(i);return}
+ if(e.altKey&&(e.code==="KeyN"||e.key==="n"||e.key==="N"||e.key==="ㅜ")){e.preventDefault();leave();addRow(i);return}
  if((e.ctrlKey||e.metaKey)&&(e.key==="d"||e.key==="D")){e.preventDefault();if(i>0){snap();const s=R[i-1];if(k==="prod"){R[i].prod=s.prod;R[i].sizeEtc=s.sizeEtc}else{R[i][k]=s[k];if(k==="raw"){Object.assign(R[i],{addr:s.addr,zip:s.zip,ok:s.ok,addr2:R[i].addr2||s.addr2})}}R[i].touched=true;render({i,k});save()}return}
  if(e.key==="Enter"&&!e.altKey){e.preventDefault();if(k==="prod"&&el.value!==prodText(R[i])){resolveProd(i,el);return}e.shiftKey?up():down();return}
  if(e.key==="ArrowDown"&&!e.altKey){e.preventDefault();down();return}
@@ -408,7 +410,7 @@ body.addEventListener("paste",e=>{
  if(!/\t/.test(t2)){fillFrom(t2);return}
  const cols=PCOLS(),rows=t2.split("\n").map(l=>l.split("\t"));
  const i0=+el.closest(".r").dataset.i,c0=Math.max(0,cols.indexOf(k));
- rows.forEach((cells,ri)=>{const i=i0+ri;while(R.length<=i)R.push(newRow({prod:(R[R.length-1]||{}).prod||0}));const r=R[i];
+ rows.forEach((cells,ri)=>{const i=i0+ri;while(R.length<=i)R.push(newRow());const r=R[i];
   cells.forEach((v,ci)=>{const key=cols[c0+ci];if(!key)return;v=v.trim();
    if(key==="prod"){const m=matchProd(v);if(m.length){r.prod=m[0].i;r.sizeEtc=m[0].etc}}
    else if(key==="qty")r.qty=parseInt(dig(v),10)||1;
@@ -432,13 +434,14 @@ body.addEventListener("click",e=>{
   else if(nx&&!r._dit&&blankRecip(nx)&&!isHead(nx,i+1))Object.assign(nx,{self:r.self,name:r.name,phone:r.phone,raw:r.raw,addr:r.addr,zip:r.zip,ok:r.ok,addr2:nx.addr2||r.addr2,memo:nx.memo||r.memo});
   R.splice(i,1);if(!R.length)R.push(newRow());render();save();$("#pgPmsg").textContent="줄을 지웠어요. 잘못 지웠으면 Ctrl+Z";}
 });
-$("#pgAdd").onclick=()=>{snap();R.push(newRow({prod:(R[R.length-1]||{}).prod}));render({i:R.length-1,k:"name"});save()};
+const addRow=i=>{snap();R.splice(i+1,0,newRow());render();save();go(i+1,"name")};
+$("#pgAdd").onclick=()=>addRow(R.length-1);
 $("#pgAddO").onclick=()=>{let n=R.length;while(n>1&&!active(R[n-1])&&!R[n-1].nh)n--;R.length=n;newOrderAfter(R.length-1)};
 const setShowPay=v=>{showPay=v;render();save()};
 $("#pgShowPay").onchange=e=>setShowPay(e.target.checked);$("#pgShowPayM").onchange=e=>setShowPay(e.target.checked);
-const prodOf=it=>{let i=P.findIndex(p=>p.variety===it.variety&&p.weight===it.weight&&p.size===it.size&&p.pack===it.pack);
+const prodOf=it=>{if(!it||!it.weight)return -1;let i=P.findIndex(p=>p.variety===it.variety&&p.weight===it.weight&&p.size===it.size&&p.pack===it.pack);
  if(i<0)i=P.findIndex(p=>p.weight===it.weight&&p.size===(it.size||"혼합")&&p.pack===(it.pack||"가정용"));
- if(i<0)i=P.findIndex(p=>p.weight===it.weight);return i<0?0:i};
+ if(i<0)i=P.findIndex(p=>p.weight===it.weight);return i};
 function parseOrderText(txt){
  const out={sName:"",sPhone:"",payer:"",note:"",dests:[]};
  const lines=txt.split(/\r?\n/).map(l=>l.trim());
@@ -538,10 +541,12 @@ $("#pgSave").onclick=async()=>{
  if(!orders.length)return err("받는 곳을 한 줄 이상 적어주세요.");
  const un=[];
  for(const [n,g] of orders.entries()){
-  if(!g.sn||dig(g.sp).length<9)return err(`주문 ${n+1}(${g.i+1}번 줄) 보내는 분 이름과 연락처를 확인해 주세요.`);
+  const farm=!g.sn&&!g.sp;
+  if(!farm&&(!g.sn||dig(g.sp).length<9))return err(`주문 ${n+1}(${g.i+1}번 줄) 보내는 분 이름과 연락처를 확인해 주세요.`);
   for(const i of g.rows){const r=R[i],d=recip(i);
    if(!d.self&&(!d.name||dig(d.phone).length<9))return err(`${i+1}번 줄 받는 분 이름과 연락처를 확인해 주세요.`);
    if(!d.addr)return err(`${i+1}번 줄 주소가 비어 있어요.`);
+   if(!P[r.prod]){const c=cellOf(i,"prod");if(c){c.classList.add("need");c.focus()}return err(`${i+1}번 줄 품목을 적어주세요.`)}
    if((P[r.prod]||{}).size==="기타"&&!r.sizeEtc.trim())return err(`${i+1}번 줄 기타 사이즈를 적어주세요.`);
    if(!(parseInt(r.qty,10)>0))return err(`${i+1}번 줄 수량을 확인해 주세요.`);
    if(!d.ok)un.push(i+1)}
@@ -554,7 +559,7 @@ $("#pgSave").onclick=async()=>{
   g.rows.forEach(i=>{const r=R[i],d=recip(i);const key=[d.self,d.name,d.phone,d.addr,d.addr2,d.memo].join("|");let x=map.get(key);
    if(!x){x={self:d.self,name:d.name,phone:d.phone,zip:d.zip,addr:d.addr,addr2:d.addr2,memo:d.memo,items:[]};map.set(key,x);dests.push(x)}
    const p=P[r.prod];x.items.push({variety:p.variety,weight:p.weight,size:p.size,pack:p.pack,qty:parseInt(r.qty,10),sizeEtc:r.sizeEtc.trim()})});
-  const payload={mode:"phone",grp:"",sName:g.sn,sPhone:g.sp,payer:g.payer||g.sn,note:g.note,dests};
+  const farm=!g.sn&&!g.sp;const payload={mode:"phone",grp:"",sName:farm?CFG.farm:g.sn,sPhone:farm?(CFG.phones||[])[0]:g.sp,payer:farm?g.payer:(g.payer||g.sn),note:g.note,dests};
   try{const res=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).submitOrder(payload));done.push({g,res});boxes+=res.boxes||0;tot+=res.total||0}
   catch(er){err(`${g.sn} 님 주문을 저장하지 못했어요. ${er&&er.message||""}`+(done.length?` (앞의 ${done.length}건은 저장됐어요)`:""));break}
  }

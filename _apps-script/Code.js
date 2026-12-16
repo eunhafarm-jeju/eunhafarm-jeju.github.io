@@ -10,10 +10,10 @@
 const SH = { set: '설정', ord: '주문' };
 const ORD_H = ['주문번호','접수일시','구분','단체명','보내는분','보내는분연락처','결제방법','입금자명',
   '받는곳','본인수령','받는분','받는분연락처','우편번호','주소','상세주소','배송메모',
-  '품종','무게','사이즈','포장','수량','금액','주문합계','최종금액','결제확인','확인시각','송장작성','메시지'];
+  '품종','무게','사이즈','포장','수량','금액','주문합계','최종금액','결제확인','확인시각','송장작성','메시지','송장탭','송장올림','취소'];
 const INV_H = ['보내는분성명','보내는분전화번호','보내는분기타연락처','보내는분주소(전체, 분할)','받는분성명',
   '받는분전화번호','받는분기타연락처','받는분주소(전체, 분할)','품목명','박스수량','배송메세지1'];
-const CHK_H = ['구분', '주문번호'].concat(INV_H, ['메시지']);
+const CHK_H = ['구분', '주문번호'].concat(INV_H, ['메시지', '상태']);
 const C = Object.fromEntries(ORD_H.map((h, i) => [h, i]));
 const MODES = { basic: '일반', onsite: '현장', group: '단체', phone: '전화·문자' };
 const TYPE_COLOR = { '일반': '#e8f0fe', '현장': '#fde2c4', '단체': '#dff2e1', '전화·문자': '#f1e4f7' };
@@ -24,7 +24,7 @@ const WIDTH = {
   '받는곳': 50, '본인수령': 60, '받는분': 75, '받는분연락처': 115, '우편번호': 65, '주소': 320, '상세주소': 170, '배송메모': 160,
   '품종': 65, '무게': 50, '사이즈': 75, '포장': 60, '수량': 45, '금액': 80, '주문합계': 85, '최종금액': 85, '결제확인': 70, '확인시각': 125, '송장작성': 125,
   '보내는분성명': 120, '보내는분전화번호': 115, '보내는분기타연락처': 120, '보내는분주소(전체, 분할)': 340, '받는분성명': 90,
-  '받는분전화번호': 115, '받는분기타연락처': 120, '받는분주소(전체, 분할)': 380, '품목명': 130, '박스수량': 65, '배송메세지1': 180, '메시지': 260,
+  '받는분전화번호': 115, '받는분기타연락처': 120, '받는분주소(전체, 분할)': 380, '품목명': 130, '박스수량': 65, '배송메세지1': 180, '메시지': 260, '송장탭': 110, '송장올림': 125, '취소': 300, '상태': 220,
 };
 function widths_(sh) {
   if (!sh || sh.getLastColumn() < 1) return;
@@ -140,11 +140,32 @@ function bookFor_(kind, create) {
   return b;
 }
 
-function daySheet_(date, kind, create) {
-  const ss = bookFor_(kind, create); if (!ss) return null;
+function dayName_(date) {
   const d = date instanceof Date ? date : new Date(date);
   const wd = '일월화수목금토'.charAt(Number(Utilities.formatDate(d, 'Asia/Seoul', 'u')) % 7);
-  const name = Utilities.formatDate(d, 'Asia/Seoul', 'yy.MM.dd') + '(' + wd + ')';
+  return Utilities.formatDate(d, 'Asia/Seoul', 'yy.MM.dd') + '(' + wd + ')';
+}
+function daySheet_(date, kind, create) { return tabSheet_(kind, dayName_(date), create); }
+
+/** 롯데에 올린 탭 목록. 올린 뒤 결제 확인한 주문은 "26.12.16(수) 2차" 탭으로 */
+function upTabs_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('upTabs') || '[]'); } catch (e) { return []; } }
+function openBatch_(now) {
+  const base = dayName_(now), up = upTabs_();
+  for (let k = 1; k < 50; k++) { const n = k === 1 ? base : base + ' ' + k + '차'; if (up.indexOf(n) < 0) return n; }
+  return base + ' 50차';
+}
+
+/** 주문 탭 (새 칸이 생기면 머리글·칸 수를 맞춰요) */
+function ordSheet_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
+  if (sh.getMaxColumns() < ORD_H.length) sh.insertColumnsAfter(sh.getMaxColumns(), ORD_H.length - sh.getMaxColumns());
+  const head = sh.getRange(1, 1, 1, ORD_H.length).getValues()[0];
+  if (head[ORD_H.length - 1] !== ORD_H[ORD_H.length - 1]) sh.getRange(1, 1, 1, ORD_H.length).setValues([ORD_H]).setFontWeight('bold').setBackground('#f4a340').setFontColor('#ffffff');
+  return sh;
+}
+
+function tabSheet_(kind, name, create) {
+  const ss = bookFor_(kind, create); if (!ss) return null;
   let v = ss.getSheetByName(name);
   if (!v && create) {
     const first = ss.getSheets()[0];
@@ -225,6 +246,8 @@ function doGet(e) {
     jusoKey_();
     const ck = bookFor_('직원확인', false), lt = bookFor_('롯데송장', false);
     t.chkUrl = ck ? ck.getUrl() : t.sheetUrl; t.lotUrl = lt ? lt.getUrl() : t.sheetUrl;
+    ensureCxBook_();
+    const cb = bookFor_('취소기록', false); t.cxUrl = cb ? cb.getUrl() : t.sheetUrl;
     // 전화·문자 주문: 직원 사이트 안의 표(PhoneGrid)에서 바로 입력
     const pub = Object.assign({}, cfg); delete pub.pin; pub.mode = 'phone';
     t.cfgJson = JSON.stringify(pub).replace(/</g, '\\u003c');
@@ -387,14 +410,14 @@ function submitOrder(o) {
       const amt = pr.price * qty; total += amt; boxes += qty;
       rows.push([null, null, MODES[mode], mode === 'group' ? t(o.grp) : '', sn, sp, payM, payer,
         di + 1, self ? 'Y' : '', rn, rp, t(d.zip), t(d.addr), t(d.addr2), t(d.memo),
-        pr.variety, pr.weight, size, pr.pack, qty, amt, null, '', '확인 전', '', '', t(o.note).slice(0, 300)]);
+        pr.variety, pr.weight, size, pr.pack, qty, amt, null, '', '확인 전', '', '', t(o.note).slice(0, 300), '', '', '']);
     });
   });
   if (!rows.length) throw new Error('품목을 골라주세요.');
 
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
+    const sh = ordSheet_();
     const now = new Date();
     const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyMMdd');
     const prev = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().flat().filter(v => String(v).indexOf(day + '-') === 0) : [];
@@ -412,7 +435,7 @@ function submitOrder(o) {
 }
 
 function getPayStatus(no) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
+  const sh = ordSheet_();
   if (sh.getLastRow() < 2) return '';
   const v = sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues();
   const r = v.find(x => String(x[0]) === String(no));
@@ -428,7 +451,7 @@ function staffLogin(pin) { checkPin_(pin); return true; }
 
 function staffOrders(pin, days) {
   checkPin_(pin);
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
+  const sh = ordSheet_();
   if (sh.getLastRow() < 2) return [];
   const since = Date.now() - (Number(days) || 14) * 864e5;
   const v = sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues();
@@ -441,7 +464,7 @@ function staffOrders(pin, days) {
     if (!o) {
       o = map[r[0]] = { no: String(r[0]), at, type: r[C['구분']], grp: r[C['단체명']], sn: r[C['보내는분']], sp: fmtPhone_(r[C['보내는분연락처']]),
         payM: r[C['결제방법']], payer: r[C['입금자명']], total: r[C['주문합계']], final: r[C['최종금액']],
-        status: r[C['결제확인']], confirmedAt: r[C['확인시각']] instanceof Date ? r[C['확인시각']].getTime() : '', invoiced: !!r[C['송장작성']], note: String(r[C['메시지']] || ''), lines: [] };
+        status: r[C['결제확인']], confirmedAt: r[C['확인시각']] instanceof Date ? r[C['확인시각']].getTime() : '', invoiced: !!r[C['송장작성']], tab: String(r[C['송장탭']] || (r[C['송장작성']] ? dayName_(r[C['송장작성']]) : '')), up: r[C['송장올림']] instanceof Date ? r[C['송장올림']].getTime() : '', cx: String(r[C['취소']] || ''), note: String(r[C['메시지']] || ''), lines: [] };
       list.push(o);
     }
     o.lines.push({ d: r[C['받는곳']], rn: r[C['받는분']], addr: r[C['주소']] + ' ' + r[C['상세주소']], item: r[C['품종']] + ' ' + r[C['무게']] + ' ' + String(r[C['사이즈']]).replace(/^기타:/, '') + ' ' + r[C['포장']], qty: r[C['수량']], amt: r[C['금액']] });
@@ -452,7 +475,7 @@ function staffOrders(pin, days) {
 /* 직접 주문 작성: 지난 주문 손님·받는 분 찾기 (직원 비밀번호 필요) */
 function staffCustomers(pin) {
   checkPin_(pin);
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
+  const sh = ordSheet_();
   if (sh.getLastRow() < 2) return { senders: [], recips: [] };
   const v = sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues();
   const dg = x => String(x == null ? '' : x).replace(/\D/g, '');
@@ -499,37 +522,193 @@ function staffSetPaid(pin, no, paid) {
   const cfg = readSettings_();
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sh = ss.getSheetByName(SH.ord);
+    const sh = ordSheet_();
     const n = sh.getLastRow() - 1; if (n < 1) return;
     const v = sh.getRange(2, 1, n, ORD_H.length).getValues();
-    const now = new Date(), add = [], del = {};
-    v.forEach((r, i) => {
-      if (String(r[0]) !== String(no)) return;
-      const row = i + 2;
+    const mine = v.map((r, i) => ({ r, row: i + 2 })).filter(x => String(x.r[0]) === String(no));
+    if (!mine.length) throw new Error('주문을 찾지 못했어요. 새로고침해 주세요.');
+    if (mine.some(x => x.r[C['결제확인']] === '취소')) throw new Error('취소된 주문이에요. 먼저 복구해 주세요.');
+    if (!paid && mine.some(x => x.r[C['송장올림']])) throw new Error('이미 롯데에 올린 송장이에요. 확인 취소 대신 "주문 취소"를 눌러 주세요.');
+    const now = new Date(), tab = openBatch_(now), add = [], del = {};
+    mine.forEach(({ r, row }) => {
       sh.getRange(row, C['결제확인'] + 1, 1, 2).setValues([[paid ? '완료' : '확인 전', paid ? now : '']]);
       sh.getRange(row, C['확인시각'] + 1).setNumberFormat('yyyy-mm-dd hh:mm');
-      if (paid && !r[C['송장작성']]) { const lot = invRow_(cfg, r); add.push({ lot, chk: [String(r[C['구분']]), String(r[0])].concat(lot, [String(r[C['메시지']] || '')]) }); sh.getRange(row, C['송장작성'] + 1).setValue(now).setNumberFormat('yyyy-mm-dd hh:mm'); }
-      if (!paid && r[C['송장작성']]) { const k = new Date(r[C['송장작성']]).toDateString(); const lot = invRow_(cfg, r).map(String), g = (del[k] = del[k] || { at: r[C['송장작성']], lot: [], no: String(r[0]) }); g.lot.push(lot.join('\u0001')); sh.getRange(row, C['송장작성'] + 1).setValue(''); }
+      if (paid && !r[C['송장작성']]) {
+        const lot = invRow_(cfg, r);
+        add.push({ lot, chk: [String(r[C['구분']]), String(r[0])].concat(lot, [String(r[C['메시지']] || ''), '']) });
+        sh.getRange(row, C['송장작성'] + 1).setValue(now).setNumberFormat('yyyy-mm-dd hh:mm');
+        sh.getRange(row, C['송장탭'] + 1).setValue(tab);
+      }
+      if (!paid && r[C['송장작성']]) {
+        const k = String(r[C['송장탭']] || dayName_(r[C['송장작성']]));
+        (del[k] = del[k] || []).push(invRow_(cfg, r).map(String).join('\u0001'));
+        sh.getRange(row, C['송장작성'] + 1).setValue('');
+        sh.getRange(row, C['송장탭'] + 1).setValue('');
+      }
     });
     if (add.length) {
-      const chk = daySheet_(now, '직원확인', true), lot = daySheet_(now, '롯데송장', true);
+      const chk = tabSheet_('직원확인', tab, true), lot = tabSheet_('롯데송장', tab, true);
       upgradeChk_(chk);
       const a = add.map(x => x.chk), start = chk.getLastRow() + 1;
       chk.getRange(start, 1, a.length, CHK_H.length).setValues(a);
       chk.getRange(start, 1, a.length, 1).setBackgrounds(a.map(r => [TYPE_COLOR[r[0]] || '#ffffff'])).setFontWeight('bold');
       lot.getRange(lot.getLastRow() + 1, 1, add.length, INV_H.length).setValues(add.map(x => x.lot));
     }
-    Object.values(del).forEach(g => {
-      removeByNo_(daySheet_(g.at, '직원확인', false), g.no);
-      removeRows_(daySheet_(g.at, '롯데송장', false), INV_H.length, g.lot);
+    Object.keys(del).forEach(k => {
+      removeByNo_(tabSheet_('직원확인', k, false), no);
+      removeRows_(tabSheet_('롯데송장', k, false), INV_H.length, del[k]);
     });
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- 주문 취소 · 복구 · 롯데에 올렸어요 ---------- */
+const CX_H = ['취소일시', '주문번호', '구분', '단체명', '보내는분', '보내는분연락처', '입금자명', '받는분', '받는분연락처', '우편번호', '주소', '상세주소', '배송메모',
+  '품종', '무게', '사이즈', '포장', '수량', '금액', '주문합계', '취소 전 상태', '송장', '사유', '환불', '접수일시', '메시지', '복구'];
+
+function cxSheet_() {
+  const ss = bookFor_('취소기록', true);
+  let v = ss.getSheetByName('취소 기록');
+  if (!v) {
+    const first = ss.getSheets()[0];
+    v = (ss.getSheets().length === 1 && first.getLastRow() === 0) ? first.setName('취소 기록') : ss.insertSheet('취소 기록', 0);
+    v.getRange(1, 1, 1, CX_H.length).setValues([CX_H]).setFontWeight('bold').setBackground('#c0392b').setFontColor('#ffffff');
+    v.setFrozenRows(1);
+    [130, 95, 55, 90, 75, 115, 80, 75, 115, 65, 300, 150, 150, 65, 50, 75, 60, 45, 80, 85, 90, 160, 200, 60, 130, 220, 140].forEach((w, i) => v.setColumnWidth(i + 1, w));
+  }
+  return v;
+}
+
+/** 설정 탭에 '취소기록 파일' 링크 줄을 한 번만 넣어요 (setup 안 돌려도 됨) */
+function ensureCxBook_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('cxBook')) return;
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (props.getProperty('cxBook')) return;
+    cxSheet_();
+    const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.set);
+    const vals = s.getDataRange().getValues();
+    if (!vals.some(r => String(r[0]).trim() === '취소기록 파일')) {
+      const at = vals.findIndex(r => String(r[0]).trim() === '롯데송장 파일');
+      const url = bookFor_('취소기록', true).getUrl();
+      if (at >= 0) { s.insertRowAfter(at + 1); s.getRange(at + 2, 1, 1, 2).setValues([['취소기록 파일', url]]); }
+      else s.getRange(s.getLastRow() + 2, 1, 1, 2).setValues([['취소기록 파일', url]]);
+    }
+    props.setProperty('cxBook', '1');
+  } finally { lock.releaseLock(); }
+}
+
+/** 직원확인 탭에서 그 주문 줄을 빨간 줄로 남기거나(올린 뒤) 지워요(올리기 전) */
+function markChk_(sh, no, text, color, font) {
+  if (!sh || sh.getLastRow() < 2) return;
+  upgradeChk_(sh);
+  const v = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues();
+  v.forEach((x, i) => {
+    if (String(x[0]) !== String(no)) return;
+    sh.getRange(i + 2, CHK_H.length).setValue(text);
+    if (color) sh.getRange(i + 2, 2, 1, CHK_H.length - 1).setBackground(color).setFontColor(font || null);
+  });
+}
+
+const hm_ = d => Utilities.formatDate(d, 'Asia/Seoul', 'MM/dd HH:mm');
+
+function staffCancel(pin, no, reason, lotDeleted, refund) {
+  checkPin_(pin);
+  const cfg = readSettings_();
+  reason = String(reason || '').trim().slice(0, 100) || '사유 없음';
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = ordSheet_();
+    const n = sh.getLastRow() - 1; if (n < 1) return;
+    const v = sh.getRange(2, 1, n, ORD_H.length).getValues();
+    const mine = v.map((r, i) => ({ r, row: i + 2 })).filter(x => String(x.r[0]) === String(no));
+    if (!mine.length) throw new Error('주문을 찾지 못했어요. 새로고침해 주세요.');
+    if (mine.every(x => x.r[C['결제확인']] === '취소')) return;
+    const up = mine.some(x => x.r[C['송장올림']]);
+    if (up && !lotDeleted) throw new Error('롯데택배에 이미 올린 송장이에요. 롯데에서 송장을 지운 뒤 "지웠어요"에 체크해 주세요.');
+    const now = new Date();
+    const lotNote = up ? '송장 올린 뒤 취소(롯데에서 지움)' : (mine.some(x => x.r[C['송장작성']]) ? '송장 올리기 전 취소' : '송장 없음');
+    const info = hm_(now) + ' · ' + reason + ' · ' + lotNote + (refund ? ' · 환불 필요' : '');
+    const del = {}, log = [];
+    mine.forEach(({ r, row }) => {
+      const tab = r[C['송장작성']] ? String(r[C['송장탭']] || dayName_(r[C['송장작성']])) : '';
+      if (tab) (del[tab] = del[tab] || []).push(invRow_(cfg, r).map(String).join('\u0001'));
+      log.push([now, String(r[0]), r[C['구분']], r[C['단체명']], r[C['보내는분']], fmtPhone_(r[C['보내는분연락처']]), r[C['입금자명']], r[C['받는분']], fmtPhone_(r[C['받는분연락처']]),
+        String(r[C['우편번호']] || ''), r[C['주소']], r[C['상세주소']], r[C['배송메모']], r[C['품종']], r[C['무게']], String(r[C['사이즈']]).replace(/^기타:/, '기타 '), r[C['포장']],
+        r[C['수량']], r[C['금액']], r[C['주문합계']], r[C['결제확인']], lotNote, reason, refund ? '필요' : '', r[C['접수일시']], r[C['메시지']], '']);
+      sh.getRange(row, C['결제확인'] + 1).setValue('취소');
+      sh.getRange(row, C['송장작성'] + 1).setValue('');
+      sh.getRange(row, C['취소'] + 1).setValue(info);
+      sh.getRange(row, 1, 1, ORD_H.length).setBackground('#eeeeee').setFontColor('#999999');
+      sh.getRange(row, C['결제확인'] + 1).setFontColor('#c0392b').setFontWeight('bold');
+    });
+    Object.keys(del).forEach(k => {
+      if (up) markChk_(tabSheet_('직원확인', k, false), no, '취소 ' + hm_(now) + ' (롯데에서 지움) · ' + reason, '#fdeceb', '#aa3333');
+      else removeByNo_(tabSheet_('직원확인', k, false), no);
+      removeRows_(tabSheet_('롯데송장', k, false), INV_H.length, del[k]);
+    });
+    const cx = cxSheet_(), start = cx.getLastRow() + 1;
+    cx.getRange(start, 6, log.length, 1).setNumberFormat('@'); cx.getRange(start, 9, log.length, 1).setNumberFormat('@'); cx.getRange(start, 10, log.length, 1).setNumberFormat('@');
+    cx.getRange(start, 1, log.length, CX_H.length).setValues(log);
+    cx.getRange(start, 1, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm'); cx.getRange(start, 25, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  } finally { lock.releaseLock(); }
+}
+
+function staffRestore(pin, no) {
+  checkPin_(pin);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = ordSheet_();
+    const n = sh.getLastRow() - 1; if (n < 1) return;
+    const v = sh.getRange(2, 1, n, ORD_H.length).getValues();
+    const now = new Date();
+    let found = false;
+    v.forEach((r, i) => {
+      if (String(r[0]) !== String(no) || r[C['결제확인']] !== '취소') return;
+      found = true;
+      const row = i + 2;
+      sh.getRange(row, 1, 1, ORD_H.length).setBackground(null).setFontColor(null).setFontWeight(null);
+      sh.getRange(row, C['구분'] + 1).setBackground(TYPE_COLOR[r[C['구분']]] || null).setFontWeight('bold');
+      sh.getRange(row, C['결제확인'] + 1, 1, 2).setValues([['확인 전', '']]);
+      sh.getRange(row, C['송장작성'] + 1).setValue('');
+      sh.getRange(row, C['송장탭'] + 1, 1, 3).setValues([['', '', '복구 ' + hm_(now) + ' (전에: ' + r[C['취소']] + ')']]);
+    });
+    if (!found) throw new Error('취소된 주문을 찾지 못했어요. 새로고침해 주세요.');
+    const cx = cxSheet_();
+    if (cx.getLastRow() > 1) {
+      const c = cx.getRange(2, 1, cx.getLastRow() - 1, CX_H.length).getValues();
+      c.forEach((r, i) => { if (String(r[1]) === String(no) && !r[CX_H.length - 1]) cx.getRange(i + 2, CX_H.length).setValue('복구 ' + hm_(now)); });
+    }
+  } finally { lock.releaseLock(); }
+}
+
+/** 롯데에 엑셀을 올렸다고 표시. 그 뒤 결제 확인한 주문은 다음 차수 탭으로 */
+function staffMarkUploaded(pin) {
+  checkPin_(pin);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = ordSheet_();
+    const n = sh.getLastRow() - 1; if (n < 1) return { n: 0, tabs: [] };
+    const v = sh.getRange(2, 1, n, ORD_H.length).getValues();
+    const now = new Date(), tabs = {}, nos = {};
+    v.forEach((r, i) => {
+      if (r[C['결제확인']] !== '완료' || !r[C['송장작성']] || r[C['송장올림']]) return;
+      const tab = String(r[C['송장탭']] || dayName_(r[C['송장작성']]));
+      sh.getRange(i + 2, C['송장탭'] + 1, 1, 2).setValues([[tab, now]]);
+      sh.getRange(i + 2, C['송장올림'] + 1).setNumberFormat('yyyy-mm-dd hh:mm');
+      tabs[tab] = true; (nos[tab] = nos[tab] || {})[r[0]] = true;
+    });
+    const list = Object.keys(tabs);
+    const up = upTabs_().concat(list.filter(t => upTabs_().indexOf(t) < 0)).slice(-400);
+    PropertiesService.getScriptProperties().setProperty('upTabs', JSON.stringify(up));
+    list.forEach(t => { const chk = tabSheet_('직원확인', t, false); Object.keys(nos[t]).forEach(no => markChk_(chk, no, '송장 올림 ' + hm_(now), '#eef6ee')); });
+    return { n: Object.keys(nos).reduce((s, t) => s + Object.keys(nos[t]).length, 0), tabs: list };
   } finally { lock.releaseLock(); }
 }
 
 function staffSetFinal(pin, no, finalAmt) {
   checkPin_(pin);
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
+  const sh = ordSheet_();
   const n = sh.getLastRow() - 1; if (n < 1) return;
   sh.getRange(2, 1, n, 1).getValues().flat().forEach((id, i) => {
     if (String(id) === String(no)) sh.getRange(i + 2, C['최종금액'] + 1).setValue(Number(finalAmt) || 0);
@@ -550,6 +729,9 @@ function invRow_(cfg, r) {
   size = size.indexOf('기타:') === 0 ? size.slice(3).replace(/\s*번$/, '') : size;
   if (/^작은\s*사이즈$|^작은$|^소$/.test(size)) size = '2';   // 작은사이즈는 송장에 10kg(2)처럼
   const item = r[C['품종']] + ' ' + r[C['무게']] + (mark != null && (mark || cfgHasInvCol_(cfg)) ? mark.replace('직접입력', typed) : (size && size !== '혼합' ? '(' + size + ')' : ''));
-  return [self ? cfg.farm : String(r[C['보내는분']]), self ? ph(cfg.phones[0] || '') : ph(r[C['보내는분연락처']]), self ? ph(cfg.phones[1] || '') : '',
+  // 받는 분 = 보내는 분이거나, 보내는 분이 농장(직접 주문에서 보내는 분을 비운 경우)이면 농장 이름·전화 2개
+  const farmS = String(r[C['보내는분']]).trim() === cfg.farm || (cfg.phones || []).some(p => p && phoneDigits_(p) === phoneDigits_(r[C['보내는분연락처']]));
+  const fs = self || farmS;
+  return [fs ? cfg.farm : String(r[C['보내는분']]), fs ? ph(cfg.phones[0] || '') : ph(r[C['보내는분연락처']]), fs ? ph(cfg.phones[1] || '') : '',
     cfg.addr, r[C['받는분']] + ' 님', ph(r[C['받는분연락처']]), '', (r[C['주소']] + ' ' + r[C['상세주소']]).trim(), item, Number(r[C['수량']]), String(r[C['배송메모']])];
 }
