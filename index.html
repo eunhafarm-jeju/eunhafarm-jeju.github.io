@@ -42,7 +42,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--or);outline-offs
 #bulk{margin:12px 0;background:var(--soft);border-radius:12px;padding:10px 14px}#bulk summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}#bulk textarea{margin:6px 0 10px}
 .paychk{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--bad);border-radius:14px;padding:14px;margin-bottom:12px}.paychk b{display:block;font-size:22px;color:var(--bad)}.paychk button{margin-left:auto;background:var(--leaf);color:#fff;border:0;font-weight:700;min-height:50px}
 .paychk.ok{border-color:var(--leaf)}.paychk.ok b{color:var(--leaf)}
-.addrrow{display:flex;gap:8px}.ast{font-size:13px;margin-top:6px;color:#b4561b}.ast.ok{color:#1f7a3a;font-weight:700}.cands{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cands button{text-align:left;background:#fff;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}.cands small{color:#777}.zipl{font-size:13px;color:#777;margin-top:4px}.addrrow input{flex:1}.srch{flex:none;background:var(--ink);color:var(--bg);border:0;font-weight:700}
+.addrrow{display:flex;gap:8px}.ast{font-size:13px;margin-top:6px;color:#b4561b}.ast.ok{color:#1f7a3a;font-weight:700}.cands{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cands button{text-align:left;background:#fff;border:1.5px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}.cands small{color:#777}.zipl{font-size:13px;color:#777;margin-top:4px}.addrrow input{flex:1}.srch{flex:none;background:var(--ink);color:var(--bg);border:0;font-weight:700}.srch2{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink)}.addrrow{flex-wrap:wrap}.addrrow input{flex:1 1 100%;min-width:0}.addrrow .srch{flex:1 1 0;white-space:nowrap}
 #pc{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}#pc[hidden]{display:none!important}
 .pcin{background:var(--card);border-radius:16px;width:100%;max-width:520px;overflow:hidden}.pchead{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px}.pchead button{background:none;border:0;color:var(--sub)}#pcBox{height:470px}
 .paynote{margin:10px 0 0;font-weight:700;color:var(--orD)}
@@ -251,7 +251,7 @@ function render(){
  <div><label for="n${di}">받는 분</label><input id="n${di}" data-d="${di}" data-k="name" value="${esc(d.name)}"${d.self?" disabled":""}></div>
  <div><label for="p${di}">받는 분 연락처</label><input id="p${di}" type="tel" inputmode="tel" data-d="${di}" data-k="phone" value="${esc(d.phone)}"${d.self?" disabled":""}></div>
  </div>
- <label for="a${di}">주소</label><div class="addrrow"><input id="a${di}" data-d="${di}" data-k="addr" value="${esc(d.addr)}" placeholder="도로명이나 건물명을 적고 주소 검색"><button type="button" class="srch" data-act="addr" data-d="${di}">주소 검색</button></div>
+ <label for="a${di}">주소</label><div class="addrrow"><input id="a${di}" data-d="${di}" data-k="addr" value="${esc(d.addr)}" placeholder="도로명이나 건물명을 적고 주소 검색"><button type="button" class="srch" data-act="addr" data-d="${di}">주소 검색</button><button type="button" class="srch srch2" data-act="kakao" data-d="${di}">우편번호 찾기</button></div>
  ${d.zip?`<div class="zipl">우편번호 ${esc(d.zip)}</div>`:""}
  ${d.cands&&d.cands.length?`<div class="cands">${d.cands.map((c,ci)=>`<button type="button" data-act="pick" data-d="${di}" data-c="${ci}"><b>${esc(c.addr)}</b><br><small>[${esc(c.zip)}] ${esc(c.jibun||"")}</small></button>`).join("")}<button type="button" data-act="kakao" data-d="${di}">여기에 없어요 · 검색창에서 찾기</button></div>`:""}
  ${(d.busy||d.msg||d.ok)?`<div class="ast${d.ok?" ok":""}">${esc(addrState(d))}</div>`:""}
@@ -283,7 +283,7 @@ $("#dests").addEventListener("change",e=>{if(e.target.tagName!=="SELECT")return;
 $("#dests").addEventListener("click",e=>{
  const b=e.target.closest("button[data-act]");if(!b)return;const di=+b.dataset.d,ii=+b.dataset.i,d=S.dests[di];
  if(b.dataset.act==="addr"){const q=d.addr.trim()&&!d.ok?d.addr.trim():"";if(q)checkAddr(di,true,q);else openPost(di);return}
- if(b.dataset.act==="kakao"){openPost(di,d.lastQ?splitRaw(d.lastQ).base:"");return}
+ if(b.dataset.act==="kakao"){const t=d.addr.trim()&&!d.ok?d.addr.trim():d.lastQ||"";openPost(di,t?splitRaw(t).base:"");return}
  if(b.dataset.act==="pick"){useCand(di,d.cands[+b.dataset.c],d.pendRest);render();save();$("#b"+di)?.focus();return}
  ({addI:()=>d.items.push({...d.items[d.items.length-1],qty:1}),delI:()=>d.items.splice(ii,1),delD:()=>S.dests.splice(di,1),
  plus:()=>d.items[ii].qty=Math.min(99,d.items[ii].qty+1),minus:()=>d.items[ii].qty=Math.max(1,d.items[ii].qty-1),
