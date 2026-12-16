@@ -50,7 +50,6 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .newo{width:100%;border:0;cursor:pointer}
 #phoneP .phead{display:flex;align-items:center;gap:10px;margin-bottom:8px}#phoneP .phead b{flex:1;font-size:18px}
 #phoneP .phead button{background:var(--card);border:2px solid var(--line);font-weight:700}
-#phoneF{width:100%;height:calc(100vh - 185px);min-height:480px;border:0;border-radius:14px;background:var(--bg)}
 .pok{background:#e3f3e6;color:var(--leaf);font-weight:700;border-radius:10px;padding:10px 14px;margin-bottom:8px}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-size:13px}
 </style>
@@ -78,7 +77,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <div id="list"></div>
 <p class="empty" id="upd"></p>
 </div>
-<div id="phoneP" hidden><div class="phead"><b>전화·문자 주문 넣기</b><button type="button" id="phoneClose">← 주문 목록으로</button></div><div id="phoneMsg" class="pok" hidden></div><iframe id="phoneF" title="전화·문자 주문 넣기"></iframe></div>
+<div id="phoneP" hidden><div class="phead"><b>전화·문자 주문 넣기</b><button type="button" id="phoneClose">← 주문 목록으로</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
 </section>
 </main>
 <script>
@@ -141,17 +140,15 @@ $("#list").addEventListener("click",async e=>{
   sure="";await load();
  }catch(er){$("#msg").textContent="저장하지 못했어요. "+(er.message||"");b.disabled=false}
 });
-// 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안에서 바로 입력
-const PHONE_HTML=<?!= phoneJson ?>;
+// 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안의 표에서 바로 입력
 function showPhone(on){
- $("#listArea").hidden=on;$("#phoneOpen").hidden=on;$("#phoneP").hidden=!on;
- if(on&&!$("#phoneF").srcdoc)$("#phoneF").srcdoc=PHONE_HTML;
+ $("#listArea").hidden=on;$("#phoneOpen").hidden=on;$("#phoneP").hidden=!on;document.body.classList.toggle("pgwide",on);
  if(!on){tab="전화·문자";load()}
  window.scrollTo(0,0);
 }
 $("#phoneOpen").onclick=()=>{$("#phoneMsg").hidden=true;showPhone(true)};
 $("#phoneClose").onclick=()=>showPhone(false);
-window.staffPhoneDone=no=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요. 목록에 바로 들어가요. 이어서 입력하려면 아래 '새 주문 쓰기'를 누르세요.`;$("#phoneMsg").hidden=false;tab="전화·문자";load()};
+window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 목록 '전화·문자' 탭에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;window.scrollTo(0,0);tab="전화·문자";load()};
 if(PIN)login(PIN);
 }
 </script>

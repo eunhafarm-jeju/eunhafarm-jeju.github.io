@@ -1,0 +1,265 @@
+<style>
+body.pgwide main{max-width:none}
+#pg .sbox{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+#pg .srow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 2fr;gap:10px;align-items:end}
+@media(max-width:900px){#pg .srow{grid-template-columns:1fr 1fr}}
+#pg label{display:block;font-size:13px;color:var(--sub);margin-bottom:2px}
+#pg .srow input{width:100%}
+#pg .chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);white-space:nowrap}
+#pg .chk input{width:20px;height:20px;min-height:0}
+#pg textarea{width:100%;font:15px inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+#pg .pastebar{display:flex;gap:8px;align-items:flex-start}#pg .pastebar textarea{flex:1;height:64px;resize:vertical}
+#pg .pastebar button{background:var(--ink);color:#fff;border:0;font-weight:700;height:64px}
+#pg .pmsg{font-size:13px;color:var(--sub);margin:4px 0 0}
+#pg .tw{overflow-x:auto;background:var(--card);border-radius:14px;padding:6px}
+#pg table{border-collapse:collapse;width:100%;min-width:1500px;font-size:14px}
+#pg th{background:var(--soft);font-weight:700;text-align:left;padding:6px;border:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+#pg td{border:1px solid var(--line);padding:2px;vertical-align:top}
+#pg td.n{text-align:center;color:var(--sub);padding-top:10px;width:34px}
+#pg td input,#pg td select{width:100%;min-height:38px;border:1px solid transparent;border-radius:6px;padding:6px 8px;font-size:15px;background:transparent}
+#pg td input:focus,#pg td select:focus{border-color:var(--or);background:#fff;outline:none}
+#pg td input:disabled{color:var(--sub);background:#f6f1ea}
+#pg td.c{text-align:center;padding-top:10px}#pg td.c input{width:20px;height:20px;min-height:0}
+#pg .ab{display:flex;gap:4px;padding:2px}#pg .ab button,#pg .rb button{min-height:36px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}
+#pg .ab .k1{background:var(--ink);color:#fff;border:0}#pg .ab .k2{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+#pg .rb{display:flex;gap:4px;padding:2px}#pg .rb button{background:#fff;border:1.5px solid var(--line);color:var(--sub)}
+#pg td.ad.ok input{background:#e9f6ec}#pg td.ad.no input{background:#fff3e6}
+#pg .zip{font-size:12px;color:var(--sub);padding:0 8px 4px}
+#pg .st{font-size:12px;padding:0 8px 4px;color:#b4561b}#pg .st.ok{color:var(--leaf)}
+#pg tr.cand td{background:#fffbe8;padding:6px 8px}
+#pg tr.cand button{margin:2px 4px 2px 0;background:#fff;border:1.5px solid var(--line);min-height:34px;font-size:13px;text-align:left}
+#pg .amt{text-align:right;padding:10px 8px 0;white-space:nowrap}
+#pg .foot2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 40px}
+#pg .foot2 .add{background:#fff;border:2px solid var(--line);font-weight:700}
+#pg .foot2 .tot{margin-left:auto;font-size:20px;font-weight:700;color:var(--orD)}
+#pg .foot2 .save{background:var(--leaf);color:#fff;border:0;font-weight:700;font-size:17px;min-width:160px;min-height:50px}
+#pg .err{color:var(--bad);font-weight:700;width:100%}
+#pg .tip{font-size:13px;color:var(--sub);margin:6px 2px}
+#pgPc{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+#pgPc .in{background:#fff;border-radius:14px;width:min(520px,100%);height:min(600px,90vh);display:flex;flex-direction:column;overflow:hidden}
+#pgPc .hd{display:flex;align-items:center;padding:8px 12px}#pgPc .hd b{flex:1}#pgPc #pgPcBox{flex:1}
+</style>
+<div id="pg">
+<div class="sbox">
+<label for="pgPaste">문자·카톡 내용 붙여넣기 (자동으로 채워요. 채운 뒤 꼭 확인해 주세요)</label>
+<div class="pastebar"><textarea id="pgPaste" aria-label="문자·카톡 내용"></textarea><button type="button" id="pgFill">자동으로 채우기</button></div>
+<p class="pmsg" id="pgPmsg"></p>
+</div>
+<div class="sbox"><div class="srow">
+<div><label for="pgSn">보내는 분</label><input id="pgSn" class="sf" autocomplete="off"></div>
+<div><label for="pgSp">보내는 분 연락처</label><input id="pgSp" class="sf" inputmode="tel" autocomplete="off"></div>
+<div><label for="pgPay">입금자명</label><input id="pgPay" class="sf" autocomplete="off"></div>
+<div><label class="chk"><input type="checkbox" id="pgPaySame" checked>입금자 = 보내는 분</label></div>
+<div><label for="pgNote">농장에 전할 메시지</label><input id="pgNote" class="sf" autocomplete="off"></div>
+</div></div>
+<p class="tip">한 줄 = 받는 곳 하나의 품목 하나예요. 같은 곳에 다른 품목을 보내면 '줄 복사'를 누르세요. Enter는 아래 칸, Tab은 옆 칸으로 가요. 받은 주소를 붙여넣고 옆 칸으로 가면 주소 확인을 자동으로 해요.</p>
+<div class="tw"><table><thead><tr><th>#</th><th>본인</th><th style="width:110px">받는 분</th><th style="width:140px">연락처</th><th style="width:260px">받은 주소 (그대로)</th><th>주소</th><th style="width:300px">송장 주소</th><th style="width:150px">상세주소</th><th style="width:250px">품목</th><th style="width:70px">수량</th><th>금액</th><th style="width:150px">배송 메모</th><th></th></tr></thead><tbody id="pgBody"></tbody></table></div>
+<div class="foot2"><button type="button" class="add" id="pgAdd">+ 줄 추가</button><span class="tot" id="pgTot">0원</span><button type="button" class="save" id="pgSave">주문 저장</button><p class="err" id="pgErr" role="alert"></p></div>
+</div>
+<div id="pgPc" hidden><div class="in"><div class="hd"><b>주소 검색</b><button type="button" id="pgPcClose">닫기</button></div><div id="pgPcBox"></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
+const CFG=window.PG_CFG||{products:[]},P=CFG.products||[];
+const plabel=p=>`${p.variety} ${p.weight} ${p.size} ${p.pack}`;
+const newRow=(o)=>Object.assign({self:false,name:"",phone:"",raw:"",addr:"",zip:"",addr2:"",memo:"",prod:0,sizeEtc:"",qty:1,ok:false},o||{});
+let R=[newRow()],warned=false;
+const KEY="gyulGrid";
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.rows&&d.rows.length){R=d.rows.map(r=>newRow({...r,busy:false,cands:null}));for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).value=d[k]||"";$("#pgPaySame").checked=d.paySame!==false}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({rows:R.map(r=>({...r,busy:false,cands:null})),Sn:$("#pgSn").value,Sp:$("#pgSp").value,Pay:$("#pgPay").value,Note:$("#pgNote").value,paySame:$("#pgPaySame").checked}))}catch(e){}};
+const syncPay=()=>{const on=$("#pgPaySame").checked;$("#pgPay").disabled=on;if(on)$("#pgPay").value=$("#pgSn").value};
+const COLS=["name","phone","raw","addr","addr2","prod","qty","memo"];
+function rowHtml(r,i){
+ const p=P[r.prod]||{};const etc=p.size==="기타";
+ const st=r.busy?"확인 중…":r.msg?r.msg:r.ok?"✓ 확인됨":r.addr||r.raw?"확인 안 됨":"";
+ let h=`<tr data-i="${i}"><td class="n">${i+1}</td><td class="c"><input type="checkbox" data-k="self" aria-label="본인" ${r.self?"checked":""}></td>
+ <td><input data-k="name" value="${esc(r.self?$("#pgSn").value:r.name)}" ${r.self?"disabled":""}></td>
+ <td><input data-k="phone" inputmode="tel" value="${esc(r.self?$("#pgSp").value:r.phone)}" ${r.self?"disabled":""}></td>
+ <td><input data-k="raw" value="${esc(r.raw)}" placeholder="받은 주소 붙여넣기"></td>
+ <td><div class="ab"><button type="button" class="k1" data-a="chk">주소 확인</button><button type="button" class="k2" data-a="kakao">주소 검색</button></div></td>
+ <td class="ad ${r.ok?"ok":(r.addr||r.raw)?"no":""}"><input data-k="addr" value="${esc(r.addr)}" placeholder="확인하면 자동으로 들어가요">${r.zip?`<div class="zip">우편번호 ${esc(r.zip)}</div>`:""}${st?`<div class="st${r.ok&&!r.msg?" ok":""}">${esc(st)}</div>`:""}</td>
+ <td><input data-k="addr2" value="${esc(r.addr2)}" placeholder="동, 호수"></td>
+ <td><select data-k="prod">${P.map((x,pi)=>`<option value="${pi}" ${pi===+r.prod?"selected":""}>${esc(plabel(x))}</option>`).join("")}</select>${etc?`<input data-k="sizeEtc" value="${esc(r.sizeEtc)}" placeholder="기타 사이즈 적기">`:""}</td>
+ <td><input data-k="qty" inputmode="numeric" value="${esc(r.qty)}"></td>
+ <td class="amt">${won((p.price||0)*(parseInt(r.qty,10)||0))}</td>
+ <td><input data-k="memo" value="${esc(r.memo)}"></td>
+ <td><div class="rb"><button type="button" data-a="dup" title="이 받는 곳에 품목 하나 더">줄 복사</button><button type="button" data-a="del" aria-label="줄 삭제">삭제</button></div></td></tr>`;
+ if(r.cands&&r.cands.length)h+=`<tr class="cand" data-i="${i}"><td></td><td colspan="12"><b>맞는 주소를 눌러주세요:</b> ${r.cands.map((c,ci)=>`<button type="button" data-a="pick" data-c="${ci}"><b>${esc(c.addr)}</b> <small>[${esc(c.zip)}]</small></button>`).join("")}<button type="button" data-a="kakao">여기에 없어요 · 주소 검색으로 찾기</button></td></tr>`;
+ return h;
+}
+function total(){return R.reduce((s,r)=>s+((P[r.prod]||{}).price||0)*(parseInt(r.qty,10)||0),0)}
+function render(focus){
+ const a=document.activeElement,tr=a&&a.closest&&a.closest("#pgBody tr");
+ const keep=focus||(tr&&a.dataset.k?{i:+tr.dataset.i,k:a.dataset.k}:null);
+ $("#pgBody").innerHTML=R.map(rowHtml).join("");$("#pgTot").textContent="합계 "+won(total());
+ if(keep){const el=$(`#pgBody tr[data-i="${keep.i}"]:not(.cand) [data-k="${keep.k}"]`);if(el)el.focus()}
+}
+const splitRaw=raw=>{const t=String(raw||"").replace(/[,()]/g," ").split(/\s+/).filter(Boolean);let k=-1;
+ t.forEach((x,i)=>{if(i&&/^(산\s?)?\d+(-\d+)?(번지)?$/.test(x)&&/(로|길|리|동|가)(\d+가)?$|번길$/.test(t[i-1]))k=i});
+ return k<0?{base:t.join(" "),rest:""}:{base:t.slice(0,k+1).join(" "),rest:t.slice(k+1).join(" ")}};
+const lookup=q=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).checkAddress(q));
+function useCand(r,c,rest){r.addr=c.addr;r.zip=c.zip;if(rest&&(!r.addr2||r.addr2===r.autoRest))r.addr2=rest;r.autoRest=rest||"";r.ok=true;r.cands=null;r.msg="";r.pendRest=""}
+function check(i,popup){
+ const r=R[i];if(!r)return;const raw=(r.raw||r.addr||"").trim();
+ if(!raw){if(popup)openPost(i,"");return}
+ const sp=splitRaw(raw);r.lastQ=raw;r.busy=true;r.msg="";r.cands=null;render();
+ const same=R.filter(x=>x!==r&&!x.ok&&(x.raw||"").trim()===raw);
+ const fail=m=>{r.busy=false;r.msg=m;r.pendRest=sp.rest;render();if(popup)openPost(i,sp.base)};
+ lookup(raw).then(res=>{
+  r.busy=false;
+  if(res.nokey||res.err||!res.list.length)return fail("주소 검색으로 골라주세요");
+  if(res.list.length===1){useCand(r,res.list[0],res.rest);same.forEach(x=>{x.raw=raw;useCand(x,res.list[0],res.rest)})}
+  else{r.cands=res.list;r.pendRest=res.rest;r.msg="후보 "+res.list.length+"개"}
+  render();save();
+ }).catch(()=>fail("주소 검색으로 골라주세요"));
+}
+let pcI=0;
+function openPost(i,q){
+ pcI=i;if(!window.daum||!daum.Postcode){$("#pgErr").textContent="주소 검색을 불러오지 못했어요. 새로고침해 주세요.";return}
+ $("#pgPc").hidden=false;$("#pgPcBox").innerHTML="";
+ new daum.Postcode({width:"100%",height:"100%",oncomplete:data=>{
+  const r=R[pcI];let a=data.roadAddress||data.jibunAddress;if(data.buildingName&&data.apartment==="Y")a+=` (${data.buildingName})`;
+  const rest=r.pendRest||(r.raw?splitRaw(r.raw).rest:"");useCand(r,{addr:a,zip:data.zonecode},rest);
+  $("#pgPc").hidden=true;render({i:pcI,k:"addr2"});save();
+ }}).embed($("#pgPcBox"),q?{q}:undefined);
+}
+$("#pgPcClose").onclick=()=>{$("#pgPc").hidden=true};
+const body=$("#pgBody");
+body.addEventListener("input",e=>{
+ const el=e.target,tr=el.closest("tr"),r=R[+tr.dataset.i],k=el.dataset.k;if(!r||!k)return;
+ if(k==="self"){r.self=el.checked;render();save();return}
+ r[k]=el.value;warned=false;
+ if(k==="raw"){r.ok=false;r.cands=null;r.msg="";r.dirty=true}
+ if(k==="addr"){r.ok=false;r.zip=""}
+ if(k==="prod"){r.prod=+el.value;render()}
+ if(k==="qty"){tr.querySelector(".amt").textContent=won(((P[r.prod]||{}).price||0)*(parseInt(r.qty,10)||0))}
+ $("#pgTot").textContent="합계 "+won(total());save();
+});
+body.addEventListener("change",e=>{const el=e.target;if(el.dataset.k==="raw"){const i=+el.closest("tr").dataset.i,r=R[i];if(r&&r.dirty&&r.raw.trim()){r.dirty=false;check(i,false)}}});
+body.addEventListener("keydown",e=>{
+ if(e.key!=="Enter"||e.isComposing)return;const el=e.target,k=el.dataset.k;if(!k||k==="self")return;
+ e.preventDefault();const i=+el.closest("tr").dataset.i,j=e.shiftKey?i-1:i+1;if(j<0)return;
+ if(k==="raw"&&R[i].dirty){R[i].dirty=false;check(i,false)}
+ if(j>=R.length){R.push(newRow({prod:R[i].prod}));render({i:j,k:k==="self"?"name":k});save();return}
+ const t=$(`#pgBody tr[data-i="${j}"]:not(.cand) [data-k="${k}"]`);if(t&&!t.disabled)t.focus();else{const n=$(`#pgBody tr[data-i="${j}"]:not(.cand) [data-k="raw"]`);if(n)n.focus()}
+});
+body.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.closest("tr").dataset.i,r=R[i],a=b.dataset.a;
+ if(a==="chk"){r.dirty=false;check(i,true)}
+ if(a==="kakao"){const t=(r.raw||r.addr||"").trim();openPost(i,t?splitRaw(t).base:"")}
+ if(a==="pick"){useCand(r,r.cands[+b.dataset.c],r.pendRest);render({i,k:"addr2"});save()}
+ if(a==="dup"){const c=newRow({...r,qty:1,cands:null,busy:false,msg:""});R.splice(i+1,0,c);render({i:i+1,k:"prod"});save()}
+ if(a==="del"){R.splice(i,1);if(!R.length)R.push(newRow());render();save()}
+});
+$("#pgAdd").onclick=()=>{R.push(newRow({prod:(R[R.length-1]||{}).prod||0}));render({i:R.length-1,k:"name"});save()};
+for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).addEventListener("input",()=>{syncPay();if(k==="Sn"||k==="Sp")R.forEach((r,i)=>{if(r.self){const tr=$(`#pgBody tr[data-i="${i}"]:not(.cand)`);if(tr){tr.querySelector('[data-k="name"]').value=$("#pgSn").value;tr.querySelector('[data-k="phone"]').value=$("#pgSp").value}}});save()});
+$("#pgPaySame").onchange=()=>{syncPay();save()};
+const prodOf=it=>{let i=P.findIndex(p=>p.variety===it.variety&&p.weight===it.weight&&p.size===it.size&&p.pack===it.pack);
+ if(i<0)i=P.findIndex(p=>p.weight===it.weight&&p.size===(it.size||"혼합")&&p.pack===(it.pack||"가정용"));
+ if(i<0)i=P.findIndex(p=>p.weight===it.weight);return i<0?0:i};
+function parseOrderText(txt){
+ const out={sName:"",sPhone:"",payer:"",note:"",dests:[]};
+ const lines=txt.split(/\r?\n/).map(l=>l.trim());
+ const PH=/(01[016789]|0[2-6][0-9]?)[-\s.)]*\d{3,4}[-\s.]*\d{4}/;
+ const phoneIn=l=>{const m=l.match(PH);return m?m[0]:""};
+ const np=v=>{const m=(v||"").match(/^(.*?)\s*\(([^()]*)\)\s*$/);return m?[m[1].trim(),m[2].trim()]:[(v||"").trim(),""]};
+ const itemFrom=(l)=>{
+  const w=l.match(/(\d+)\s*(kg|키로|킬로|k\b)/i);const q=l.match(/[x×*]\s*(\d+)|(\d+)\s*(박스|상자|box|개|짝)/i);
+  if(!w&&!q)return null;
+  const it={variety:"조생귤",weight:w?w[1]+"kg":"",size:"혼합",pack:"가정용",qty:q?+(q[1]||q[2]):1};
+  const sm=l.match(/\/\s*([^/×]+?)\s*\/\s*([^/×]+?)\s*×/);if(sm){it.size=sm[1].trim();it.pack=sm[2].trim()}
+  if(it.size!=="혼합"&&!/혼합/.test(it.size)){it.sizeEtc=it.size.replace(/^기타:/,"");it.size="기타"}
+  if(/선물/.test(l))it.pack="선물용";
+  return it;
+ };
+ // 1) 이전 주문서가 만든 글
+ if(/■\s*받는 곳|보내는 분:/.test(txt)){
+  let d=null;
+  for(const l of lines){let m;
+   if(m=l.match(/^보내는 분:\s*(.*)$/))[out.sName,out.sPhone]=np(m[1]);
+   else if(m=l.match(/^입금자명:\s*(.*)$/))out.payer=m[1].trim();
+   else if(l.startsWith("■")){d={name:"",phone:"",addr:"",addr2:"",memo:"",self:false,items:[]};out.dests.push(d)}
+   else if(d&&(m=l.match(/^받는 분:\s*(.*)$/)))[d.name,d.phone]=np(m[1]);
+   else if(d&&(m=l.match(/^주소:\s*(.*)$/)))d.addr=m[1].trim();
+   else if(d&&l.startsWith("송장 보내는 분:"))d.self=true;
+   else if(d&&(m=l.match(/^메모:\s*(.*)$/)))d.memo=m[1].trim();
+   else if(d&&l.startsWith("-")){const it=itemFrom(l);if(it)d.items.push(it)}
+  }
+  return out;
+ }
+ // 2) 손님이 자유롭게 쓴 글
+ const ADDR=/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|충청|전북|전남|전라|경북|경남|경상|제주)|[가-힣0-9]+(시|군|구)\s+[가-힣0-9]+(로|길|동|읍|면|리)/;
+ const NAME=/(?:^|[\s:,])([가-힣]{2,4})(?:\s*(?:님|씨))?(?=$|[\s,:/])/;
+ const STOP=/^(주소|이름|성함|연락처|전화|번호|받는분|받는|보내는분|보내는|입금자|입금|귤|조생귤|혼합|가정용|선물용|박스|상자|부탁|감사|합니다|드립니다|주문|배송|택배|메모|요청)$/;
+ const nameIn=l=>{const lab=l.match(/(?:이름|성함|받는\s*분|받는\s*사람|수령인)\s*[:：]?\s*([가-힣]{2,4})/);if(lab)return lab[1];
+  const t=l.replace(PH,"").split(/[\s,:/]+/).filter(x=>/^[가-힣]{2,4}$/.test(x.replace(/(님|씨)$/,""))).map(x=>x.replace(/(님|씨)$/,"")).filter(x=>!STOP.test(x));return t[0]||""};
+ const used=new Set();
+ lines.forEach((l,i)=>{
+  if(/보내는|주문자/.test(l)){out.sName=out.sName||nameIn(l.replace(/보내는\s*(분|사람)?|주문자/,""));out.sPhone=out.sPhone||phoneIn(l);used.add(i)}
+  if(/입금/.test(l)){const m=l.match(/입금\S*\s*[:：]?\s*([가-힣A-Za-z0-9]{2,10})/);if(m&&!/계좌|확인|완료/.test(m[1]))out.payer=m[1];used.add(i)}
+ });
+ const addrIdx=lines.map((l,i)=>ADDR.test(l)&&/\d/.test(l)&&!used.has(i)?i:-1).filter(i=>i>=0);
+ addrIdx.forEach((ai,k)=>{
+  const from=k?addrIdx[k-1]+1:0,to=k+1<addrIdx.length?addrIdx[k+1]-1:lines.length-1;
+  const d={name:"",phone:"",addr:lines[ai].replace(/^(주소|받는\s*곳)\s*[:：]?\s*/,"").replace(PH,"").trim(),addr2:"",memo:"",self:false,items:[]};
+  let bs=ai,be=ai;while(bs>from&&lines[bs-1])bs--;while(be<to&&lines[be+1])be++;
+  for(let j=Math.max(bs,ai-3);j<=Math.min(be,ai+3);j++){if(used.has(j)&&j!==ai)continue;const l=lines[j];
+   if(!d.phone&&phoneIn(l))d.phone=phoneIn(l);
+   if(!d.name&&j!==ai){const n=nameIn(l);if(n)d.name=n}
+   if(j!==ai){const it=itemFrom(l);if(it)d.items.push(it)}
+  }
+  out.dests.push(d);
+ });
+ if(!out.dests.length){const d={name:"",phone:"",addr:"",addr2:"",memo:"",self:false,items:[]};lines.forEach(l=>{if(!d.phone&&phoneIn(l))d.phone=phoneIn(l);if(!d.name){const n=nameIn(l);if(n)d.name=n}const it=itemFrom(l);if(it)d.items.push(it)});out.dests.push(d)}
+ const anyItem=out.dests.flatMap(d=>d.items)[0];
+ out.dests.forEach(d=>{if(!d.items.length&&anyItem)d.items.push({...anyItem})});
+ if(!out.sName&&out.dests.length===1){out.sName=out.dests[0].name;out.sPhone=out.dests[0].phone;out.dests[0].self=true}
+ if(!out.sPhone){const p=lines.map(phoneIn).find(p=>p&&!out.dests.some(d=>d.phone===p));if(p)out.sPhone=p}
+ return out;
+}
+
+$("#pgFill").onclick=()=>{
+ const t=$("#pgPaste").value.trim();if(!t){$("#pgPmsg").textContent="먼저 문자나 카톡 내용을 붙여넣어 주세요.";return}
+ const o=parseOrderText(t);
+ if(o.sName)$("#pgSn").value=o.sName;if(o.sPhone)$("#pgSp").value=o.sPhone;
+ if(o.payer&&o.payer!==o.sName){$("#pgPaySame").checked=false;$("#pgPay").value=o.payer}
+ if(o.note)$("#pgNote").value=o.note;syncPay();
+ R=[];o.dests.forEach(d=>{(d.items.length?d.items:[{}]).forEach(it=>R.push(newRow({self:!!d.self,name:d.name,phone:d.phone,raw:d.addr,memo:d.memo||"",prod:prodOf(it),sizeEtc:it.sizeEtc||"",qty:it.qty||1})))});
+ if(!R.length)R.push(newRow());warned=false;render();save();
+ const seen=new Set();R.forEach((r,i)=>{const k=(r.raw||"").trim();if(k&&!seen.has(k)){seen.add(k);check(i,false)}});
+ const miss=[];if(!o.sName)miss.push("보내는 분");if(!o.sPhone)miss.push("보내는 분 연락처");
+ $("#pgPmsg").textContent=`${R.length}줄을 채웠어요.`+(miss.length?` 직접 확인할 칸: ${miss.join(", ")}`:" 품목과 수량을 확인해 주세요.");
+};
+$("#pgSave").onclick=()=>{
+ const err=m=>{$("#pgErr").textContent=m};err("");
+ const sn=$("#pgSn").value.trim(),sp=$("#pgSp").value.trim();syncPay();
+ if(!sn||sp.replace(/\D/g,"").length<9)return err("보내는 분 이름과 연락처를 확인해 주세요.");
+ const rows=R.filter(r=>r.self||r.name||r.phone||r.raw||r.addr);
+ if(!rows.length)return err("받는 곳을 한 줄 이상 적어주세요.");
+ for(const [n,r] of rows.entries()){const i=R.indexOf(r)+1;
+  if(!r.self&&(!r.name.trim()||r.phone.replace(/\D/g,"").length<9))return err(`${i}번 줄 받는 분 이름과 연락처를 확인해 주세요.`);
+  if(!r.addr.trim())return err(`${i}번 줄 송장 주소가 비어 있어요. 주소 확인이나 주소 검색을 눌러주세요.`);
+  if((P[r.prod]||{}).size==="기타"&&!r.sizeEtc.trim())return err(`${i}번 줄 기타 사이즈를 적어주세요.`);
+  if(!(parseInt(r.qty,10)>0))return err(`${i}번 줄 수량을 확인해 주세요.`)}
+ const un=rows.filter(r=>!r.ok).map(r=>R.indexOf(r)+1);
+ if(un.length&&!warned){warned=true;return err(`${un.join(", ")}번 줄 주소가 확인 안 됐어요. 그래도 저장하려면 '주문 저장'을 한 번 더 누르세요.`)}
+ const map=new Map(),dests=[];
+ rows.forEach(r=>{const name=r.self?sn:r.name.trim(),phone=r.self?sp:r.phone.trim();
+  const key=[r.self,name,phone,r.addr.trim(),r.addr2.trim(),r.memo.trim()].join("|");let d=map.get(key);
+  if(!d){d={self:r.self,name,phone,zip:r.zip||"",addr:r.addr.trim(),addr2:r.addr2.trim(),memo:r.memo.trim(),items:[]};map.set(key,d);dests.push(d)}
+  const p=P[r.prod];d.items.push({variety:p.variety,weight:p.weight,size:p.size,pack:p.pack,qty:parseInt(r.qty,10),sizeEtc:r.sizeEtc.trim()})});
+ const payload={mode:"phone",grp:"",sName:sn,sPhone:sp,payer:$("#pgPay").value.trim()||sn,note:$("#pgNote").value.trim(),dests};
+ const b=$("#pgSave");b.disabled=true;b.textContent="저장 중…";
+ google.script.run.withSuccessHandler(res=>{
+  b.disabled=false;b.textContent="주문 저장";warned=false;
+  R=[newRow()];for(const k of ["Sn","Sp","Pay","Note"])$("#pg"+k).value="";$("#pgPaste").value="";$("#pgPmsg").textContent="";$("#pgPaySame").checked=true;syncPay();
+  try{localStorage.removeItem(KEY)}catch(e){}render();
+  if(window.staffPhoneDone)window.staffPhoneDone(res.no,res.boxes,res.total);
+ }).withFailureHandler(er=>{b.disabled=false;b.textContent="주문 저장";err("저장하지 못했어요. "+(er&&er.message||""))}).submitOrder(payload);
+};
+syncPay();render();
+}
+</script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>

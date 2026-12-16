@@ -224,11 +224,10 @@ function doGet(e) {
     jusoKey_();
     const ck = bookFor_('직원확인', false), lt = bookFor_('롯데송장', false);
     t.chkUrl = ck ? ck.getUrl() : t.sheetUrl; t.lotUrl = lt ? lt.getUrl() : t.sheetUrl;
-    // 전화·문자 주문 화면을 직원 사이트 안에 바로 띄우려고 주문서(phone)를 같이 넣어요
+    // 전화·문자 주문: 직원 사이트 안의 표(PhoneGrid)에서 바로 입력
     const pub = Object.assign({}, cfg); delete pub.pin; pub.mode = 'phone';
-    const o = HtmlService.createTemplateFromFile('Order');
-    o.cfgJson = JSON.stringify(pub).replace(/</g, '\\u003c');
-    t.phoneJson = JSON.stringify(o.evaluate().getContent()).replace(/</g, '\\u003c');
+    t.cfgJson = JSON.stringify(pub).replace(/</g, '\\u003c');
+    t.phoneGrid = HtmlService.createHtmlOutputFromFile('PhoneGrid').getContent();
     return t.evaluate().setTitle(cfg.farm + ' 직원 확인').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   const mode = MODES[p.mode] ? p.mode : 'basic';
