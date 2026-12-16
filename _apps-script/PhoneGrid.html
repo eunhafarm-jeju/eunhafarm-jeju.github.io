@@ -101,7 +101,7 @@ body.pgwide main{max-width:1560px}
 <div class="keys"><span><kbd>방향키</kbd> <kbd>Enter</kbd> <kbd>Tab</kbd> 엑셀처럼 이동</span><span>보내는 분 비우면: 새 주문 첫 줄은 <b>농장</b>, 그 아래는 윗 주문(〃)</span><span>품목: <kbd>10</kbd> <kbd>귤5 2</kbd> <kbd>귤10 9</kbd> 치고 Enter</span><span><kbd>Alt</kbd>+<kbd>N</kbd> 줄 추가</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 새 주문</span><span><kbd>Ctrl</kbd>+<kbd>D</kbd> 윗칸 복사</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</span><span><kbd>Ctrl</kbd>+<kbd>S</kbd> 저장</span><label class="chk"><input type="checkbox" id="pgShowPay">입금자 따로 적기</label></div>
 <div class="keys m"><label class="chk" style="margin-left:0"><input type="checkbox" id="pgShowPayM">입금자가 보내는 분과 다를 때 적기</label></div>
 <div class="tw"><table class="xl" id="pgT"><colgroup id="pgCols"></colgroup>
-<thead><tr><th></th><th>#</th><th class="s">보내는 분</th><th class="s">연락처</th><th class="s pay">입금자</th><th>받는 분</th><th>연락처</th><th title="받는 분 = 보내는 분" style="padding:6px 2px;text-align:center">본인</th><th>주소 (붙여넣으면 자동 확인)</th><th>상세주소</th><th>품목</th><th>수량</th><th>금액</th><th>배송 메모</th><th class="s">농장 메시지</th><th></th></tr></thead>
+<thead><tr><th></th><th>#</th><th class="s">보내는 분</th><th class="s">연락처</th><th class="s pay">입금자</th><th>받는 분</th><th>연락처</th><th title="받는 분 = 보내는 분" style="padding:6px 2px;text-align:center">본인</th><th title="손님이 보낸 주소를 붙여넣으면 자동으로 확인해요">주소</th><th>상세주소</th><th>품목</th><th>수량</th><th>금액</th><th>배송 메모</th><th class="s">농장 메시지</th><th></th></tr></thead>
 <tbody id="pgBody"></tbody></table></div>
 <div class="foot2"><button type="button" class="add" id="pgAdd" title="Alt+N">+ 줄 추가</button><button type="button" class="add" id="pgAddO">+ 새 주문</button><span class="info" id="pgInfo"></span><button type="button" class="save" id="pgSave">주문 저장</button><p class="err" id="pgErr" role="alert"></p></div>
 </div>
@@ -172,7 +172,7 @@ function rowHtml(r,i){
  <td class="a2"><span class="ml">상세주소</span><input class="dt" data-k="addr2" value="${esc(r.addr2)}" autocomplete="off"></td>
  <td class="pr"><span class="ml">품목 (10, 귤5 2 처럼 치고 Enter)</span><input data-k="prod" value="${esc(prodText(r))}" placeholder="10, 귤5 2 …" autocomplete="off">${etc?`<input class="etc" data-k="sizeEtc" value="${esc(r.sizeEtc)}" placeholder="기타 사이즈 숫자">`:""}</td>
  <td class="qt"><span class="ml">수량</span><input data-k="qty" inputmode="numeric" value="${esc(r.qty)}" maxlength="3" autocomplete="off"></td>
- <td class="amt">${won(amt(r))}</td>
+ <td class="amt">${P[r.prod]?won(amt(r)):""}</td>
  <td class="me"><span class="ml">배송 메모</span><input class="dt" data-k="memo" value="${esc(r.memo)}" autocomplete="off"></td>
  <td class="s nt"><span class="ml">농장 메시지</span><input data-k="note" value="${esc(r.note)}" maxlength="300" autocomplete="off"></td>
  <td class="bt"><button type="button" class="del" data-a="del" tabindex="-1" title="이 줄 지우기">✕</button></td>
@@ -193,12 +193,12 @@ function decorate(){
  trs.forEach(tr=>{const i=+tr.dataset.i,r=R[i],g=G[r._g];
   tr.className="r g"+(r._g%4)+(r._head?" head":"")+(r._dit?" dit":"");
   const ph=(k,v)=>{const el=tr.querySelector(`[data-k="${k}"]`);if(el)el.placeholder=v};
-  if(r._head){ph("sn","농장(기본)");ph("sp",(CFG.phones||[])[0]||"");ph("payer",g.sn||"보내는 분과 같음");ph("note","")}
+  if(r._head){ph("sn","농장(기본)");ph("sp",r.sn.trim()?"010-0000-0000":(CFG.phones||[])[0]||"");ph("payer",g.sn||"보내는 분과 같음");ph("note","")}
   else{ph("sn","〃");ph("sp","〃");ph("payer","〃");ph("note","〃")}
   if(r._dit){ph("name","〃");ph("phone","〃");ph("raw","〃 윗줄과 같은 곳");ph("addr2","〃");ph("memo","〃")}
   else{ph("name","이름");ph("phone","010-0000-0000");ph("raw","손님이 보낸 주소");ph("addr2","동, 호수");ph("memo","")}
   if(r.self){const n=tr.querySelector('[data-k="name"]'),p=tr.querySelector('[data-k="phone"]');if(n)n.value=g.sn;if(p)p.value=g.sp}
-  const a=tr.querySelector(".amt");if(a)a.textContent=r._act?won(amt(r)):"";
+  const a=tr.querySelector(".amt");if(a)a.textContent=r._act&&P[r.prod]?won(amt(r)):"";
  });
  let all={o:0,d:0,b:0,t:0},un=0;
  G.forEach((g,gi)=>{

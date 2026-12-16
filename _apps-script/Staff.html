@@ -26,7 +26,13 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .tabs .cnt:empty{display:none}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bar .chip{background:none;border:1.5px solid var(--line);color:var(--sub)}.bar .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.bar input{flex:1;min-width:140px}
+.bar .qw{flex:1;min-width:220px;display:flex;gap:6px}.bar .qw input{flex:1;min-width:0}#qAll{background:var(--ink);color:#fff;border:0;font-weight:700;white-space:nowrap}
+.srh{display:flex;align-items:center;gap:8px;background:#e8f0fe;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700}.srh span{flex:1}.srh button{background:#fff;border:1.5px solid var(--line);min-height:36px}
+.card .tp{display:inline-block;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
+.logw{background:var(--card);border-radius:14px;padding:12px 14px}.logw .who2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:14px;color:var(--sub)}.logw .who2 input{width:160px;min-height:38px}
+.logt{width:100%;border-collapse:collapse;font-size:14px}.logt td,.logt th{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}.logt th{color:var(--sub);font-weight:500;font-size:13px}.logt .a{font-weight:700;white-space:nowrap}.logt .t{white-space:nowrap;color:var(--sub)}
+.a-결제확인{color:var(--leaf)}.a-주문취소,.a-확인취소{color:var(--bad)}.a-복구{color:#3b78c4}
+@media(max-width:600px){.logt .hm{display:none}}
 .card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;border-left:6px solid var(--bad)}
 .card.ok{border-left-color:var(--leaf)}
 .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -47,13 +53,14 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #msg{color:var(--bad);min-height:1.5em}
 .memo{background:#fff3b0;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px}
 [hidden]{display:none!important}
-@media(max-width:600px){header b{flex:1 1 100%}header a,header button{padding:6px 10px;font-size:13px}}
+@media(max-width:600px){header{position:static;gap:6px;padding:10px 12px}header b{flex:1 1 100%;font-size:16px}header a,header button{padding:5px 9px;font-size:13px;min-height:34px}}
 .newo{width:100%;border:0;cursor:pointer}
 #phoneP{border-bottom:3px solid var(--line);padding-bottom:6px;margin-bottom:16px}
 #phoneP .phead{display:flex;align-items:center;gap:10px;margin-bottom:8px}#phoneP .phead b{flex:1;font-size:18px}
 #phoneP .phead button{background:var(--card);border:2px solid var(--line);font-weight:700}
 .pok{background:#e3f3e6;color:var(--leaf);font-weight:700;border-radius:10px;padding:10px 14px;margin-bottom:8px}
 .upbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:2px dashed #e0c49e;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:15px}.upbar .sp{flex:1;min-width:200px}.upbar small{color:var(--sub)}
+@media(max-width:600px){.upbar .sp{flex:1 1 100%}}
 .upbar a{color:var(--ink);font-weight:700;font-size:14px}.upbar .go2{background:var(--leaf);color:#fff;border:0;font-weight:700}.upbar .sure{background:var(--bad)}
 .cxb{background:none;border:1.5px solid #e6b0aa;color:var(--bad);font-weight:700}
 .card.cx{background:#f4f1ee;border-left-color:#b9aca1;color:#8a7d72}.card.cx .st{color:var(--bad)}.card.cx .lines li{text-decoration:line-through}
@@ -74,6 +81,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <section id="login">
 <h2 style="margin:0">직원 비밀번호</h2>
 <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="직원 비밀번호">
+<input id="whoIn" placeholder="내 이름 (확인 기록에 남아요)" aria-label="내 이름" style="width:100%;margin-bottom:12px;text-align:center" maxlength="20">
 <button type="button" class="go" id="loginBtn">들어가기</button>
 <p id="lmsg" style="color:var(--bad)"></p>
 </section>
@@ -88,7 +96,8 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <button type="button" class="chip" data-f="done">완료</button>
 <button type="button" class="chip" data-f="cx">취소</button>
 <button type="button" class="chip" data-f="all">전체</button>
-<input id="q" type="search" placeholder="이름, 입금자명, 주문번호 검색" aria-label="검색">
+<button type="button" class="chip" data-f="log">확인 기록</button>
+<span class="qw"><input id="q" type="search" placeholder="이름, 전화, 입금자명, 주문번호 검색" aria-label="검색"><button type="button" id="qAll" hidden>전체 기간에서 찾기</button></span>
 </div>
 <p id="msg" role="alert"></p>
 <div id="list"></div>
@@ -105,17 +114,19 @@ const TYPES=["일반","현장","단체","전화·문자"];
 const TLABEL={"전화·문자":"직접 작성"};
 const LOTURL="<?= lotUrl ?>";
 const md=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
-let PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null,upSure=false;
+let WHO="",SR=null,LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null,upSure=false;
 const REASONS=["손님 요청","중복 주문","입금 안 됨","재고 없음","기타"];
-try{PIN=sessionStorage.getItem("staffPin")||""}catch(e){}
+try{PIN=sessionStorage.getItem("staffPin")||"";WHO=localStorage.getItem("staffWho")||""}catch(e){}
+const setWho=v=>{WHO=String(v||"").trim();try{localStorage.setItem("staffWho",WHO)}catch(e){}};
+setTimeout(()=>{const w=document.querySelector("#whoIn");if(w)w.value=WHO},0);
 const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
 async function login(p){
  try{await run("staffLogin",p);PIN=p;try{sessionStorage.setItem("staffPin",p)}catch(e){}
   $("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=false;load()}
  catch(e){$("#lmsg").textContent=e.message||"비밀번호가 맞지 않아요."}
 }
-$("#loginBtn").onclick=()=>login($("#pin").value.trim());
-$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")login($("#pin").value.trim())});
+$("#loginBtn").onclick=()=>{setWho($("#whoIn").value);login($("#pin").value.trim())};
+$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter"){setWho($("#whoIn").value);login($("#pin").value.trim())}});
 async function load(){
  clearTimeout(timer);
  try{ORD=await run("staffOrders",PIN,30);$("#msg").textContent="";if(CX){timer=setTimeout(load,20000);return}
@@ -125,12 +136,14 @@ async function load(){
 }
 $("#refresh").onclick=load;
 function draw(){
+ if(flt==="log"){$("#upbar").hidden=true;drawLog();return}
+ if(SR){$("#upbar").hidden=true;$("#tabs").innerHTML="";$("#list").innerHTML=`<div class="srh"><span>"${esc(SR.q)}" 전체 기간 검색 결과 ${SR.list.length}건${SR.list.length>=60?" (앞의 60건)":""}</span><button type="button" id="srClose">검색 닫기</button></div>`+(SR.list.length?SR.list.map(card).join(""):`<p class="empty">찾는 주문이 없어요.</p>`);return}
  $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${TLABEL[t]||t} 주문<span class="cnt">${ORD.filter(o=>o.type===t&&o.status==="확인 전").length||""}</span></button>`).join("");
  const pend=ORD.filter(o=>o.status==="완료"&&o.invoiced&&!o.up),ptabs=[...new Set(pend.map(o=>o.tab))];
  $("#upbar").hidden=!pend.length;
  if(pend.length)$("#upbar").innerHTML=`<span class="sp">📦 아직 롯데에 안 올린 송장 <b>${pend.length}건</b> <small>(롯데송장 파일 ${esc(ptabs.join(", "))} 탭)</small></span><a href="${esc(LOTURL)}" target="_blank" rel="noopener">롯데송장 파일 열기</a>`+(upSure?`<button type="button" class="go2 sure" data-u="yes">정말 올렸어요</button><button type="button" class="undo" data-u="no">아니요</button>`:`<button type="button" class="go2" data-u="ask">롯데에 올렸어요</button>`);
  const q=$("#q").value.trim();
- const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.payer,o.grp,o.note,...o.lines.map(l=>l.rn)].join(" ").includes(q)));
+ const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>l.rn+" "+(l.rp||""))].join(" ").includes(q)));
  $("#list").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요."}</p>`;
 }
 function card(o){
@@ -139,7 +152,7 @@ function card(o){
  const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,items:[]}).items.push(`${l.item} × ${l.qty}`));
  const isCx=o.status==="취소";
  if(isCx)return `<div class="card cx">
- <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">취소됨</span></div>
+ <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">취소됨</span></div>
  <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)}${o.payer?` · 입금자 ${esc(o.payer)}`:""}</div>
  <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}</li>`).join("")}</ul>
  <div class="why">취소 ${esc(o.cx)}</div>
@@ -154,7 +167,7 @@ function card(o){
  ${ok?`<label><input type="checkbox" id="cxRef" ${CX.refund?"checked":""}>입금액 돌려드려야 해요 (환불 표시)</label>`:""}
  <div class="foot"><button type="button" class="undo" data-a="cxclose">닫기</button><button type="button" class="go3" data-a="cxgo" data-n="${esc(o.no)}">주문 취소</button></div></div>`:"";
  return `<div class="card${ok?" ok":""}">
- <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:"")+(o.up?" · 송장 올림":""):"결제 확인 전"}</span></div>
+ <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:"")+(o.up?" · 송장 올림":""):"결제 확인 전"}</span></div>
  <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)}${o.payer?` · 입금자 <b>${esc(o.payer)}</b>`:""}</div>
  ${o.note?`<div class="memo"><b>메시지</b> ${esc(o.note)}</div>`:""}
  <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}<div class="ad">${esc(x.addr)}</div></li>`).join("")}</ul>
@@ -168,11 +181,28 @@ $("#list").addEventListener("input",e=>{if(CX&&e.target.id==="cxEtc")CX.etc=e.ta
 $("#upbar").addEventListener("click",async e=>{const b=e.target.closest("button[data-u]");if(!b)return;const u=b.dataset.u;
  if(u==="ask"){upSure=true;draw();return}if(u==="no"){upSure=false;draw();return}
  b.disabled=true;b.textContent="표시 중…";
- try{const r=await run("staffMarkUploaded",PIN);upSure=false;await load();$("#msg").textContent=`${r.n}건을 '송장 올림'으로 표시했어요. 이제부터 결제 확인하는 주문은 다음 차수 탭에 모여요.`}
+ try{const r=await run("staffMarkUploaded",PIN,WHO);upSure=false;await load();$("#msg").textContent=`${r.n}건을 '송장 올림'으로 표시했어요. 이제부터 결제 확인하는 주문은 다음 차수 탭에 모여요.`}
  catch(er){$("#msg").textContent="표시하지 못했어요. "+(er.message||"");upSure=false;draw()}});
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;sure="";draw()}});
-document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flt=b.dataset.f;for(const c of document.querySelectorAll(".chip"))c.classList.toggle("on",c===b);draw()});
-$("#q").addEventListener("input",draw);
+document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flt=b.dataset.f;SR=null;if(flt==="log")LOG=null;for(const c of document.querySelectorAll(".chip"))c.classList.toggle("on",c===b);draw()});
+$("#q").addEventListener("input",()=>{$("#qAll").hidden=$("#q").value.trim().length<2;if(!SR)draw()});
+async function searchAll(){const q=$("#q").value.trim();if(q.length<2)return;$("#qAll").disabled=true;$("#qAll").textContent="찾는 중…";
+ try{SR={q,list:await run("staffSearch",PIN,q)};draw()}catch(er){$("#msg").textContent="찾지 못했어요. "+(er.message||"")}
+ $("#qAll").disabled=false;$("#qAll").textContent="전체 기간에서 찾기"}
+$("#qAll").onclick=searchAll;
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)searchAll()});
+$("#list").addEventListener("click",e=>{if(e.target.id==="srClose"){SR=null;$("#q").value="";$("#qAll").hidden=true;draw()}});
+const ACTS=["결제 확인","확인 취소","주문 취소","복구","롯데에 올림","최종 금액"];
+async function drawLog(){
+ $("#tabs").innerHTML="";
+ if(!LOG){$("#list").innerHTML=`<p class="empty">확인 기록을 불러오는 중…</p>`;try{LOG=await run("staffLog",PIN,300)}catch(er){$("#list").innerHTML=`<p class="empty">불러오지 못했어요. ${esc(er.message||"")}</p>`;return}if(flt!=="log")return}
+ const q=$("#q").value.trim();
+ const L=LOG.filter(x=>!q||[x.who,x.act,x.no,x.sn,x.d].join(" ").includes(q));
+ const dt=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`},tm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
+ $("#list").innerHTML=`<div class="logw"><div class="who2">내 이름 <input id="whoSet" value="${esc(WHO)}" placeholder="이름" maxlength="20"> <span>결제 확인·취소·복구할 때 이 이름이 같이 남아요. 전체 기록은 주문 시트의 '확인 기록' 탭에 있어요.</span></div>
+ ${L.length?`<table class="logt"><tr><th>날짜</th><th>시각</th><th>직원</th><th>한 일</th><th>주문</th><th class="hm">내용</th></tr>${L.map(x=>`<tr><td class="t">${dt(x.at)}</td><td class="t">${tm(x.at)}</td><td>${esc(x.who)}</td><td class="a a-${esc(x.act.replace(/\s/g,""))}">${esc(x.act)}</td><td>${esc(x.no)}${x.sn?`<br><small>${esc(x.sn)}${x.amt!==""?` · ${won(x.amt)}`:""}</small>`:""}</td><td class="hm">${esc(x.d)}</td></tr>`).join("")}</table>`:`<p class="empty">${q?"맞는 기록이 없어요.":"아직 기록이 없어요. 결제 확인을 누르면 여기에 쌓여요."}</p>`}</div>`;
+}
+$("#list").addEventListener("change",e=>{if(e.target.id==="whoSet"){setWho(e.target.value);$("#msg").textContent=WHO?`이제부터 기록에 "${WHO}"(으)로 남아요.`:""}});
 $("#list").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,no=b.dataset.n;
  if(a==="undo"){sure=no;draw();return}
@@ -184,17 +214,17 @@ $("#list").addEventListener("click",async e=>{
   if(!why){$("#msg").textContent="취소 사유를 골라주세요.";return}
   if(o&&o.up&&!CX.del){$("#msg").textContent="롯데택배에서 송장을 지운 뒤 '지웠어요'에 체크해 주세요.";return}
   b.disabled=true;b.textContent="취소 중…";
-  try{await run("staffCancel",PIN,no,why,!!CX.del,!!CX.refund);CX=null;await load();$("#msg").textContent=`주문 ${no}을 취소했어요. '취소' 목록에서 복구할 수 있어요.`}
+  try{await run("staffCancel",PIN,no,why,!!CX.del,!!CX.refund,WHO);CX=null;await load();$("#msg").textContent=`주문 ${no}을 취소했어요. '취소' 목록에서 복구할 수 있어요.`}
   catch(er){$("#msg").textContent="취소하지 못했어요. "+(er.message||"");b.disabled=false;b.textContent="주문 취소"}
   return}
  if(a==="keep"){sure="";draw();return}
  b.disabled=true;b.textContent="저장 중…";
  try{
-  if(a==="pay")await run("staffSetPaid",PIN,no,true);
-  if(a==="undo2")await run("staffSetPaid",PIN,no,false);
-  if(a==="restore")await run("staffRestore",PIN,no);
-  if(a==="fin"){const v=document.querySelector(`input[data-fin="${CSS.escape(no)}"]`).value.replace(/\D/g,"");await run("staffSetFinal",PIN,no,v)}
-  sure="";await load();
+  if(a==="pay")await run("staffSetPaid",PIN,no,true,WHO);
+  if(a==="undo2")await run("staffSetPaid",PIN,no,false,WHO);
+  if(a==="restore")await run("staffRestore",PIN,no,WHO);
+  if(a==="fin"){const v=document.querySelector(`input[data-fin="${CSS.escape(no)}"]`).value.replace(/\D/g,"");await run("staffSetFinal",PIN,no,v,WHO)}
+  sure="";LOG=null;await load();if(SR)await searchAll();
  }catch(er){$("#msg").textContent="저장하지 못했어요. "+(er.message||"");b.disabled=false}
 });
 // 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안의 표에서 바로 입력

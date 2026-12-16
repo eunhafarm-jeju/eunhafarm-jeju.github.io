@@ -51,6 +51,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--or);outline-offs
 .dest h3{margin:0;font:700 17px "Gowun Dodum",sans-serif}
 .selfchk{margin:0 auto 0 4px!important;padding:6px 10px!important;font-size:14px!important}
 .dhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dhead .mini[data-act=copy]{margin-left:auto}
+@media(max-width:480px){.dhead .selfchk{order:3;flex:1 1 100%}}
+.sumlist li>*:last-child{white-space:nowrap;flex:none}
 .items{margin-top:12px;display:grid;gap:10px}
 .item{background:var(--soft);border-radius:12px;padding:10px 12px}
 .ig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}

@@ -478,27 +478,75 @@ function checkPin_(pin) {
 
 function staffLogin(pin) { checkPin_(pin); return true; }
 
+function orderList_(v, keep) {
+  const map = {}, list = [];
+  v.forEach(r => {
+    if (!r[0]) return;
+    let o = map[r[0]];
+    if (!o) {
+      o = map[r[0]] = { no: String(r[0]), at: r[1] instanceof Date ? r[1].getTime() : 0, type: r[C['구분']], grp: r[C['단체명']], sn: r[C['보내는분']], sp: fmtPhone_(r[C['보내는분연락처']]),
+        payM: r[C['결제방법']], payer: r[C['입금자명']], total: r[C['주문합계']], final: r[C['최종금액']],
+        status: r[C['결제확인']], confirmedAt: r[C['확인시각']] instanceof Date ? r[C['확인시각']].getTime() : '', invoiced: !!r[C['송장작성']], tab: String(r[C['송장탭']] || (r[C['송장작성']] ? dayName_(r[C['송장작성']]) : '')), up: r[C['송장올림']] instanceof Date ? r[C['송장올림']].getTime() : '', cx: String(r[C['취소']] || ''), note: String(r[C['메시지']] || ''), lines: [], _k: false };
+      list.push(o);
+    }
+    if (keep(r)) o._k = true;
+    o.lines.push({ d: r[C['받는곳']], rn: r[C['받는분']], rp: fmtPhone_(r[C['받는분연락처']]), addr: r[C['주소']] + ' ' + r[C['상세주소']], item: r[C['품종']] + ' ' + r[C['무게']] + ' ' + String(r[C['사이즈']]).replace(/^기타:/, '') + ' ' + r[C['포장']], qty: r[C['수량']], amt: r[C['금액']] });
+  });
+  return list.filter(o => o._k).reverse();
+}
+
 function staffOrders(pin, days) {
   checkPin_(pin);
   const sh = ordSheet_();
   if (sh.getLastRow() < 2) return [];
   const since = Date.now() - (Number(days) || 14) * 864e5;
   const v = sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues();
-  const map = {}, list = [];
-  v.forEach(r => {
-    if (!r[0]) return;
-    const at = r[1] instanceof Date ? r[1].getTime() : 0;
-    if (at && at < since) return;
-    let o = map[r[0]];
-    if (!o) {
-      o = map[r[0]] = { no: String(r[0]), at, type: r[C['구분']], grp: r[C['단체명']], sn: r[C['보내는분']], sp: fmtPhone_(r[C['보내는분연락처']]),
-        payM: r[C['결제방법']], payer: r[C['입금자명']], total: r[C['주문합계']], final: r[C['최종금액']],
-        status: r[C['결제확인']], confirmedAt: r[C['확인시각']] instanceof Date ? r[C['확인시각']].getTime() : '', invoiced: !!r[C['송장작성']], tab: String(r[C['송장탭']] || (r[C['송장작성']] ? dayName_(r[C['송장작성']]) : '')), up: r[C['송장올림']] instanceof Date ? r[C['송장올림']].getTime() : '', cx: String(r[C['취소']] || ''), note: String(r[C['메시지']] || ''), lines: [] };
-      list.push(o);
-    }
-    o.lines.push({ d: r[C['받는곳']], rn: r[C['받는분']], addr: r[C['주소']] + ' ' + r[C['상세주소']], item: r[C['품종']] + ' ' + r[C['무게']] + ' ' + String(r[C['사이즈']]).replace(/^기타:/, '') + ' ' + r[C['포장']], qty: r[C['수량']], amt: r[C['금액']] });
-  });
-  return list.reverse();
+  return orderList_(v, r => !(r[1] instanceof Date) || r[1].getTime() >= since);
+}
+
+/** 주문 검색 (기간 상관없이): 주문번호, 이름, 전화 끝자리, 입금자명, 받는 분, 주소 */
+function staffSearch(pin, q) {
+  checkPin_(pin);
+  q = String(q || '').trim(); if (q.length < 2) return [];
+  const sh = ordSheet_();
+  if (sh.getLastRow() < 2) return [];
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues();
+  const qd = q.replace(/\D/g, ''), words = q.split(/\s+/);
+  const hit = r => {
+    const txt = [r[0], r[C['보내는분']], r[C['입금자명']], r[C['받는분']], r[C['단체명']], r[C['주소']], r[C['상세주소']], r[C['메시지']]].join(' ');
+    if (words.every(w => txt.indexOf(w) >= 0)) return true;
+    return qd.length >= 4 && /^[\d\s-]+$/.test(q) && [r[C['보내는분연락처']], r[C['받는분연락처']]].some(x => String(x).replace(/\D/g, '').indexOf(qd) >= 0);
+  };
+  return orderList_(v, hit).slice(0, 60);
+}
+
+/* ---------- 확인 기록 (누가 언제 무엇을 했는지) ---------- */
+const LOG_H = ['시각', '직원', '한 일', '주문번호', '보내는분', '금액', '내용'];
+function logSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName('확인 기록');
+  if (!s) {
+    s = ss.insertSheet('확인 기록');
+    s.getRange(1, 1, 1, LOG_H.length).setValues([LOG_H]).setFontWeight('bold').setBackground('#2b1a0e').setFontColor('#ffffff');
+    s.setFrozenRows(1);
+    [130, 80, 100, 95, 80, 85, 320].forEach((w, i) => s.setColumnWidth(i + 1, w));
+  }
+  return s;
+}
+function log_(who, act, no, sn, amt, detail) {
+  try {
+    const s = logSheet_(), r = s.getLastRow() + 1;
+    s.getRange(r, 1, 1, LOG_H.length).setValues([[new Date(), String(who || '').trim().slice(0, 20) || '(이름 없음)', act, String(no || ''), String(sn || ''), amt === '' || amt == null ? '' : Number(amt) || 0, String(detail || '')]]);
+    s.getRange(r, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss'); s.getRange(r, 6).setNumberFormat('#,##0');
+  } catch (e) {}
+}
+function staffLog(pin, limit) {
+  checkPin_(pin);
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('확인 기록');
+  if (!s || s.getLastRow() < 2) return [];
+  const n = Math.min(s.getLastRow() - 1, Number(limit) || 300);
+  return s.getRange(s.getLastRow() - n + 1, 1, n, LOG_H.length).getValues().reverse()
+    .map(r => ({ at: r[0] instanceof Date ? r[0].getTime() : 0, who: String(r[1]), act: String(r[2]), no: String(r[3]), sn: String(r[4]), amt: r[5], d: String(r[6]) }));
 }
 
 /* 직접 주문 작성: 지난 주문 손님·받는 분 찾기 (직원 비밀번호 필요) */
@@ -546,7 +594,7 @@ function staffCustomers(pin) {
   return { senders: Object.keys(S).map(k => S[k]).sort(by).slice(0, 3000), recips: Object.keys(Rc).map(k => Rc[k]).sort(by).slice(0, 5000) };
 }
 
-function staffSetPaid(pin, no, paid) {
+function staffSetPaid(pin, no, paid, who) {
   checkPin_(pin);
   const cfg = readSettings_();
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -587,6 +635,8 @@ function staffSetPaid(pin, no, paid) {
       removeByNo_(tabSheet_('직원확인', k, false), no);
       removeRows_(tabSheet_('롯데송장', k, false), INV_H.length, del[k]);
     });
+    const f = mine[0].r;
+    log_(who, paid ? '결제 확인' : '확인 취소', no, f[C['보내는분']], f[C['주문합계']], paid ? (f[C['입금자명']] ? '입금자 ' + f[C['입금자명']] : '') + (add.length ? ' · 송장 ' + tab + ' 탭' : '') : '');
   } finally { lock.releaseLock(); }
 }
 
@@ -641,7 +691,7 @@ function markChk_(sh, no, text, color, font) {
 
 const hm_ = d => Utilities.formatDate(d, 'Asia/Seoul', 'MM/dd HH:mm');
 
-function staffCancel(pin, no, reason, lotDeleted, refund) {
+function staffCancel(pin, no, reason, lotDeleted, refund, who) {
   checkPin_(pin);
   const cfg = readSettings_();
   reason = String(reason || '').trim().slice(0, 100) || '사유 없음';
@@ -680,10 +730,11 @@ function staffCancel(pin, no, reason, lotDeleted, refund) {
     cx.getRange(start, 6, log.length, 1).setNumberFormat('@'); cx.getRange(start, 9, log.length, 1).setNumberFormat('@'); cx.getRange(start, 10, log.length, 1).setNumberFormat('@');
     cx.getRange(start, 1, log.length, CX_H.length).setValues(log);
     cx.getRange(start, 1, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm'); cx.getRange(start, 25, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+    log_(who, '주문 취소', no, mine[0].r[C['보내는분']], mine[0].r[C['주문합계']], reason + ' · ' + lotNote + (refund ? ' · 환불 필요' : ''));
   } finally { lock.releaseLock(); }
 }
 
-function staffRestore(pin, no) {
+function staffRestore(pin, no, who) {
   checkPin_(pin);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -703,6 +754,8 @@ function staffRestore(pin, no) {
       sh.getRange(row, C['송장탭'] + 1, 1, 3).setValues([['', '', '복구 ' + hm_(now) + ' (전에: ' + r[C['취소']] + ')']]);
     });
     if (!found) throw new Error('취소된 주문을 찾지 못했어요. 새로고침해 주세요.');
+    const f0 = v.find(r => String(r[0]) === String(no));
+    log_(who, '복구', no, f0[C['보내는분']], f0[C['주문합계']], '결제 확인 전으로 되돌림');
     const cx = cxSheet_();
     if (cx.getLastRow() > 1) {
       const c = cx.getRange(2, 1, cx.getLastRow() - 1, CX_H.length).getValues();
@@ -712,7 +765,7 @@ function staffRestore(pin, no) {
 }
 
 /** 롯데에 엑셀을 올렸다고 표시. 그 뒤 결제 확인한 주문은 다음 차수 탭으로 */
-function staffMarkUploaded(pin) {
+function staffMarkUploaded(pin, who) {
   checkPin_(pin);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -731,17 +784,20 @@ function staffMarkUploaded(pin) {
     const up = upTabs_().concat(list.filter(t => upTabs_().indexOf(t) < 0)).slice(-400);
     PropertiesService.getScriptProperties().setProperty('upTabs', JSON.stringify(up));
     list.forEach(t => { const chk = tabSheet_('직원확인', t, false); Object.keys(nos[t]).forEach(no => markChk_(chk, no, '송장 올림 ' + hm_(now), '#eef6ee')); });
-    return { n: Object.keys(nos).reduce((s, t) => s + Object.keys(nos[t]).length, 0), tabs: list };
+    const cnt = Object.keys(nos).reduce((s, t) => s + Object.keys(nos[t]).length, 0);
+    if (cnt) log_(who, '롯데에 올림', '', '', '', cnt + '건 · ' + list.join(', ') + ' 탭');
+    return { n: cnt, tabs: list };
   } finally { lock.releaseLock(); }
 }
 
-function staffSetFinal(pin, no, finalAmt) {
+function staffSetFinal(pin, no, finalAmt, who) {
   checkPin_(pin);
   const sh = ordSheet_();
   const n = sh.getLastRow() - 1; if (n < 1) return;
   sh.getRange(2, 1, n, 1).getValues().flat().forEach((id, i) => {
     if (String(id) === String(no)) sh.getRange(i + 2, C['최종금액'] + 1).setValue(Number(finalAmt) || 0);
   });
+  log_(who, '최종 금액', no, '', Number(finalAmt) || 0, '단체 할인 후 금액');
 }
 
 /** 품목표에 '송장 표기' 칸이 있으면(값이 하나라도 있으면) 빈칸도 '아무것도 안 붙임'으로 봐요 */
