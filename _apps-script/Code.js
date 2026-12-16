@@ -89,6 +89,7 @@ function setup() {
     ['주문서 안내 문구', '여러 곳, 여러 박스도 한 번에 주문하세요.'],
     ['직원 비밀번호', '0000'],
     ['주소 API 키', ''],
+    [FARM_K, 'O'],
   ];
   s.getRange('A1').setValue('주문서 설정 (B열 값과 아래 품목표만 고치면 주문서에 바로 반영돼요)').setFontWeight('bold').setFontSize(13);
   s.getRange(3, 1, info.length, 2).setValues(info);
@@ -229,13 +230,14 @@ function readSettings_() {
     farm: str('농장 이름'), phones: [str('농장 연락처1'), str('농장 연락처2')].filter(String), addr: str('농장 주소'),
     bank: str('입금 은행'), account: str('계좌번호'), holder: str('예금주'), courier: str('택배사'),
     notice: str('주문서 안내 문구'), pin: str('직원 비밀번호'), products, inv,
+    selfFarm: str(FARM_K).toUpperCase() !== 'X',
   };
 }
 
 /* ---------- 웹 페이지 ---------- */
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  ensureJusoRow_(); ensureInvCol_();
+  ensureJusoRow_(); ensureFarmRow_(); ensureInvCol_();
   if (p.api) return api_(p);
   const cfg = readSettings_();
   if (p.page === 'staff') {
@@ -286,6 +288,33 @@ function jusoKey_() {
     s.getRange(pinRow + 1, 2).setBackground('#fff6d6');
   }
   return '';
+}
+
+/** 설정 탭 '받는 분=보내는 분이면 송장 보내는 분을 농장으로' 칸 (O = 농장, X = 손님 이름·전화 그대로) */
+const FARM_K = '받는 분=보내는 분이면 송장 보내는 분을 농장으로';
+function ensureFarmRow_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('farmRow') === '1') return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.set);
+    const vals = s.getDataRange().getValues();
+    let after = -1, has = false;
+    for (let i = 0; i < vals.length; i++) {
+      const k = String(vals[i][0]).trim();
+      if (k === FARM_K) { has = true; break; }
+      if (k === '주소 API 키' || k === '직원 비밀번호') after = i + 1;
+      if (k === '품종') break;
+    }
+    if (!has && after > 0) {
+      s.insertRowAfter(after);
+      s.getRange(after + 1, 1, 1, 2).setValues([[FARM_K, 'O']]);
+      s.getRange(after + 1, 1).setFontWeight('bold');
+      s.getRange(after + 1, 2).setBackground('#fff6d6').setNote('O: 받는 분과 보내는 분이 같으면 롯데 송장의 보내는 분을 농장 이름·농장 전화 2개로 적어요.\nX: 손님 이름·전화를 그대로 적어요.\n(직접 주문에서 보내는 분을 비운 주문은 항상 농장이에요)');
+    }
+    props.setProperty('farmRow', '1');
+  } catch (err) {} finally { lock.releaseLock(); }
 }
 
 /** 웹앱이 열릴 때 한 번만 확인해서 '주소 API 키' 칸이 없으면 만들어요 (동시에 열려도 한 줄만) */
@@ -731,7 +760,7 @@ function invRow_(cfg, r) {
   const item = r[C['품종']] + ' ' + r[C['무게']] + (mark != null && (mark || cfgHasInvCol_(cfg)) ? mark.replace('직접입력', typed) : (size && size !== '혼합' ? '(' + size + ')' : ''));
   // 받는 분 = 보내는 분이거나, 보내는 분이 농장(직접 주문에서 보내는 분을 비운 경우)이면 농장 이름·전화 2개
   const farmS = String(r[C['보내는분']]).trim() === cfg.farm || (cfg.phones || []).some(p => p && phoneDigits_(p) === phoneDigits_(r[C['보내는분연락처']]));
-  const fs = self || farmS;
+  const fs = (self && cfg.selfFarm !== false) || farmS;
   return [fs ? cfg.farm : String(r[C['보내는분']]), fs ? ph(cfg.phones[0] || '') : ph(r[C['보내는분연락처']]), fs ? ph(cfg.phones[1] || '') : '',
     cfg.addr, r[C['받는분']] + ' 님', ph(r[C['받는분연락처']]), '', (r[C['주소']] + ' ' + r[C['상세주소']]).trim(), item, Number(r[C['수량']]), String(r[C['배송메모']])];
 }
