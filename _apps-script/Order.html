@@ -119,7 +119,7 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <div><label for="sName">이름</label><input id="sName" autocomplete="name" placeholder="홍길동"></div>
 <div><label for="sPhone">연락처</label><input id="sPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
 </div>
-<div id="payerBox"><label for="payer">입금자명</label>
+<div id="payerBox"><label for="payer">입금자명<span id="payOpt" class="hint" hidden> (계좌이체로 내실 때)</span></label>
 <div class="payrow"><input id="payer" placeholder="통장에 찍히는 이름"><label class="chk"><input type="checkbox" id="paySame">본인과 동일</label></div></div>
 <label for="note">농장에 전할 메시지 (선택)</label><textarea id="note" rows="2" maxlength="300" placeholder="요청 사항이 있으면 적어주세요"></textarea>
 </section>
@@ -140,7 +140,7 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <ul class="sumlist" id="sum"></ul>
 <div class="total"><span>총 <span id="boxes">0</span>박스<span id="totLbl"></span></span><b id="tot">0원</b></div>
 <p class="note" id="grpNote" hidden>단체 할인은 농장에서 확인한 뒤 최종 금액을 안내드려요. 안내받은 금액으로 입금해 주세요.</p>
-<p class="note" id="onNote" hidden>결제는 현장에서 직원에게 확인받아 주세요. 계좌이체로 내시면 입금자명도 적어주세요.</p>
+<p class="note" id="onNote" hidden>결제는 현장에서 직원에게 확인받아 주세요. 계좌이체로 내시면 위 입금자명 칸에 통장에 찍히는 이름을 적어주세요.</p>
 <div class="acct" id="acctBox"><div><span id="bank"></span><br><b id="acc"></b><br><span id="holder"></span></div><button type="button" id="cpAcc">계좌 복사</button>
 <div class="anote"><p class="hint">주문을 마친 뒤 위 계좌로 입금해 주세요. 택배는 <span id="courier"></span>로 보내드려요.</p>
 <p class="paynote">입금 완료 시 입금완료 문자 부탁드립니다.</p></div></div>
@@ -200,7 +200,7 @@ function applyMode(){
  $("#modeTag").hidden=MODE==="basic";$("#modeTag").textContent=on?"현장 주문":gr?"단체 주문":MODE==="phone"?"전화·문자 주문 (직원 입력)":"";$("#pasteBox").hidden=MODE!=="phone";
  document.title=CFG.farm+" 귤 택배 주문서"+(on?" (현장)":gr?" (단체)":"");
  $("#grpBox").hidden=!gr;$("#bulk").hidden=!gr;$("#grpNote").hidden=!gr;$("#totLbl").textContent=gr?" · 정가 합계":"";
- $("#onNote").hidden=!on;
+ $("#onNote").hidden=!on;$("#payOpt").hidden=!on;
  $("#s3t").textContent=on?"주문 확인과 결제":"주문 확인과 입금";
 }
 $("#grp").addEventListener("input",save);$("#note").addEventListener("input",save);
