@@ -32,6 +32,7 @@ function widths_(sh) {
 }
 /** 이미 설치한 시트에 열 너비를 한 번에 맞춰요. 함수 목록에서 fixWidths 를 골라 실행하세요. */
 function fixWidths() {
+  jusoKey_();   // 설정 탭에 '주소 API 키' 칸이 없으면 만들어요
   widths_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord));
   ['직원확인', '롯데송장'].forEach(k => { const b = bookFor_(k, false); if (b) b.getSheets().forEach(widths_); });
 }
@@ -55,6 +56,7 @@ function fmtPhone_(x, sep) {
 
 /** 이미 저장된 번호를 고쳐요 (앞 0 복구, 글자로 저장). 함수 목록에서 fixPhones 를 골라 한 번 실행하세요. */
 function fixPhones() {
+  jusoKey_();   // 설정 탭에 '주소 API 키' 칸이 없으면 만들어요
   const fix = (sh, sep) => {
     if (!sh || sh.getLastRow() < 2) return;
     const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
