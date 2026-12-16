@@ -242,9 +242,9 @@ function render(){
  </div>
  ${MODE==="phone"?`<label for="r${di}">받은 주소 (문자·카톡 그대로)</label><div class="addrrow"><input id="r${di}" data-d="${di}" data-k="raw" value="${esc(d.raw||"")}" placeholder="받은 주소를 그대로 붙여넣기"><button type="button" class="srch" data-act="chk" data-d="${di}">주소 확인</button></div>
  <div class="ast${d.ok?" ok":""}" id="s${di}">${esc(addrState(d))}</div>`:""}
- <label for="a${di}">${MODE==="phone"?"송장에 들어갈 주소 (검색으로 확정)":"주소"}</label><div class="addrrow"><input id="a${di}" data-d="${di}" data-k="addr" value="${esc(d.addr)}" placeholder="도로명이나 건물명을 적고 주소 검색"><button type="button" class="srch" data-act="addr" data-d="${di}">주소 검색</button><button type="button" class="srch srch2" data-act="kakao" data-d="${di}">우편번호 찾기</button></div>
+ <label for="a${di}">${MODE==="phone"?"송장에 들어갈 주소 (검색으로 확정)":"주소"}</label><div class="addrrow"><input id="a${di}" data-d="${di}" data-k="addr" value="${esc(d.addr)}" placeholder="도로명이나 건물명을 적고 주소 확인"><button type="button" class="srch" data-act="addr" data-d="${di}">주소 확인</button><button type="button" class="srch srch2" data-act="kakao" data-d="${di}">주소 검색</button></div>
  ${d.zip?`<div class="zipl">우편번호 ${esc(d.zip)}</div>`:""}
- ${d.cands&&d.cands.length?`<div class="cands">${d.cands.map((c,ci)=>`<button type="button" data-act="pick" data-d="${di}" data-c="${ci}"><b>${esc(c.addr)}</b><br><small>[${esc(c.zip)}] ${esc(c.jibun||"")}</small></button>`).join("")}<button type="button" data-act="kakao" data-d="${di}">여기에 없어요 · 검색창에서 찾기</button></div>`:""}
+ ${d.cands&&d.cands.length?`<div class="cands">${d.cands.map((c,ci)=>`<button type="button" data-act="pick" data-d="${di}" data-c="${ci}"><b>${esc(c.addr)}</b><br><small>[${esc(c.zip)}] ${esc(c.jibun||"")}</small></button>`).join("")}<button type="button" data-act="kakao" data-d="${di}">여기에 없어요 · 주소 검색으로 찾기</button></div>`:""}
  ${MODE!=="phone"&&(d.busy||d.msg||d.ok)?`<div class="ast${d.ok?" ok":""}">${esc(addrState(d))}</div>`:""}
  <label for="b${di}">상세주소</label><input id="b${di}" data-d="${di}" data-k="addr2" value="${esc(d.addr2)}" placeholder="동, 호수">
  <label for="m${di}">배송 메모 (선택)</label><input id="m${di}" data-d="${di}" data-k="memo" value="${esc(d.memo)}" placeholder="문 앞에 놓아주세요">
