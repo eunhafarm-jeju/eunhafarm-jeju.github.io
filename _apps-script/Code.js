@@ -470,6 +470,7 @@ function invRow_(cfg, r) {
   const self = r[C['본인수령']] === 'Y';
   let size = String(r[C['사이즈']]);
   size = size.indexOf('기타:') === 0 ? size.slice(3).replace(/\s*번$/, '') : size;
+  if (/^작은\s*사이즈$|^작은$|^소$/.test(size)) size = '2';   // 작은사이즈는 송장에 10kg(2)처럼
   const item = r[C['품종']] + ' ' + r[C['무게']] + (size && size !== '혼합' ? '(' + size + ')' : '');
   return [self ? cfg.farm : String(r[C['보내는분']]), self ? ph(cfg.phones[0] || '') : ph(r[C['보내는분연락처']]), self ? ph(cfg.phones[1] || '') : '',
     cfg.addr, r[C['받는분']] + ' 님', ph(r[C['받는분연락처']]), '', (r[C['주소']] + ' ' + r[C['상세주소']]).trim(), item, Number(r[C['수량']]), String(r[C['배송메모']])];
