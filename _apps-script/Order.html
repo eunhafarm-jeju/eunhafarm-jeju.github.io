@@ -389,7 +389,13 @@ function parseOrderText(txt){
  addrIdx.forEach((ai,k)=>{
   const from=k?addrIdx[k-1]+1:0,to=k+1<addrIdx.length?addrIdx[k+1]-1:lines.length-1;
   const d={name:"",phone:"",addr:lines[ai].replace(/^(주소|받는\s*곳)\s*[:：]?\s*/,"").replace(PH,"").trim(),addr2:"",memo:"",self:false,items:[]};
-  let bs=ai,be=ai;while(bs>from&&lines[bs-1])bs--;while(be<to&&lines[be+1])be++;
+  // 주소가 여러 줄로 온 경우: 윗줄 "서울시" 같은 시·도는 앞에 붙이고, 아랫줄 "102호"·"101동 202호"는 상세주소로
+ const REG=/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|충청|전북|전남|전라|경북|경남|경상|제주)[가-힣]*(\s+[가-힣]+(시|군|구))*$/;
+ if(ai>from&&REG.test(lines[ai-1])){d.addr=lines[ai-1]+" "+d.addr;used.add(ai-1)}
+ const UNIT=/^(?:(?:[A-Za-z]?\d+(?:-\d+)?\s*(?:동|호|층)|[Bb]\d+층?|지하\s*\d*층?|[가-힣A-Za-z0-9]+(?:아파트|빌라|맨션|오피스텔|타워|빌딩|하이츠|캐슬|자이|푸르지오|래미안))\s*)+/;
+ if(ai<to){const nx=lines[ai+1];const m=nx.match(/^(.*\d+\s*(?:동|호|층|단지))/)||nx.match(UNIT);if(m&&!PH.test(m[0])){d.addr2=m[0].trim();lines[ai+1]=nx.slice(m[0].length).trim()||" "}}
+ d.addr=d.addr.replace(/([가-힣](?:로|길))(\d)/g,"$1 $2");
+ let bs=ai,be=ai;while(bs>from&&lines[bs-1])bs--;while(be<to&&lines[be+1])be++;
   for(let j=Math.max(bs,ai-3);j<=Math.min(be,ai+3);j++){if(used.has(j)&&j!==ai)continue;const l=lines[j];
    if(!d.phone&&phoneIn(l))d.phone=phoneIn(l);
    if(!d.name&&j!==ai){const n=nameIn(l);if(n)d.name=n}

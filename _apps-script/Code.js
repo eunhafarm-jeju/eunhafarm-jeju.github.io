@@ -274,7 +274,7 @@ function ensureJusoRow_() {
 }
 
 function cleanAddr_(raw) {
-  return String(raw || '').replace(/[^0-9A-Za-z가-힣\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(raw || '').replace(/([가-힣](?:로|길))(\d)/g, '$1 $2').replace(/[^0-9A-Za-z가-힣\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function jusoFetch_(key, kw) {
