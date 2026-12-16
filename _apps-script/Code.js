@@ -3,7 +3,7 @@
  * 손님 주문서:   웹 앱 주소            (일반 주문)
  *               웹 앱 주소?mode=onsite (현장 주문)
  *               웹 앱 주소?mode=group  (단체 주문)
- * 직원 확인:     웹 앱 주소?page=staff
+ * 주문관리 프로그램(직원용): 웹 앱 주소?page=staff
  * 처음 한 번: 위쪽 함수 목록에서 setup 을 골라 실행하세요.
  */
 
@@ -229,7 +229,7 @@ function doGet(e) {
     const pub = Object.assign({}, cfg); delete pub.pin; pub.mode = 'phone';
     t.cfgJson = JSON.stringify(pub).replace(/</g, '\\u003c');
     t.phoneGrid = HtmlService.createHtmlOutputFromFile('PhoneGrid').getContent();
-    return t.evaluate().setTitle(cfg.farm + ' 직원 확인').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    return t.evaluate().setTitle(cfg.farm + ' 주문관리 프로그램').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   const mode = MODES[p.mode] ? p.mode : 'basic';
   if (mode === 'phone') jusoKey_();
@@ -447,6 +447,51 @@ function staffOrders(pin, days) {
     o.lines.push({ d: r[C['받는곳']], rn: r[C['받는분']], addr: r[C['주소']] + ' ' + r[C['상세주소']], item: r[C['품종']] + ' ' + r[C['무게']] + ' ' + String(r[C['사이즈']]).replace(/^기타:/, '') + ' ' + r[C['포장']], qty: r[C['수량']], amt: r[C['금액']] });
   });
   return list.reverse();
+}
+
+/* 직접 주문 작성: 지난 주문 손님·받는 분 찾기 (직원 비밀번호 필요) */
+function staffCustomers(pin) {
+  checkPin_(pin);
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
+  if (sh.getLastRow() < 2) return { senders: [], recips: [] };
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues();
+  const dg = x => String(x == null ? '' : x).replace(/\D/g, '');
+  const ord = {}, olist = [];
+  v.forEach(r => {
+    if (!r[0]) return;
+    let o = ord[r[0]];
+    if (!o) {
+      o = ord[r[0]] = { at: r[1] instanceof Date ? r[1].getTime() : 0, sn: String(r[C['보내는분']]).trim(), sp: fmtPhone_(r[C['보내는분연락처']]),
+        payer: String(r[C['입금자명']] || '').trim(), dmap: {}, dests: [] };
+      olist.push(o);
+    }
+    const dk = String(r[C['받는곳']]);
+    let d = o.dmap[dk];
+    if (!d) {
+      d = o.dmap[dk] = { self: r[C['본인수령']] === 'Y', rn: String(r[C['받는분']]).trim(), rp: fmtPhone_(r[C['받는분연락처']]), zip: String(r[C['우편번호']] || ''),
+        addr: String(r[C['주소']] || '').trim(), addr2: String(r[C['상세주소']] || '').trim(), memo: String(r[C['배송메모']] || '').trim(), items: [] };
+      o.dests.push(d);
+    }
+    const sz = String(r[C['사이즈']]);
+    d.items.push({ variety: r[C['품종']], weight: r[C['무게']], size: sz.indexOf('기타:') === 0 ? '기타' : sz, sizeEtc: sz.indexOf('기타:') === 0 ? sz.slice(3) : '', pack: r[C['포장']], qty: Number(r[C['수량']]) || 1 });
+  });
+  olist.sort((a, b) => a.at - b.at);
+  const S = {}, Rc = {};
+  olist.forEach(o => {
+    const sk = dg(o.sp) || o.sn;
+    const prev = S[sk];
+    S[sk] = { sn: o.sn, sp: o.sp, payer: o.payer, at: o.at, n: (prev ? prev.n : 0) + 1, last: o.dests.map(d => { const x = Object.assign({}, d); return x; }) };
+    o.dests.forEach(d => {
+      if (d.self || !d.rn) return;
+      const rk = d.rn + '|' + dg(d.rp);
+      const p = Rc[rk];
+      const s = p ? p.s : [];
+      if (s.indexOf(dg(o.sp)) < 0) s.push(dg(o.sp));
+      Rc[rk] = { rn: d.rn, rp: d.rp, zip: d.zip, addr: d.addr, addr2: d.addr2, memo: d.memo, at: o.at, s: s };
+    });
+  });
+  const by = (a, b) => b.at - a.at;
+  return { senders: Object.keys(S).map(k => S[k]).sort(by).slice(0, 3000), recips: Object.keys(Rc).map(k => Rc[k]).sort(by).slice(0, 5000) };
 }
 
 function staffSetPaid(pin, no, paid) {
