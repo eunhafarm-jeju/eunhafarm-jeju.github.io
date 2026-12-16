@@ -10,13 +10,13 @@
 const SH = { set: '설정', ord: '주문' };
 const ORD_H = ['주문번호','접수일시','구분','단체명','보내는분','보내는분연락처','결제방법','입금자명',
   '받는곳','본인수령','받는분','받는분연락처','우편번호','주소','상세주소','배송메모',
-  '품종','무게','사이즈','포장','수량','금액','주문합계','최종금액','결제확인','확인시각','송장작성'];
+  '품종','무게','사이즈','포장','수량','금액','주문합계','최종금액','결제확인','확인시각','송장작성','메시지'];
 const INV_H = ['보내는분성명','보내는분전화번호','보내는분기타연락처','보내는분주소(전체, 분할)','받는분성명',
   '받는분전화번호','받는분기타연락처','받는분주소(전체, 분할)','품목명','박스수량','배송메세지1'];
-const CHK_H = ['구분', '주문번호'].concat(INV_H);
+const CHK_H = ['구분', '주문번호'].concat(INV_H, ['메시지']);
 const C = Object.fromEntries(ORD_H.map((h, i) => [h, i]));
-const MODES = { basic: '일반', onsite: '현장', group: '단체' };
-const TYPE_COLOR = { '일반': '#e8f0fe', '현장': '#fde2c4', '단체': '#dff2e1' };
+const MODES = { basic: '일반', onsite: '현장', group: '단체', phone: '전화·문자' };
+const TYPE_COLOR = { '일반': '#e8f0fe', '현장': '#fde2c4', '단체': '#dff2e1', '전화·문자': '#f1e4f7' };
 
 /* ---------- 열 너비 ---------- */
 const WIDTH = {
@@ -24,7 +24,7 @@ const WIDTH = {
   '받는곳': 50, '본인수령': 60, '받는분': 75, '받는분연락처': 115, '우편번호': 65, '주소': 320, '상세주소': 170, '배송메모': 160,
   '품종': 65, '무게': 50, '사이즈': 75, '포장': 60, '수량': 45, '금액': 80, '주문합계': 85, '최종금액': 85, '결제확인': 70, '확인시각': 125, '송장작성': 125,
   '보내는분성명': 120, '보내는분전화번호': 115, '보내는분기타연락처': 120, '보내는분주소(전체, 분할)': 340, '받는분성명': 90,
-  '받는분전화번호': 115, '받는분기타연락처': 120, '받는분주소(전체, 분할)': 380, '품목명': 130, '박스수량': 65, '배송메세지1': 180,
+  '받는분전화번호': 115, '받는분기타연락처': 120, '받는분주소(전체, 분할)': 380, '품목명': 130, '박스수량': 65, '배송메세지1': 180, '메시지': 260,
 };
 function widths_(sh) {
   if (!sh || sh.getLastColumn() < 1) return;
@@ -34,6 +34,39 @@ function widths_(sh) {
 function fixWidths() {
   widths_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord));
   ['직원확인', '롯데송장'].forEach(k => { const b = bookFor_(k, false); if (b) b.getSheets().forEach(widths_); });
+}
+
+/* ---------- 전화번호 ---------- */
+/** 숫자만 뽑고, 시트가 앞 0을 지운 번호(1012345678)는 0을 다시 붙여요 */
+function phoneDigits_(x) {
+  let d = String(x == null ? '' : x).replace(/\D/g, '');
+  if (d.length === 10 && /^1[0-9]/.test(d)) d = '0' + d;
+  if (d.length === 9 && /^[2-9]/.test(d)) d = '0' + d;
+  return d;
+}
+/** sep '-' → 010-1234-5678 (주문 탭), sep ' ' → 010 1234 5678 (롯데 양식) */
+function fmtPhone_(x, sep) {
+  const d = phoneDigits_(x), j = sep == null ? '-' : sep;
+  if (d.length === 11) return d.slice(0, 3) + j + d.slice(3, 7) + j + d.slice(7);
+  if (d.length === 10) return d.indexOf('02') === 0 ? '02' + j + d.slice(2, 6) + j + d.slice(6) : d.slice(0, 3) + j + d.slice(3, 6) + j + d.slice(6);
+  if (d.length === 9 && d.indexOf('02') === 0) return '02' + j + d.slice(2, 5) + j + d.slice(5);
+  return String(x == null ? '' : x).trim();
+}
+
+/** 이미 저장된 번호를 고쳐요 (앞 0 복구, 글자로 저장). 함수 목록에서 fixPhones 를 골라 한 번 실행하세요. */
+function fixPhones() {
+  const fix = (sh, sep) => {
+    if (!sh || sh.getLastRow() < 2) return;
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    head.forEach((h, i) => {
+      if (!/연락처|전화번호/.test(String(h))) return;
+      const rg = sh.getRange(2, i + 1, sh.getLastRow() - 1, 1);
+      const v = rg.getValues().map(r => [r[0] === '' ? '' : fmtPhone_(r[0], sep)]);
+      rg.setNumberFormat('@').setValues(v);
+    });
+  };
+  fix(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord), '-');
+  ['직원확인', '롯데송장'].forEach(k => { const b = bookFor_(k, false); if (b) b.getSheets().forEach(sh => fix(sh, ' ')); });
 }
 
 /* ---------- 처음 설정 ---------- */
@@ -53,6 +86,7 @@ function setup() {
     ['택배사', '롯데택배'],
     ['주문서 안내 문구', '여러 곳, 여러 박스도 한 번에 주문하세요.'],
     ['직원 비밀번호', '0000'],
+    ['주소 API 키', ''],
   ];
   s.getRange('A1').setValue('주문서 설정 (B열 값과 아래 품목표만 고치면 주문서에 바로 반영돼요)').setFontWeight('bold').setFontSize(13);
   s.getRange(3, 1, info.length, 2).setValues(info);
@@ -122,6 +156,24 @@ function daySheet_(date, kind, create) {
   return v;
 }
 
+/** 예전 직원확인 탭(결제방법 칸이 있거나 메시지 칸이 없음)을 지금 칸 구성으로 맞춰요 */
+function upgradeChk_(sh) {
+  if (!sh) return;
+  const head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0];
+  if (head[1] === '결제방법') sh.deleteColumn(2);
+  sh.getRange(1, 1, 1, CHK_H.length).setValues([CHK_H]).setFontWeight('bold').setBackground('#f0f0f0');
+  widths_(sh);
+}
+
+/** 직원확인 탭에서 주문번호가 같은 줄을 지워요 */
+function removeByNo_(sh, no) {
+  if (!sh || sh.getLastRow() < 2) return;
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], c = head.indexOf('주문번호');
+  if (c < 0) return;
+  const v = sh.getRange(2, c + 1, sh.getLastRow() - 1, 1).getValues();
+  for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === String(no)) sh.deleteRow(i + 2);
+}
+
 function removeRows_(sh, width, keys) {
   if (!sh || sh.getLastRow() < 2 || !keys.length) return;
   const iv = sh.getRange(2, 1, sh.getLastRow() - 1, width).getDisplayValues();
@@ -165,11 +217,14 @@ function doGet(e) {
     const t = HtmlService.createTemplateFromFile('Staff');
     t.farm = cfg.farm;
     t.sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+    t.appUrl = ScriptApp.getService().getUrl();
+    jusoKey_();
     const ck = bookFor_('직원확인', false), lt = bookFor_('롯데송장', false);
     t.chkUrl = ck ? ck.getUrl() : t.sheetUrl; t.lotUrl = lt ? lt.getUrl() : t.sheetUrl;
     return t.evaluate().setTitle(cfg.farm + ' 직원 확인').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   const mode = MODES[p.mode] ? p.mode : 'basic';
+  if (mode === 'phone') jusoKey_();
   const pub = Object.assign({}, cfg); delete pub.pin;
   pub.mode = mode;
   const t = HtmlService.createTemplateFromFile('Order');
@@ -178,9 +233,71 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/* ---------- 주소 확인 (행정안전부 도로명주소 검색 API) ----------
+ *  설정 탭 '주소 API 키' 칸에 business.juso.go.kr 에서 받은 승인키를 넣으면
+ *  직원 전화·문자 주문 화면에서 붙여넣은 주소를 자동으로 확인해요.
+ *  키가 없거나 확인이 안 되면 카카오 주소 검색창으로 대신 골라요. */
+function jusoKey_() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.set);
+  if (!s) return '';
+  const vals = s.getDataRange().getValues();
+  let pinRow = -1;
+  for (let i = 0; i < vals.length; i++) {
+    const k = String(vals[i][0]).trim();
+    if (k === '주소 API 키') return String(vals[i][1]).trim();
+    if (k === '직원 비밀번호') pinRow = i + 1;
+    if (k === '품종') break;
+  }
+  if (pinRow > 0) {            // 예전 설정 탭이면 칸을 자동으로 만들어요
+    s.insertRowAfter(pinRow);
+    s.getRange(pinRow + 1, 1, 1, 2).setValues([['주소 API 키', '']]);
+    s.getRange(pinRow + 1, 1).setFontWeight('bold');
+    s.getRange(pinRow + 1, 2).setBackground('#fff6d6');
+  }
+  return '';
+}
+
+function cleanAddr_(raw) {
+  return String(raw || '').replace(/[^0-9A-Za-z가-힣\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function jusoFetch_(key, kw) {
+  const url = 'https://business.juso.go.kr/addrlink/addrLinkApi.do?currentPage=1&countPerPage=7&resultType=json'
+    + '&confmKey=' + encodeURIComponent(key) + '&keyword=' + encodeURIComponent(kw);
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return { err: '주소 서버 응답 ' + res.getResponseCode() };
+  const j = JSON.parse(res.getContentText()).results || {};
+  const c = j.common || {};
+  if (c.errorCode !== '0') {
+    if (['E0001', 'E0014', '-999'].indexOf(c.errorCode) >= 0) return { err: c.errorMessage || c.errorCode };
+    return { list: [] };      // 검색어가 짧거나 특수문자 등: 결과 없음으로 봐요
+  }
+  const list = (j.juso || []).map(x => ({
+    zip: x.zipNo,
+    addr: x.roadAddrPart1 + (x.bdKdcd === '1' && x.bdNm ? ' (' + x.bdNm + ')' : ''),
+    jibun: x.jibunAddr,
+  }));
+  return { list, total: Number(c.totalCount) || list.length };
+}
+
+/** 붙여넣은 주소 → 표준 도로명 주소 후보. 뒤쪽 동·호수 등은 rest(상세주소)로 나눠요. */
+function checkAddress(raw) {
+  const key = jusoKey_();
+  if (!key) return { nokey: true };
+  const toks = cleanAddr_(raw).split(' ').filter(String);
+  const min = Math.max(2, toks.length - 6);
+  for (let n = toks.length; n >= min; n--) {
+    const r = jusoFetch_(key, toks.slice(0, n).join(' '));
+    if (r.err) return { err: r.err };
+    if (r.list.length) return { list: r.list, total: r.total, rest: toks.slice(n).join(' ') };
+  }
+  return { list: [], rest: '' };
+}
+
 /* ---------- 바깥 주문서(GitHub 등)용 API ----------
  *  GET  웹 앱 주소?api=config        → 설정(비밀번호 빼고)
  *  GET  웹 앱 주소?api=pay&no=주문번호 → 결제확인 상태
+ *  GET  웹 앱 주소?api=addr&q=주소     → 도로명주소 후보 (키는 서버에만 있어요)
  *  POST 웹 앱 주소 (본문 JSON {api:'submit', order:{...}}) → 주문 접수
  *  기존 구글 주문서(?mode=…)와 직원 확인(?page=staff)은 그대로예요. */
 function doPost(e) {
@@ -193,6 +310,7 @@ function api_(req) {
   try {
     if (req.api === 'config') { const pub = Object.assign({}, readSettings_()); delete pub.pin; out = { ok: true, cfg: pub }; }
     else if (req.api === 'pay') out = { ok: true, status: getPayStatus(req.no) };
+    else if (req.api === 'addr') out = { ok: true, result: checkAddress(String(req.q || '').slice(0, 120)) };
     else if (req.api === 'submit') out = { ok: true, result: submitOrder(req.order || {}) };
     else out = { ok: false, error: '알 수 없는 요청이에요.' };
   } catch (err) { out = { ok: false, error: (err && err.message) || String(err) }; }
@@ -205,17 +323,17 @@ function submitOrder(o) {
   const mode = MODES[o.mode] ? o.mode : 'basic';
   const t = v => String(v == null ? '' : v).trim().slice(0, 200);
   const digits = v => t(v).replace(/\D/g, '');
-  const sn = t(o.sName), sp = t(o.sPhone);
+  const sn = t(o.sName), sp = fmtPhone_(t(o.sPhone));
   if (!sn || digits(sp).length < 9) throw new Error('보내는 분 이름과 연락처를 확인해 주세요.');
-  const payM = mode === 'onsite' ? (['계좌이체', '현금', '카드'].includes(o.payM) ? o.payM : '계좌이체') : '계좌이체';
-  const payer = payM === '계좌이체' ? t(o.payer) : '';
-  if (payM === '계좌이체' && !payer) throw new Error('입금자명을 적어주세요.');
+  const payM = mode === 'onsite' ? '' : '계좌이체';
+  const payer = t(o.payer);
+  if ((mode === 'basic' || mode === 'group') && !payer) throw new Error('입금자명을 적어주세요.');
   if (!Array.isArray(o.dests) || !o.dests.length || o.dests.length > 300) throw new Error('받는 곳을 확인해 주세요.');
 
   const rows = []; let total = 0, boxes = 0;
   o.dests.forEach((d, di) => {
     const self = !!d.self;
-    const rn = self ? sn : t(d.name), rp = self ? sp : t(d.phone);
+    const rn = self ? sn : t(d.name), rp = self ? sp : fmtPhone_(t(d.phone));
     if (!rn || digits(rp).length < 9 || !t(d.addr)) throw new Error('받는 곳 ' + (di + 1) + '의 이름, 연락처, 주소를 확인해 주세요.');
     (d.items || []).forEach(it => {
       const pr = cfg.products.find(p => p.variety === it.variety && p.weight === it.weight && p.size === it.size && p.pack === it.pack);
@@ -226,7 +344,7 @@ function submitOrder(o) {
       const amt = pr.price * qty; total += amt; boxes += qty;
       rows.push([null, null, MODES[mode], mode === 'group' ? t(o.grp) : '', sn, sp, payM, payer,
         di + 1, self ? 'Y' : '', rn, rp, t(d.zip), t(d.addr), t(d.addr2), t(d.memo),
-        pr.variety, pr.weight, size, pr.pack, qty, amt, null, '', '확인 전', '', '']);
+        pr.variety, pr.weight, size, pr.pack, qty, amt, null, '', '확인 전', '', '', t(o.note).slice(0, 300)]);
     });
   });
   if (!rows.length) throw new Error('품목을 골라주세요.');
@@ -240,7 +358,10 @@ function submitOrder(o) {
     const seq = prev.reduce((m, v) => Math.max(m, parseInt(String(v).split('-')[1], 10) || 0), 0) + 1;
     const no = day + '-' + ('00' + seq).slice(-3);
     rows.forEach(r => { r[0] = no; r[1] = now; r[22] = total; r[23] = mode === 'group' ? '' : total; });
-    sh.getRange(sh.getLastRow() + 1, 1, rows.length, ORD_H.length).setValues(rows);
+    if (sh.getLastColumn() < ORD_H.length) sh.getRange(1, 1, 1, ORD_H.length).setValues([ORD_H]).setFontWeight('bold').setBackground('#f4a340').setFontColor('#ffffff');
+    const first = sh.getLastRow() + 1;
+    [C['보내는분연락처'], C['받는분연락처']].forEach(c => sh.getRange(first, c + 1, rows.length, 1).setNumberFormat('@'));
+    sh.getRange(first, 1, rows.length, ORD_H.length).setValues(rows);
     sh.getRange(sh.getLastRow() - rows.length + 1, 2, rows.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     sh.getRange(sh.getLastRow() - rows.length + 1, 3, rows.length, 1).setBackground(TYPE_COLOR[MODES[mode]]).setFontWeight('bold');
     return { no, total, boxes, payM };
@@ -275,9 +396,9 @@ function staffOrders(pin, days) {
     if (at && at < since) return;
     let o = map[r[0]];
     if (!o) {
-      o = map[r[0]] = { no: String(r[0]), at, type: r[C['구분']], grp: r[C['단체명']], sn: r[C['보내는분']], sp: r[C['보내는분연락처']],
+      o = map[r[0]] = { no: String(r[0]), at, type: r[C['구분']], grp: r[C['단체명']], sn: r[C['보내는분']], sp: fmtPhone_(r[C['보내는분연락처']]),
         payM: r[C['결제방법']], payer: r[C['입금자명']], total: r[C['주문합계']], final: r[C['최종금액']],
-        status: r[C['결제확인']], confirmedAt: r[C['확인시각']] instanceof Date ? r[C['확인시각']].getTime() : '', invoiced: !!r[C['송장작성']], lines: [] };
+        status: r[C['결제확인']], confirmedAt: r[C['확인시각']] instanceof Date ? r[C['확인시각']].getTime() : '', invoiced: !!r[C['송장작성']], note: String(r[C['메시지']] || ''), lines: [] };
       list.push(o);
     }
     o.lines.push({ d: r[C['받는곳']], rn: r[C['받는분']], addr: r[C['주소']] + ' ' + r[C['상세주소']], item: r[C['품종']] + ' ' + r[C['무게']] + ' ' + String(r[C['사이즈']]).replace(/^기타:/, '') + ' ' + r[C['포장']], qty: r[C['수량']], amt: r[C['금액']] });
@@ -300,18 +421,19 @@ function staffSetPaid(pin, no, paid) {
       const row = i + 2;
       sh.getRange(row, C['결제확인'] + 1, 1, 2).setValues([[paid ? '완료' : '확인 전', paid ? now : '']]);
       sh.getRange(row, C['확인시각'] + 1).setNumberFormat('yyyy-mm-dd hh:mm');
-      if (paid && !r[C['송장작성']]) { const lot = invRow_(cfg, r); add.push({ lot, chk: [String(r[C['구분']]), String(r[0])].concat(lot) }); sh.getRange(row, C['송장작성'] + 1).setValue(now).setNumberFormat('yyyy-mm-dd hh:mm'); }
-      if (!paid && r[C['송장작성']]) { const k = new Date(r[C['송장작성']]).toDateString(); const lot = invRow_(cfg, r).map(String), g = (del[k] = del[k] || { at: r[C['송장작성']], lot: [], chk: [] }); g.lot.push(lot.join('\u0001')); g.chk.push([String(r[C['구분']]), String(r[0])].concat(lot).join('\u0001')); sh.getRange(row, C['송장작성'] + 1).setValue(''); }
+      if (paid && !r[C['송장작성']]) { const lot = invRow_(cfg, r); add.push({ lot, chk: [String(r[C['구분']]), String(r[0])].concat(lot, [String(r[C['메시지']] || '')]) }); sh.getRange(row, C['송장작성'] + 1).setValue(now).setNumberFormat('yyyy-mm-dd hh:mm'); }
+      if (!paid && r[C['송장작성']]) { const k = new Date(r[C['송장작성']]).toDateString(); const lot = invRow_(cfg, r).map(String), g = (del[k] = del[k] || { at: r[C['송장작성']], lot: [], no: String(r[0]) }); g.lot.push(lot.join('\u0001')); sh.getRange(row, C['송장작성'] + 1).setValue(''); }
     });
     if (add.length) {
       const chk = daySheet_(now, '직원확인', true), lot = daySheet_(now, '롯데송장', true);
+      upgradeChk_(chk);
       const a = add.map(x => x.chk), start = chk.getLastRow() + 1;
       chk.getRange(start, 1, a.length, CHK_H.length).setValues(a);
       chk.getRange(start, 1, a.length, 1).setBackgrounds(a.map(r => [TYPE_COLOR[r[0]] || '#ffffff'])).setFontWeight('bold');
       lot.getRange(lot.getLastRow() + 1, 1, add.length, INV_H.length).setValues(add.map(x => x.lot));
     }
     Object.values(del).forEach(g => {
-      removeRows_(daySheet_(g.at, '직원확인', false), CHK_H.length, g.chk);
+      removeByNo_(daySheet_(g.at, '직원확인', false), g.no);
       removeRows_(daySheet_(g.at, '롯데송장', false), INV_H.length, g.lot);
     });
   } finally { lock.releaseLock(); }
@@ -328,7 +450,7 @@ function staffSetFinal(pin, no, finalAmt) {
 
 /** 주문 한 줄을 롯데택배 양식 한 줄로 */
 function invRow_(cfg, r) {
-  const ph = x => { const d = String(x).replace(/\D/g, ''); return d.length === 11 ? d.slice(0, 3) + ' ' + d.slice(3, 7) + ' ' + d.slice(7) : d.length === 10 ? (d.indexOf('02') === 0 ? '02 ' + d.slice(2, 6) + ' ' + d.slice(6) : d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6)) : String(x); };
+  const ph = x => fmtPhone_(x, ' ');
   const self = r[C['본인수령']] === 'Y';
   let size = String(r[C['사이즈']]);
   size = size.indexOf('기타:') === 0 ? size.slice(3).replace(/\s*번$/, '') : size;

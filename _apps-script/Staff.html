@@ -17,7 +17,9 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #login{max-width:340px;margin:60px auto;background:var(--card);border-radius:16px;padding:24px;text-align:center}
 #login input{width:100%;text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}
 .go{background:var(--leaf);color:#fff;border:0;font-weight:700;width:100%}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+@media(max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.newo{display:flex;align-items:center;justify-content:center;background:var(--leaf);color:#fff;border-radius:12px;min-height:52px;font-weight:700;font-size:16px;text-decoration:none;margin-bottom:12px}
 .tabs button{background:var(--card);border:2px solid var(--line);font-weight:700;font-size:16px;min-height:56px}
 .tabs button.on{border-color:var(--or);background:var(--soft)}
 .tabs .cnt{display:inline-block;background:var(--bad);color:#fff;border-radius:99px;font-size:13px;padding:1px 8px;margin-left:6px}
@@ -43,6 +45,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .mini{background:none;border:1.5px solid var(--line);min-height:40px}
 .empty{text-align:center;color:var(--sub);padding:40px 0}
 #msg{color:var(--bad);min-height:1.5em}
+.memo{background:#fff3b0;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-size:13px}
 </style>
 </head>
@@ -56,6 +59,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <p id="lmsg" style="color:var(--bad)"></p>
 </section>
 <section id="app" hidden>
+<a class="newo" href="<?= appUrl ?>?mode=phone" target="_blank" rel="noopener">+ 전화·문자 주문 넣기</a>
 <div class="tabs" id="tabs"></div>
 <div class="bar">
 <button type="button" class="chip on" data-f="todo">확인 전</button>
@@ -73,7 +77,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
-const TYPES=["일반","현장","단체"];
+const TYPES=["일반","현장","단체","전화·문자"];
 let PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null;
 try{PIN=sessionStorage.getItem("staffPin")||""}catch(e){}
 const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
@@ -95,7 +99,7 @@ $("#refresh").onclick=load;
 function draw(){
  $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${t} 주문<span class="cnt">${ORD.filter(o=>o.type===t&&o.status!=="완료").length||""}</span></button>`).join("");
  const q=$("#q").value.trim();
- const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done")===(o.status==="완료"))&&(!q||[o.no,o.sn,o.payer,o.grp,...o.lines.map(l=>l.rn)].join(" ").includes(q)));
+ const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done")===(o.status==="완료"))&&(!q||[o.no,o.sn,o.payer,o.grp,o.note,...o.lines.map(l=>l.rn)].join(" ").includes(q)));
  $("#list").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":"주문이 없어요."}</p>`;
 }
 function card(o){
@@ -106,7 +110,8 @@ function card(o){
   :`<button type="button" class="pay" data-a="pay" data-n="${esc(o.no)}">결제 확인</button>`;
  return `<div class="card${ok?" ok":""}">
  <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:""):"결제 확인 전"}</span></div>
- <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)} · ${esc(o.payM)}${o.payer?` · 입금자 <b>${esc(o.payer)}</b>`:""}</div>
+ <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)}${o.payer?` · 입금자 <b>${esc(o.payer)}</b>`:""}</div>
+ ${o.note?`<div class="memo"><b>메시지</b> ${esc(o.note)}</div>`:""}
  <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}<div class="ad">${esc(x.addr)}</div></li>`).join("")}</ul>
  <div class="foot"><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span>
  ${o.type==="단체"?`<span class="fin"><input inputmode="numeric" aria-label="최종 금액" placeholder="할인 후 금액" value="${o.final===""?"":esc(o.final)}" data-fin="${esc(o.no)}"><button type="button" class="mini" data-a="fin" data-n="${esc(o.no)}">저장</button></span>`:""}
