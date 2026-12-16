@@ -1,5 +1,4 @@
 <style>
-body.pgwide main{max-width:none}
 #pg .sbox{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 #pg .srow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 2fr;gap:10px;align-items:end}
 @media(max-width:900px){#pg .srow{grid-template-columns:1fr 1fr}#pg .srow>div:last-child{grid-column:1/-1}#pg .pastebar{flex-direction:column;align-items:stretch}#pg .pastebar textarea{height:90px}#pg .pastebar button{height:48px}}
@@ -11,17 +10,17 @@ body.pgwide main{max-width:none}
 #pg .pastebar{display:flex;gap:8px;align-items:flex-start}#pg .pastebar textarea{flex:1;height:64px;resize:vertical}
 #pg .pastebar button{background:var(--ink);color:#fff;border:0;font-weight:700;height:64px}
 #pg .pmsg{font-size:13px;color:var(--sub);margin:4px 0 0}
-#pg .grid{background:var(--card);border-radius:14px;border:1.5px solid var(--line);overflow:hidden}
-#pg .r,#pg .gh{display:grid;grid-template-columns:44px minmax(120px,1fr) minmax(140px,1fr) minmax(300px,2.4fr) minmax(120px,.9fr) minmax(230px,1.6fr) 72px 96px minmax(110px,.9fr) 84px;align-items:start}
-#pg .gh{background:var(--soft);font-weight:700;font-size:15px;border-bottom:1.5px solid var(--line)}
-#pg .gh>div{padding:10px 8px;border-right:1px solid var(--line)}
-#pg .r{border-bottom:2px solid var(--line)}#pg .r:nth-child(even){background:#fffaf3}
-#pg .r>div{padding:8px;border-right:1px solid var(--line);min-height:100%}
-#pg .r .n{font-weight:700;color:var(--sub);text-align:center;padding-top:18px;font-size:16px}
+#pg .grid{}
+#pg .gh{display:none}
+#pg .r{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));grid-template-areas:"n nm nm ph ph ad ad ad a2" "n pr pr qt am me me me rb";gap:12px 16px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+#pg .r>div{min-width:0}
+#pg .r .n{grid-area:n;font-weight:700;color:var(--ink);font-size:18px;padding-top:24px;text-align:center}
+#pg .r .c-nm{grid-area:nm}#pg .r .c-ph{grid-area:ph}#pg .r .c-addr{grid-area:ad}#pg .r .c-addr2{grid-area:a2}
+#pg .r .c-prod{grid-area:pr}#pg .r .c-qty{grid-area:qt}#pg .r .amt{grid-area:am}#pg .r .c-memo{grid-area:me}#pg .r .rb{grid-area:rb}
 #pg .r input,#pg .r select{width:100%;min-height:46px;border:1.5px solid #e6cfb4;border-radius:8px;padding:8px 10px;font-size:16px;background:#fff;color:var(--ink)}
 #pg .r input:focus,#pg .r select:focus{border-color:var(--or);outline:2px solid var(--or);outline-offset:0}
 #pg .r input:disabled{background:#f3ece3;color:var(--sub)}
-#pg .ml{display:none;font-size:13px;color:var(--sub);margin-bottom:3px;font-weight:500}
+#pg .ml{display:block;font-size:13px;color:var(--sub);margin-bottom:4px;font-weight:500}
 #pg .self{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:6px;color:var(--sub);cursor:pointer}#pg .self input{width:20px;height:20px;min-height:0}
 #pg .ab{display:flex;gap:6px;margin-top:6px}#pg .ab button{flex:1;min-height:42px;font-size:15px;font-weight:700}
 #pg .ab .k1{background:var(--ink);color:#fff;border:0}#pg .ab .k2{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
@@ -30,28 +29,14 @@ body.pgwide main{max-width:none}
 #pg .res.no{background:#fff1df;color:#a24a0c}#pg .res.busy{background:#f3ece3;color:var(--sub)}
 #pg .cands{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 #pg .cands button{text-align:left;background:#fff;border:1.5px solid var(--line);min-height:40px;font-size:14px;padding:6px 10px}
-#pg .amt{font-weight:700;text-align:right;padding-top:18px!important;font-size:16px;white-space:nowrap}
-#pg .rb{display:flex;flex-direction:column;gap:6px}#pg .rb button{min-height:40px;padding:0 6px;font-size:13px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:var(--sub)}
+#pg .amt{font-weight:700;font-size:18px;white-space:nowrap;padding-top:30px;color:var(--orD)}
+#pg .rb{display:flex;gap:6px;padding-top:21px}#pg .rb button{flex:1;min-height:46px;padding:0 8px;font-size:14px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:var(--sub);white-space:nowrap}
+body.pgwide main{max-width:1320px}
 @media(max-width:999px){
- #pg .gh{display:none}
- #pg .grid{background:none;border:0;overflow:visible}
- #pg .r{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;background:var(--card)!important;border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
- #pg .r>div{border:0;padding:0;min-height:0}
- #pg .ml{display:block}
- #pg .r .n{grid-column:1/-1;text-align:left;padding:0;font-size:17px;color:var(--ink)}
- #pg .r .c-addr,#pg .r .c-prod,#pg .r .c-memo,#pg .r .c-addr2{grid-column:1/-1}
- #pg .amt{padding-top:24px!important}
- #pg .rb{grid-column:1/-1;flex-direction:row}#pg .rb button{flex:1;min-height:44px;font-size:15px}
+ #pg .r{grid-template-columns:1fr 1fr;grid-template-areas:"n n" "nm ph" "ad ad" "a2 a2" "pr pr" "qt am" "me me" "rb rb";padding:12px}
+ #pg .r .n{text-align:left;padding:0}
+ #pg .amt{padding-top:28px}#pg .rb{padding-top:0}
 }
-#pg .foot2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 40px}
-#pg .foot2 .add{background:#fff;border:2px solid var(--line);font-weight:700}
-#pg .foot2 .tot{margin-left:auto;font-size:20px;font-weight:700;color:var(--orD)}
-#pg .foot2 .save{background:var(--leaf);color:#fff;border:0;font-weight:700;font-size:17px;min-width:160px;min-height:50px}
-#pg .err{color:var(--bad);font-weight:700;width:100%}
-#pg .tip{font-size:13px;color:var(--sub);margin:6px 2px}
-#pgPc{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
-#pgPc .in{background:#fff;border-radius:14px;width:min(520px,100%);height:min(600px,90vh);display:flex;flex-direction:column;overflow:hidden}
-#pgPc .hd{display:flex;align-items:center;padding:8px 12px}#pgPc .hd b{flex:1}#pgPc #pgPcBox{flex:1}
 </style>
 <div id="pg">
 <div class="sbox">
@@ -89,16 +74,16 @@ function rowHtml(r,i){
  const p=P[r.prod]||{};const etc=p.size==="기타";
  const res=r.busy?`<div class="res busy">확인 중…</div>`
   :r.ok?`<div class="res ok">✓ 송장에 들어갈 주소<b>${esc(r.addr)}</b>${r.zip?`<small>우편번호 ${esc(r.zip)}</small>`:""}</div>`
-  :r.msg?`<div class="res no">${esc(r.msg)}</div>`:r.raw?`<div class="res no">아직 확인 안 됨 · 주소 확인을 눌러주세요</div>`:"";
+  :r.msg?`<div class="res no">${esc(r.msg)}</div>`:r.cands&&r.cands.length?"":r.raw?`<div class="res no">아직 확인 안 됨 · 주소 확인을 눌러주세요</div>`:"";
  const cands=r.cands&&r.cands.length?`<div class="cands"><span class="ml" style="display:block">맞는 주소를 눌러주세요</span>${r.cands.map((c,ci)=>`<button type="button" data-a="pick" data-c="${ci}"><b>${esc(c.addr)}</b> <small>[${esc(c.zip)}]</small></button>`).join("")}<button type="button" data-a="kakao">여기에 없어요 · 주소 검색으로 찾기</button></div>`:"";
  return `<div class="r" data-i="${i}">
  <div class="n">${i+1}</div>
- <div><span class="ml">받는 분</span><input data-k="name" value="${esc(r.self?$("#pgSn").value:r.name)}" ${r.self?"disabled":""} placeholder="이름"><label class="self"><input type="checkbox" data-k="self" ${r.self?"checked":""}>보내는 분과 같음</label></div>
- <div><span class="ml">받는 분 연락처</span><input data-k="phone" inputmode="tel" value="${esc(r.self?$("#pgSp").value:r.phone)}" ${r.self?"disabled":""} placeholder="010-0000-0000"></div>
- <div class="c-addr"><span class="ml">주소 (손님이 보낸 주소 붙여넣기)</span><input data-k="raw" value="${esc(r.raw)}" placeholder="손님이 보낸 주소 붙여넣기"><div class="ab"><button type="button" class="k1" data-a="chk">주소 확인</button><button type="button" class="k2" data-a="kakao">주소 검색</button></div>${res}${cands}</div>
+ <div class="c-nm"><span class="ml">받는 분</span><input data-k="name" value="${esc(r.self?$("#pgSn").value:r.name)}" ${r.self?"disabled":""} placeholder="이름"><label class="self"><input type="checkbox" data-k="self" ${r.self?"checked":""}>보내는 분과 같음</label></div>
+ <div class="c-ph"><span class="ml">받는 분 연락처</span><input data-k="phone" inputmode="tel" value="${esc(r.self?$("#pgSp").value:r.phone)}" ${r.self?"disabled":""} placeholder="010-0000-0000"></div>
+ <div class="c-addr"><span class="ml">주소 (손님이 보낸 주소 붙여넣고 주소 확인)</span><input data-k="raw" value="${esc(r.raw)}" placeholder="손님이 보낸 주소 붙여넣기"><div class="ab"><button type="button" class="k1" data-a="chk">주소 확인</button><button type="button" class="k2" data-a="kakao">주소 검색</button></div>${res}${cands}</div>
  <div class="c-addr2"><span class="ml">상세주소</span><input data-k="addr2" value="${esc(r.addr2)}" placeholder="동, 호수"></div>
  <div class="c-prod"><span class="ml">품목</span><select data-k="prod">${P.map((x,pi)=>`<option value="${pi}" ${pi===+r.prod?"selected":""}>${esc(plabel(x))}</option>`).join("")}</select>${etc?`<input data-k="sizeEtc" value="${esc(r.sizeEtc)}" placeholder="기타 사이즈 적기" style="margin-top:6px">`:""}</div>
- <div><span class="ml">수량</span><input data-k="qty" inputmode="numeric" value="${esc(r.qty)}"></div>
+ <div class="c-qty"><span class="ml">수량</span><input data-k="qty" inputmode="numeric" value="${esc(r.qty)}"></div>
  <div class="amt">${won((p.price||0)*(parseInt(r.qty,10)||0))}</div>
  <div class="c-memo"><span class="ml">배송 메모</span><input data-k="memo" value="${esc(r.memo)}" placeholder="선택"></div>
  <div class="rb"><button type="button" data-a="dup" title="같은 곳에 품목 하나 더">줄 복사</button><button type="button" data-a="del">삭제</button></div>
@@ -126,7 +111,7 @@ function check(i,popup){
   r.busy=false;
   if(res.nokey||res.err||!res.list.length)return fail("주소 검색으로 골라주세요");
   if(res.list.length===1){useCand(r,res.list[0],res.rest);same.forEach(x=>{x.raw=raw;useCand(x,res.list[0],res.rest)})}
-  else{r.cands=res.list;r.pendRest=res.rest;r.msg="후보 "+res.list.length+"개"}
+  else{r.cands=res.list;r.pendRest=res.rest;r.msg=""}
   render();save();
  }).catch(()=>fail("주소 검색으로 골라주세요"));
 }
