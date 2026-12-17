@@ -885,3 +885,115 @@ function invRow_(cfg, r) {
   return [fs ? cfg.farm : String(r[C['보내는분']]), fs ? ph(cfg.phones[0] || '') : ph(r[C['보내는분연락처']]), fs ? ph(cfg.phones[1] || '') : '',
     cfg.addr, r[C['받는분']] + ' 님', ph(r[C['받는분연락처']]), '', (r[C['주소']] + ' ' + r[C['상세주소']]).trim(), item, Number(r[C['수량']]), String(r[C['배송메모']])];
 }
+
+/* ---------- 설정 화면 (주문관리 프로그램 안에서 품목·가격·판매중지·농장 정보 고치기) ----------
+ *  설정 탭에 그대로 적어요. 손님 주문서는 다음에 열 때 바뀐 값을 받아요. */
+const INFO_K = ['농장 이름', '농장 연락처1', '농장 연락처2', '농장 주소', '입금 은행', '계좌번호', '예금주', '택배사', '주문서 안내 문구'];
+function setRows_() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.set);
+  const vals = s.getDataRange().getValues();
+  const h = vals.findIndex(r => String(r[0]).trim() === '품종' && String(r[1]).trim() === '무게');
+  const kv = {};
+  vals.forEach((r, i) => { const k = String(r[0]).trim(); if (k && (h < 0 || i < h) && !(k in kv)) kv[k] = i; });
+  let n = 0; if (h >= 0) while (h + 1 + n < vals.length && String(vals[h + 1 + n][0]).trim()) n++;
+  return { s, vals, h, kv, n };
+}
+
+function staffGetSettings(pin) {
+  checkPin_(pin);
+  const { vals, h, kv, n } = setRows_();
+  const val = k => kv[k] == null ? '' : String(vals[kv[k]][1] == null ? '' : vals[kv[k]][1]).trim();
+  const info = {}; INFO_K.forEach(k => info[k] = val(k));
+  const products = [];
+  for (let i = 0; i < n; i++) {
+    const r = vals[h + 1 + i];
+    products.push({ variety: String(r[0]).trim(), weight: String(r[1]).trim(), size: String(r[2]).trim(), pack: String(r[3]).trim(),
+      price: Number(r[4]) || 0, on: String(r[5]).trim().toUpperCase() !== 'X', inv: String(r[6] == null ? '' : r[6]).trim() });
+  }
+  return { info, selfFarm: val(FARM_K).toUpperCase() !== 'X', products, juso: !!val('주소 API 키') };
+}
+
+function staffSaveSettings(pin, d, who) {
+  checkPin_(pin);
+  d = d || {};
+  const t = v => String(v == null ? '' : v).trim().slice(0, 300);
+  // 확인
+  const P = (Array.isArray(d.products) ? d.products : []).map(p => ({ variety: t(p.variety), weight: t(p.weight), size: t(p.size) || '혼합', pack: t(p.pack) || '가정용',
+    price: Math.round(Number(String(p.price).replace(/[^\d.]/g, '')) || 0), on: !!p.on, inv: t(p.inv) }));
+  if (!P.length) throw new Error('품목이 하나도 없어요.');
+  if (P.length > 60) throw new Error('품목은 60개까지만 돼요.');
+  const seen = {};
+  P.forEach((p, i) => {
+    if (!p.variety || !p.weight) throw new Error((i + 1) + '번 품목의 품종과 무게를 적어주세요.');
+    if (!(p.price > 0)) throw new Error((i + 1) + '번 품목(' + p.variety + ' ' + p.weight + ') 가격을 적어주세요.');
+    const k = [p.variety, p.weight, p.size, p.pack].join('|');
+    if (seen[k]) throw new Error('같은 품목이 두 번 있어요: ' + k.replace(/\|/g, ' '));
+    seen[k] = 1;
+  });
+  if (!P.some(p => p.on)) throw new Error('판매 중인 품목이 하나는 있어야 손님이 주문할 수 있어요.');
+  const info = d.info || {};
+  if (!t(info['농장 이름'])) throw new Error('농장 이름을 적어주세요.');
+  if (phoneDigits_(info['농장 연락처1']).length < 9) throw new Error('농장 연락처1을 확인해 주세요.');
+  if (!t(info['계좌번호']) || !t(info['입금 은행']) || !t(info['예금주'])) throw new Error('입금 은행, 계좌번호, 예금주를 모두 적어주세요.');
+
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const before = staffGetSettings(pin);
+    let { s, vals, h, kv, n } = setRows_();
+    // 농장 정보: 있는 줄은 그대로 고치고, 없는 줄은 정보 맨 아래에 추가
+    const put = (k, v) => {
+      if (kv[k] == null) {
+        const last = Math.max.apply(null, Object.keys(kv).map(x => kv[x]).filter(i => h < 0 || i < h).concat([1]));
+        s.insertRowAfter(last + 1);
+        s.getRange(last + 2, 1).setValue(k).setFontWeight('bold');
+        s.getRange(last + 2, 2).setBackground('#fff6d6');
+        ({ s, vals, h, kv, n } = setRows_());
+      }
+      s.getRange(kv[k] + 1, 2).setNumberFormat('@').setValue(v);
+    };
+    INFO_K.forEach(k => { if (k in info) put(k, t(info[k])); });
+    if ('selfFarm' in d) put(FARM_K, d.selfFarm ? 'O' : 'X');
+    if (t(d.juso)) put('주소 API 키', t(d.juso));
+    ({ s, vals, h, kv, n } = setRows_());
+    if (h < 0) throw new Error("설정 탭에서 '품종 / 무게' 머리글 줄을 찾지 못했어요.");
+    // 품목표: 줄 수가 늘면 아래 내용(파일 링크 등)이 덮이지 않게 줄을 끼워 넣어요
+    if (P.length > n) s.insertRowsAfter(h + 1 + n, P.length - n);
+    if (P.length < n) s.getRange(h + 2 + P.length, 1, n - P.length, 7).clearContent();
+    if (String(vals[h][6] == null ? '' : vals[h][6]).trim() !== '송장 표기') s.getRange(h + 1, 7).setValue('송장 표기');
+    const rows = P.map(p => [p.variety, p.weight, p.size, p.pack, p.price, p.on ? 'O' : 'X', p.inv]);
+    s.getRange(h + 2, 7, rows.length, 1).setNumberFormat('@');
+    s.getRange(h + 2, 1, rows.length, 7).setValues(rows).setBackground('#fff6d6');
+    s.getRange(h + 2, 5, rows.length, 1).setNumberFormat('#,##0');
+    // 무엇이 바뀌었는지 확인 기록에 남겨요
+    const ch = [];
+    INFO_K.forEach(k => { if (k in info && t(info[k]) !== before.info[k]) ch.push(k); });
+    if ('selfFarm' in d && !!d.selfFarm !== before.selfFarm) ch.push('송장 보내는 분 규칙');
+    if (t(d.juso)) ch.push('주소 API 키');
+    const key = p => [p.variety, p.weight, p.size, p.pack].join(' ');
+    const old = {}; before.products.forEach(p => old[key(p)] = p);
+    P.forEach(p => { const o = old[key(p)]; if (!o) ch.push('+' + key(p) + ' ' + p.price); else { if (o.price !== p.price) ch.push(key(p) + ' ' + o.price + '→' + p.price); if (o.on !== p.on) ch.push(key(p) + (p.on ? ' 판매' : ' 판매중지')); if (o.inv !== p.inv) ch.push(key(p) + ' 송장표기'); delete old[key(p)]; } });
+    Object.keys(old).forEach(k => ch.push('-' + k));
+    if (ch.length) log_(who, '설정 변경', '', '', '', ch.join(', ').slice(0, 500));
+    return { changed: ch };
+  } finally { lock.releaseLock(); }
+}
+
+/** 직원 비밀번호 바꾸기: 지금 비밀번호를 한 번 더 확인. 바꾸면 다른 기기는 다시 로그인해야 해요 */
+function staffSetPin(pin, oldPin, newPin, who) {
+  checkPin_(pin);
+  newPin = String(newPin || '').trim();
+  if (!/^\d{6,12}$/.test(newPin)) throw new Error('새 비밀번호는 숫자 6~12자리로 정해주세요.');
+  if (String(oldPin || '').trim() !== readSettings_().pin) {
+    const c = CacheService.getScriptCache(), n = Number(c.get('pinFail') || 0); c.put('pinFail', String(n + 1), 600);
+    throw new Error('지금 비밀번호가 맞지 않아요.');
+  }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const { s, kv } = setRows_();
+    if (kv['직원 비밀번호'] == null) throw new Error("설정 탭에 '직원 비밀번호' 줄이 없어요.");
+    s.getRange(kv['직원 비밀번호'] + 1, 2).setNumberFormat('@').setValue(newPin);
+    SpreadsheetApp.flush();
+    log_(who, '설정 변경', '', '', '', '직원 비밀번호 바꿈');
+  } finally { lock.releaseLock(); }
+  return staffLogin(newPin);
+}
