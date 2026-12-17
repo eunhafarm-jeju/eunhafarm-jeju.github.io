@@ -468,11 +468,39 @@ function getPayStatus(no) {
 }
 
 /* ---------- 직원용 ---------- */
+/* 직원 비밀번호: 5번 틀리면 10분 잠금. 한 번 들어온 기기는 '열쇠'(토큰)로 계속 써서 잠금에 안 걸려요.
+ *  설정 탭에서 비밀번호를 바꾸면 예전 열쇠는 모두 못 써요. */
+const TOK_DAYS = 30, FAIL_MAX = 5;
+const pinHash_ = p => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'gyul|' + p)).slice(0, 16);
 function checkPin_(pin) {
-  if (String(pin) !== readSettings_().pin) throw new Error('비밀번호가 맞지 않아요.');
+  pin = String(pin == null ? '' : pin);
+  if (/^t_[0-9a-f-]{36}$/.test(pin)) {
+    const v = String(PropertiesService.getScriptProperties().getProperty(pin) || '').split('|');
+    if (Number(v[0]) > Date.now() && v[1] === pinHash_(readSettings_().pin)) return;
+    throw new Error('다시 로그인해 주세요. (비밀번호가 바뀌었거나 오래돼서 로그인이 풀렸어요)');
+  }
+  const c = CacheService.getScriptCache(), n = Number(c.get('pinFail') || 0);
+  if (n >= FAIL_MAX) throw new Error('비밀번호를 여러 번 틀려서 10분 동안 잠겼어요. 이미 들어와 있는 직원은 계속 쓸 수 있어요.');
+  if (!pin || pin !== readSettings_().pin) {
+    c.put('pinFail', String(n + 1), 600);
+    Utilities.sleep(1000);
+    const rest = FAIL_MAX - n - 1;
+    throw new Error('비밀번호가 맞지 않아요.' + (rest <= 2 ? (rest > 0 ? ' ' + rest + '번 더 틀리면 10분 동안 잠겨요.' : ' 10분 동안 잠겼어요.') : ''));
+  }
 }
 
-function staffLogin(pin) { checkPin_(pin); return true; }
+function staffLogin(pin) {
+  checkPin_(pin);
+  if (/^t_/.test(String(pin))) return { token: String(pin) };
+  CacheService.getScriptCache().remove('pinFail');
+  const props = PropertiesService.getScriptProperties(), now = Date.now();
+  // 오래된 열쇠 정리
+  const all = props.getProperties();
+  Object.keys(all).forEach(k => { if (/^t_/.test(k) && Number(String(all[k]).split('|')[0]) < now) props.deleteProperty(k); });
+  const tok = 't_' + Utilities.getUuid().toLowerCase();
+  props.setProperty(tok, (now + TOK_DAYS * 864e5) + '|' + pinHash_(String(pin)));
+  return { token: tok };
+}
 
 /** 로그인한 뒤에만 파일 주소를 알려줘요 (로그인 화면에는 안 보이게) */
 function staffLinks(pin) {
@@ -769,29 +797,61 @@ function staffRestore(pin, no, who) {
   } finally { lock.releaseLock(); }
 }
 
-/** 롯데에 엑셀을 올렸다고 표시. 그 뒤 결제 확인한 주문은 다음 차수 탭으로 */
-function staffMarkUploaded(pin, who) {
+/** 롯데에 엑셀을 올렸다고 표시. 그 뒤 결제 확인한 주문은 다음 차수 탭으로
+ *  nos: 직원 화면에서 "정말 올렸어요"를 물을 때 보이던 주문번호들. 이 주문만 '올림'으로 표시하고,
+ *  그 사이 새로 결제 확인된 주문은 남겨서 다음 차수 탭으로 옮겨요 (안 올린 송장이 올림으로 잘못 표시되지 않게). */
+function staffMarkUploaded(pin, who, nos) {
   checkPin_(pin);
+  const cfg = readSettings_();
+  const only = Array.isArray(nos) ? nos.map(String) : null;
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = ordSheet_();
-    const n = sh.getLastRow() - 1; if (n < 1) return { n: 0, tabs: [] };
+    const n = sh.getLastRow() - 1; if (n < 1) return { n: 0, tabs: [], left: 0, moved: 0 };
     const v = sh.getRange(2, 1, n, ORD_H.length).getValues();
-    const now = new Date(), tabs = {}, nos = {};
+    const now = new Date(), tabs = {}, nos2 = {}, left = [];
+    const tabOf = r => String(r[C['송장탭']] || dayName_(r[C['송장작성']]));
     v.forEach((r, i) => {
       if (r[C['결제확인']] !== '완료' || !r[C['송장작성']] || r[C['송장올림']]) return;
-      const tab = String(r[C['송장탭']] || dayName_(r[C['송장작성']]));
+      if (only && only.indexOf(String(r[0])) < 0) { left.push({ r, row: i + 2 }); return; }
+      const tab = tabOf(r);
       sh.getRange(i + 2, C['송장탭'] + 1, 1, 2).setValues([[tab, now]]);
       sh.getRange(i + 2, C['송장올림'] + 1).setNumberFormat('yyyy-mm-dd hh:mm');
-      tabs[tab] = true; (nos[tab] = nos[tab] || {})[r[0]] = true;
+      tabs[tab] = true; (nos2[tab] = nos2[tab] || {})[r[0]] = true;
     });
     const list = Object.keys(tabs);
     const up = upTabs_().concat(list.filter(t => upTabs_().indexOf(t) < 0)).slice(-400);
     PropertiesService.getScriptProperties().setProperty('upTabs', JSON.stringify(up));
-    list.forEach(t => { const chk = tabSheet_('직원확인', t, false); Object.keys(nos[t]).forEach(no => markChk_(chk, no, '송장 올림 ' + hm_(now), '#eef6ee')); });
-    const cnt = Object.keys(nos).reduce((s, t) => s + Object.keys(nos[t]).length, 0);
-    if (cnt) log_(who, '롯데에 올림', '', '', '', cnt + '건 · ' + list.join(', ') + ' 탭');
-    return { n: cnt, tabs: list };
+    list.forEach(t => { const chk = tabSheet_('직원확인', t, false); Object.keys(nos2[t]).forEach(no => markChk_(chk, no, '송장 올림 ' + hm_(now), '#eef6ee')); });
+    // 화면에 없던(그 사이 결제 확인된) 주문이 방금 올린 탭에 있으면 다음 차수 탭으로 옮겨요
+    const mv = left.filter(x => tabs[tabOf(x.r)]);
+    let nt = '';
+    if (mv.length) {
+      nt = openBatch_(now);
+      const del = {}, add = [];
+      mv.forEach(({ r, row }) => {
+        const k = tabOf(r), lot = invRow_(cfg, r);
+        const d = del[k] = del[k] || { keys: [], nos: {} };
+        d.keys.push(lot.map(String).join('\u0001')); d.nos[r[0]] = true;
+        add.push({ lot, chk: [String(r[C['구분']]), String(r[0])].concat(lot, [String(r[C['메시지']] || ''), '']) });
+        sh.getRange(row, C['송장탭'] + 1).setValue(nt);
+      });
+      Object.keys(del).forEach(k => {
+        const chk = tabSheet_('직원확인', k, false);
+        Object.keys(del[k].nos).forEach(no => removeByNo_(chk, no));
+        removeRows_(tabSheet_('롯데송장', k, false), INV_H.length, del[k].keys);
+      });
+      const chk = tabSheet_('직원확인', nt, true), lot = tabSheet_('롯데송장', nt, true);
+      upgradeChk_(chk);
+      const a = add.map(x => x.chk), start = chk.getLastRow() + 1;
+      chk.getRange(start, 1, a.length, CHK_H.length).setValues(a);
+      chk.getRange(start, 1, a.length, 1).setBackgrounds(a.map(r => [TYPE_COLOR[r[0]] || '#ffffff'])).setFontWeight('bold');
+      lot.getRange(lot.getLastRow() + 1, 1, add.length, INV_H.length).setValues(add.map(x => x.lot));
+    }
+    const uniq = a => Object.keys(a.reduce((m, x) => (m[x.r[0]] = 1, m), {})).length;
+    const cnt = Object.keys(nos2).reduce((s, t) => s + Object.keys(nos2[t]).length, 0);
+    if (cnt) log_(who, '롯데에 올림', '', '', '', cnt + '건 · ' + list.join(', ') + ' 탭' + (mv.length ? ' · 그 사이 결제 확인된 ' + uniq(mv) + '건은 ' + nt + ' 탭으로 옮김' : ''));
+    return { n: cnt, tabs: list, left: uniq(left), moved: uniq(mv), next: nt };
   } finally { lock.releaseLock(); }
 }
 
