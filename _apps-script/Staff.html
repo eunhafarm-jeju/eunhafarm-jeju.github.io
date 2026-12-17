@@ -9,6 +9,9 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
 header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
 header b{font-size:18px;flex:1}
+header .hmain{background:#fff!important;color:var(--ink)!important;border-color:#fff!important;font-weight:700!important}
+.more{position:relative}.more summary{list-style:none;cursor:pointer;color:#fffc;border:1px dashed #fff6;border-radius:10px;padding:8px 12px;font-size:14px}.more summary::-webkit-details-marker{display:none}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 8px 24px #0004;padding:6px;display:flex;flex-direction:column;min-width:170px;z-index:20}header .more .menu a{color:var(--ink);border:0;padding:10px 12px;border-radius:8px}header .more .menu a:hover{background:var(--soft)}
 header a,header button{color:#fff;background:none;border:1px solid #fff6;border-radius:10px;padding:8px 12px;font:500 14px inherit;text-decoration:none;cursor:pointer}
 main{max-width:900px;margin:auto;padding:16px}
 button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:0 14px}
@@ -17,8 +20,10 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #login{max-width:340px;margin:60px auto;background:var(--card);border-radius:16px;padding:24px;text-align:center}
 #login input{width:100%;text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}
 .go{background:var(--leaf);color:#fff;border:0;font-weight:700;width:100%}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
-@media(max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.6fr);gap:8px;margin-bottom:10px}
+.tabs button[data-t="단체"]{font-size:14px;min-height:48px;align-self:end;border-style:dashed;color:var(--sub)}
+.tabs button[data-t="단체"].on{color:var(--ink);border-style:solid}
+@media(max-width:520px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:14px;min-height:50px;padding:0 4px}.tabs button[data-t="단체"]{grid-column:1/-1;min-height:38px}}
 .newo{display:flex;align-items:center;justify-content:center;background:var(--leaf);color:#fff;border-radius:12px;min-height:52px;font-weight:700;font-size:16px;text-decoration:none;margin-bottom:12px}
 .tabs button{background:var(--card);border:2px solid var(--line);font-weight:700;font-size:16px;min-height:56px}
 .tabs button.on{border-color:var(--or);background:var(--soft)}
@@ -26,6 +31,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .tabs .cnt:empty{display:none}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bar .chip{background:none;border:1.5px solid var(--line);color:var(--sub)}.bar .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar .chip.sub2{font-size:14px;border-style:dashed}.bar .chip.far{margin-left:auto;font-size:14px}
 .bar .qw{flex:1;min-width:220px;display:flex;gap:6px}.bar .qw input{flex:1;min-width:0}#qAll{background:var(--ink);color:#fff;border:0;font-weight:700;white-space:nowrap}
 .srh{display:flex;align-items:center;gap:8px;background:#e8f0fe;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700}.srh span{flex:1}.srh button{background:#fff;border:1.5px solid var(--line);min-height:36px}
 .card .tp{display:inline-block;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
@@ -53,7 +59,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #msg{color:var(--bad);min-height:1.5em}
 .memo{background:#fff3b0;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px}
 [hidden]{display:none!important}
-@media(max-width:600px){header{position:static;gap:6px;padding:10px 12px}header b{flex:1 1 100%;font-size:16px}header a,header button{padding:5px 9px;font-size:13px;min-height:34px}}
+@media(max-width:600px){header{position:static;gap:6px;padding:10px 12px}header b{flex:1 1 100%;font-size:16px}header a,header button,.more summary{padding:5px 9px;font-size:13px;min-height:34px}}
 .newo{width:100%;border:0;cursor:pointer}
 #phoneP{border-bottom:3px solid var(--line);padding-bottom:6px;margin-bottom:16px}
 #phoneP .phead{display:flex;align-items:center;gap:10px;margin-bottom:8px}#phoneP .phead b{flex:1;font-size:18px}
@@ -72,12 +78,22 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .warn{background:#fff3cd;border:1.5px solid #e8c95a;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}
 .dlg label{display:flex;gap:8px;align-items:center;font-size:15px;margin:6px 0;cursor:pointer}.dlg label input{width:20px;height:20px;min-height:0}
 .dlg .foot .go3{background:var(--bad);color:#fff;border:0;font-weight:700;margin-left:auto}
+#linkP{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.lph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.lph b{font-size:17px}.lph span{flex:1;color:var(--sub);font-size:14px;min-width:200px}.lph button{background:none;border:1.5px solid var(--line);min-height:38px}
+.lg{margin:10px 0 2px;font-size:13px;font-weight:700;color:var(--sub)}
+.lk{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.lk .nm{width:150px;flex:none;font-weight:700;font-size:15px}.lk input{flex:1;min-height:38px;font-size:13px;color:var(--sub);background:#faf6f0}
+.lk button{flex:none;min-height:38px;font-weight:700;background:var(--ink);color:#fff;border:0;min-width:78px}.lk button.ok{background:var(--leaf)}.lk a{flex:none;font-size:13px;color:var(--sub)}
+@media(max-width:600px){.lk{flex-wrap:wrap}.lk .nm{width:100%}.lk input{min-width:0}}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-size:13px}
 </style>
 </head>
 <body>
-<header><b><?= farm ?> 주문관리 프로그램</b><a href="<?= sheetUrl ?>" target="_blank" rel="noopener">주문 시트</a><a href="<?= chkUrl ?>" target="_blank" rel="noopener">직원확인 파일</a><a href="<?= lotUrl ?>" target="_blank" rel="noopener">롯데송장 파일</a><a href="<?= cxUrl ?>" target="_blank" rel="noopener">취소기록 파일</a><button type="button" id="refresh" hidden>새로고침</button></header>
+<header><b><?= farm ?> 주문관리 프로그램</b>
+<button type="button" id="refresh" class="hmain" hidden>⟳ 새로고침</button><button type="button" id="searchBtn" class="hmain">🔍 주문 검색</button><a href="<?= lotUrl ?>" target="_blank" rel="noopener" class="hmain">📦 롯데송장 파일</a><a href="<?= chkUrl ?>" target="_blank" rel="noopener">직원확인 파일</a><button type="button" id="linkBtn">🔗 링크 복사</button>
+<details class="more"><summary>더보기 ▾</summary><div class="menu"><a href="<?= cxUrl ?>" target="_blank" rel="noopener">취소기록 파일</a><a href="<?= sheetUrl ?>" target="_blank" rel="noopener">주문 시트 (시스템용)</a></div></details></header>
 <main>
+<section id="linkP" hidden><div class="lph"><b>링크 복사</b><span>손님에게 보낼 주소와 자주 여는 파일이에요. 복사를 누르면 바로 붙여넣을 수 있어요.</span><button type="button" id="linkClose">닫기 ✕</button></div>
+<div id="linkList"></div></section>
 <section id="login">
 <h2 style="margin:0">직원 비밀번호</h2>
 <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="직원 비밀번호">
@@ -93,10 +109,10 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <div class="bar">
 <button type="button" class="chip on" data-f="todo">확인 전</button>
 <button type="button" class="chip" data-f="done">완료</button>
-<button type="button" class="chip" data-f="cx">취소</button>
 <button type="button" class="chip" data-f="all">전체</button>
-<button type="button" class="chip" data-f="log">확인 기록</button>
-<span class="qw"><input id="q" type="search" placeholder="이름, 전화, 입금자명, 주문번호 검색" aria-label="검색"><button type="button" id="qAll" hidden>전체 기간에서 찾기</button></span>
+<button type="button" class="chip sub2" data-f="cx">취소</button>
+<span class="qw"><input id="q" type="search" placeholder="🔍 주문 검색: 이름, 전화, 입금자명, 주문번호" aria-label="검색"><button type="button" id="qAll" hidden>전체 기간에서 찾기</button></span>
+<button type="button" class="chip far" data-f="log">🕘 확인 기록</button>
 </div>
 <p id="msg" role="alert"></p>
 <div id="list"></div>
@@ -109,9 +125,20 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
-const TYPES=["일반","현장","단체","전화·문자"];
+const TYPES=["현장","일반","전화·문자","단체"];
 const TLABEL={"전화·문자":"직접 작성"};
 const LOTURL="<?= lotUrl ?>";
+const SITE="https://eunhafarm-jeju.github.io/",APP="<?= appUrl ?>";
+const LINKS=[["손님에게 보내는 주소",[["일반 주문서",SITE],["현장 주문서",SITE+"?mode=onsite"],["단체 주문서",SITE+"?mode=group"]]],
+ ["직원용",[["주문관리 프로그램",APP+"?page=staff"],["롯데송장 파일",LOTURL],["직원확인 파일","<?= chkUrl ?>"],["취소기록 파일","<?= cxUrl ?>"],["주문 시트 (시스템용)","<?= sheetUrl ?>"]]]];
+$("#linkList").innerHTML=LINKS.map(([g,l])=>`<div class="lg">${g}</div>`+l.map(([n,u],i)=>`<div class="lk"><span class="nm">${esc(n)}</span><input readonly value="${esc(u)}" aria-label="${esc(n)} 주소"><button type="button" data-cp="${esc(u)}">복사</button><a href="${esc(u)}" target="_blank" rel="noopener">열기</a></div>`).join("")).join("");
+const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}x.remove();return ok}};
+$("#linkList").addEventListener("click",async e=>{const b=e.target.closest("button[data-cp]");if(!b)return;const ok=await copyTxt(b.dataset.cp);
+ if(ok){b.textContent="복사됨 ✓";b.classList.add("ok");setTimeout(()=>{b.textContent="복사";b.classList.remove("ok")},1500)}else{const i=b.previousElementSibling;i.focus();i.select();b.textContent="Ctrl+C"}});
+$("#linkList").addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")e.target.select()});
+$("#linkBtn").onclick=()=>{$("#linkP").hidden=!$("#linkP").hidden;if(!$("#linkP").hidden)window.scrollTo(0,0)};
+$("#linkClose").onclick=()=>{$("#linkP").hidden=true};
+$("#searchBtn").onclick=()=>{if($("#app").hidden){$("#pin").focus();return}const q=$("#q");q.scrollIntoView({block:"center"});q.focus();q.select();$("#msg").textContent="이름, 전화 뒷자리, 입금자명, 주문번호를 적고 Enter를 누르면 전체 기간에서 찾아요."};
 const md=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
 let WHO="",SR=null,LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null,upSure=false;
 const REASONS=["손님 요청","중복 주문","입금 안 됨","재고 없음","기타"];
@@ -237,6 +264,7 @@ $("#phoneClose").onclick=()=>showPhone(false);
 window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 아래 '직접 작성' 목록에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;$("#phoneP").scrollIntoView({block:"start"});tab="전화·문자";load()};
 if(PIN)login(PIN);
 }
+document.addEventListener("click",e=>{const d=document.querySelector("details.more");if(d&&d.open&&!d.contains(e.target))d.open=false});
 </script>
 </body>
 </html>
