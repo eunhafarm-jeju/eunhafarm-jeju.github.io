@@ -81,7 +81,6 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <section id="login">
 <h2 style="margin:0">직원 비밀번호</h2>
 <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="직원 비밀번호">
-<input id="whoIn" placeholder="내 이름 (확인 기록에 남아요)" aria-label="내 이름" style="width:100%;margin-bottom:12px;text-align:center" maxlength="20">
 <button type="button" class="go" id="loginBtn">들어가기</button>
 <p id="lmsg" style="color:var(--bad)"></p>
 </section>
@@ -118,15 +117,14 @@ let WHO="",SR=null,LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=
 const REASONS=["손님 요청","중복 주문","입금 안 됨","재고 없음","기타"];
 try{PIN=sessionStorage.getItem("staffPin")||"";WHO=localStorage.getItem("staffWho")||""}catch(e){}
 const setWho=v=>{WHO=String(v||"").trim();try{localStorage.setItem("staffWho",WHO)}catch(e){}};
-setTimeout(()=>{const w=document.querySelector("#whoIn");if(w)w.value=WHO},0);
 const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
 async function login(p){
  try{await run("staffLogin",p);PIN=p;try{sessionStorage.setItem("staffPin",p)}catch(e){}
   $("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=false;load()}
  catch(e){$("#lmsg").textContent=e.message||"비밀번호가 맞지 않아요."}
 }
-$("#loginBtn").onclick=()=>{setWho($("#whoIn").value);login($("#pin").value.trim())};
-$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter"){setWho($("#whoIn").value);login($("#pin").value.trim())}});
+$("#loginBtn").onclick=()=>login($("#pin").value.trim());
+$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")login($("#pin").value.trim())});
 async function load(){
  clearTimeout(timer);
  try{ORD=await run("staffOrders",PIN,30);$("#msg").textContent="";if(CX){timer=setTimeout(load,20000);return}
