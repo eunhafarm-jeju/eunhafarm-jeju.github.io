@@ -121,7 +121,7 @@ const prodText=r=>{const p=P[r.prod];return p?plabel(p)+(p.size==="기타"&&r.si
 const pin=()=>{try{return sessionStorage.getItem("staffPin")||""}catch(e){return ""}};
 const newRow=o=>Object.assign({nh:false,sn:"",sp:"",payer:"",note:"",self:false,name:"",phone:"",raw:"",addr:"",zip:"",addr2:"",memo:"",prod:-1,sizeEtc:"",qty:1,ok:false,touched:false},o||{});
 const clean=r=>({...r,busy:false,cands:null,dirty:false});
-let R=[newRow()],warned=false,openC=-1,showPay=false,G=[],savedAt="";
+let R=[newRow()],warned=false,warnedDup=false,openC=-1,showPay=false,G=[],savedAt="";
 const nextC=()=>{openC=R.findIndex(x=>x.cands&&x.cands.length)};
 const KEY="gyulGrid2";
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");
@@ -361,7 +361,7 @@ body.addEventListener("input",e=>{
  if(k==="self"){r.self=el.checked;render();save();return}
  if(k==="prod"){prodDD(el,i);return}
  if(k==="phone"||k==="sp")phIn(el);if(k==="qty")el.value=el.value.replace(/\D/g,"");
- r[k]=el.value;warned=false;
+ r[k]=el.value;warned=false;warnedDup=false;
  if(["qty","memo","addr2","sizeEtc"].includes(k))r.touched=true;
  if(k==="raw"){r.ok=false;r.addr="";r.zip="";r.cands=null;r.msg="";r.dirty=true}
  if(k==="sn"||k==="sp")senderDD(el,i,k);
@@ -472,10 +472,12 @@ function parseOrderText(txt){
   }
   return out;
  }
- // 2) 손님이 자유롭게 쓴 글
+ // 2) 손님이 자유롭게 쓴 글 ("이름 / 전화 / 주소 / 품목"처럼 한 줄에 / 로 나눈 것도 줄로 나눠서 봐요)
+ lines.splice(0,lines.length,...lines.flatMap(l=>l.split(/\s+\/\s+|\s*\/\s*(?=[가-힣])/).map(x=>x.trim())));
  const ADDR=/(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|충청|전북|전남|전라|경북|경남|경상|제주)|[가-힣0-9]+(시|군|구)\s+[가-힣0-9]+(로|길|동|읍|면|리)/;
  const NAME=/(?:^|[\s:,])([가-힣]{2,4})(?:\s*(?:님|씨))?(?=$|[\s,:/])/;
- const STOP=/^(주소|이름|성함|연락처|전화|번호|받는분|받는|보내는분|보내는|입금자|입금|귤|조생귤|혼합|가정용|선물용|박스|상자|부탁|감사|합니다|드립니다|주문|배송|택배|메모|요청)$/;
+ const SELF=/(우리|저희|제|내)\s*집|본인\s*(수령|앞|에게)|제가\s*받/;
+ const STOP=/^(그리고|그리고요|우리집|저희집|우리|저희|하나|하나만|두개|또|또는|한박스|두박스|안녕하세요|여기|여기도|이쪽|저쪽|주소|이름|성함|연락처|전화|번호|받는분|받는|보내는분|보내는|입금자|입금|귤|조생귤|혼합|가정용|선물용|박스|상자|부탁|감사|합니다|드립니다|주문|배송|택배|메모|요청)$/;
  const nameIn=l=>{const lab=l.match(/(?:이름|성함|받는\s*분|받는\s*사람|수령인)\s*[:：]?\s*([가-힣]{2,4})/);if(lab)return lab[1];
   const t=l.replace(PH,"").split(/[\s,:/]+/).filter(x=>/^[가-힣]{2,4}$/.test(x.replace(/(님|씨)$/,""))).map(x=>x.replace(/(님|씨)$/,"")).filter(x=>!STOP.test(x));return t[0]||""};
  const used=new Set();
@@ -494,11 +496,16 @@ function parseOrderText(txt){
  if(ai<to){const nx=lines[ai+1];const m=nx.match(/^(.*\d+\s*(?:동|호|층|단지))/)||nx.match(UNIT);if(m&&!PH.test(m[0])){d.addr2=m[0].trim();lines[ai+1]=nx.slice(m[0].length).trim()||" "}}
  d.addr=d.addr.replace(/([가-힣](?:로|길))(\d)/g,"$1 $2");
  let bs=ai,be=ai;while(bs>from&&lines[bs-1])bs--;while(be<to&&lines[be+1])be++;
-  for(let j=Math.max(bs,ai-3);j<=Math.min(be,ai+3);j++){if(used.has(j)&&j!==ai)continue;const l=lines[j];
-   if(!d.phone&&phoneIn(l))d.phone=phoneIn(l);
-   if(!d.name&&j!==ai){const n=nameIn(l);if(n)d.name=n}
-   if(j!==ai){const it=itemFrom(l);if(it)d.items.push(it)}
-  }
+  // 주소가 여러 곳이면 각 줄은 가장 가까운 주소 하나에만 붙여요 (같은 거리면 위쪽 주소). 품목이 다른 곳에 섞이지 않게
+  const LAB=/^(받는|이름|성함|수령)/;const owner=j=>{let best=-1,bd=1e9;addrIdx.forEach(a=>{const dd=Math.abs(a-j);if(dd<bd||(dd===bd&&(LAB.test(lines[j])?a>j:a<j))){bd=dd;best=a}});return best};
+  const near=[];for(let j=Math.max(bs,ai-3);j<=Math.min(be,ai+3);j++){if(j===ai||(used.has(j))||owner(j)!==ai)continue;near.push(j)}
+  near.sort((a,b)=>Math.abs(a-ai)-Math.abs(b-ai)||a-b);
+  if(phoneIn(lines[ai]))d.phone=phoneIn(lines[ai]);
+  let phLine=-1;for(const j of near){if(!d.phone&&phoneIn(lines[j])){d.phone=phoneIn(lines[j]);phLine=j}}
+  const nl=phLine>=0?[phLine,...near.filter(j=>j!==phLine)]:near;
+  for(const j of nl){if(d.name)break;const n=nameIn(lines[j]);if(n)d.name=n}
+  near.slice().sort((a,b)=>a-b).forEach(j=>{const l=lines[j];if(SELF.test(l))d.self=true;const it=itemFrom(l);if(it)d.items.push(it)});
+  if(SELF.test(lines[ai]))d.self=true;
   out.dests.push(d);
  });
  if(!out.dests.length){const d={name:"",phone:"",addr:"",addr2:"",memo:"",self:false,items:[]};lines.forEach(l=>{if(!d.phone&&phoneIn(l))d.phone=phoneIn(l);if(!d.name){const n=nameIn(l);if(n)d.name=n}const it=itemFrom(l);if(it)d.items.push(it)});out.dests.push(d)}
@@ -552,6 +559,9 @@ $("#pgSave").onclick=async()=>{
    if(!d.ok)un.push(i+1)}
  }
  if(un.length&&!warned){warned=true;return err(`${[...new Set(un)].join(", ")}번 줄 주소가 확인 안 됐어요. 그래도 저장하려면 '저장'을 한 번 더 누르세요.`)}
+ if(!warnedDup&&window.staffFindDup){const dd=[];for(const g of orders){const farm=!g.sn&&!g.sp;const pl={sName:farm?CFG.farm:g.sn,sPhone:farm?(CFG.phones||[])[0]:g.sp,dests:g.rows.map(i=>{const r=R[i],d=recip(i),p=P[r.prod];return {self:d.self,name:d.name,phone:d.phone,items:[{variety:p.variety,weight:p.weight,size:p.size,pack:p.pack,sizeEtc:r.sizeEtc.trim(),qty:parseInt(r.qty,10)}]}})};
+  const f=window.staffFindDup(pl);if(f.length)dd.push(`${pl.sName} 님(${g.i+1}번 줄) → 이미 ${f.join(", ")}`)}
+  if(dd.length){warnedDup=true;return err(`똑같은 주문이 이미 있어요: ${dd.join(" / ")}. 정말 또 보내는 거면 '저장'을 한 번 더 누르세요.`)}}
  const b=$("#pgSave");b.disabled=true;b.textContent="저장 중…";
  const done=[];let boxes=0,tot=0;
  for(const g of orders){
@@ -565,7 +575,7 @@ $("#pgSave").onclick=async()=>{
  }
  const gone=new Set(done.flatMap(x=>{const g=x.g;const end=g.rows[g.rows.length-1];const s=[];for(let i=g.i;i<=end;i++)s.push(i);return s}));
  R=R.filter((_,i)=>!gone.has(i));if(!R.length)R.push(newRow());else R[0].nh=true;
- b.disabled=false;warned=false;UNDO.length=0;render();save();
+ b.disabled=false;warned=false;warnedDup=false;UNDO.length=0;render();save();
  if(done.length){$("#pgDraft").hidden=true;loadCust(true);if(window.staffPhoneDone)window.staffPhoneDone(done.map(x=>x.res.no).join(", "),boxes,tot)}
 };
 render();setTimeout(loadCust,800);

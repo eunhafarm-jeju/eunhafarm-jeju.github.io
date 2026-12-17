@@ -1,12 +1,16 @@
-# _apps-script 폴더가 바뀌면 구글 Apps Script에 코드를 올리고,
-# 기존 웹앱 배포(주소 그대로)를 새 버전으로 바꿉니다.
+# 매일 새벽 3시(한국 시간)에 한 번, 그날 main에 합친 _apps-script 변경을 모아서
+# 구글 Apps Script에 올리고 기존 웹앱 배포(주소 그대로)를 새 버전으로 바꿉니다.
+# 직원이 일하는 중에 프로그램이 바뀌지 않게 하려는 것 (2026-12-17 사용자 요청).
+# 지난번 배포 뒤로 바뀐 게 없으면 아무것도 안 해요. 급할 땐 Actions에서 "Run workflow"로 바로 배포.
 name: Apps Script 자동 배포
 
 on:
-  push:
-    branches: [main]
-    paths: ['_apps-script/**']
+  schedule:
+    - cron: '0 18 * * *'   # UTC 18:00 = 한국 새벽 3:00 (GitHub 사정으로 몇십 분 늦을 수 있어요)
   workflow_dispatch:
+
+permissions:
+  contents: write   # 배포한 위치를 deployed-apps-script 태그로 표시
 
 concurrency:
   group: apps-script
@@ -19,19 +23,37 @@ jobs:
       DEPLOYMENT_ID: AKfycbw6FNQ0xKcO1IGYzhLhiTCiYGgMNeDzC7pDH8swXoPQf0RhSjaZkJbt-C-ng4GrjkrO
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 지난 배포 뒤로 바뀐 게 있는지 보기
+        id: chg
+        run: |
+          if git rev-parse -q --verify refs/tags/deployed-apps-script >/dev/null && git diff --quiet deployed-apps-script HEAD -- _apps-script; then
+            echo "바뀐 게 없어서 배포를 건너뛰어요"; echo "go=no" >> "$GITHUB_OUTPUT"
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
+        if: steps.chg.outputs.go == 'yes'
         with:
           node-version: 22
       - run: npm install -g @google/clasp@3
+        if: steps.chg.outputs.go == 'yes'
       - name: 구글 로그인 정보 넣기
+        if: steps.chg.outputs.go == 'yes'
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
         run: |
           if [ -z "$CLASPRC_JSON" ]; then echo "CLASPRC_JSON 비밀값이 없습니다"; exit 1; fi
           printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
       - name: 코드 올리기
+        if: steps.chg.outputs.go == 'yes'
         working-directory: _apps-script
         run: clasp push --force
       - name: 같은 주소로 새 버전 배포
+        if: steps.chg.outputs.go == 'yes'
         working-directory: _apps-script
         run: clasp update-deployment "$DEPLOYMENT_ID" --description "자동 배포 ${GITHUB_SHA::7}"
+      - name: 배포한 위치 표시
+        if: steps.chg.outputs.go == 'yes'
+        run: |
+          git tag -f deployed-apps-script
+          git push -f origin refs/tags/deployed-apps-script
