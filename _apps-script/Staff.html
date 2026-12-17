@@ -8,7 +8,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
 header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header b{font-size:18px;flex:1}
+header{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}.hl,.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hr{justify-content:flex-end}#home{grid-column:2;font-family:inherit;font-weight:800;font-size:18px;color:#fff;background:#ffffff14;border:1.5px solid #ffffff40;border-radius:14px;padding:9px 20px;cursor:pointer;white-space:nowrap}#home:hover,#home:focus-visible{background:#ffffff2a;border-color:#fff}#home .hi{margin-right:6px}.hl{grid-column:1;grid-row:1}.hr{grid-column:3;grid-row:1}
 header .hmain{background:#fff!important;color:var(--ink)!important;border-color:#fff!important;font-weight:700!important}
 .more{position:relative}.more summary{list-style:none;cursor:pointer;color:#fffc;border:1px dashed #fff6;border-radius:10px;padding:8px 12px;font-size:14px}.more summary::-webkit-details-marker{display:none}
 .more .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 8px 24px #0004;padding:6px;display:flex;flex-direction:column;min-width:170px;z-index:20}header .more .menu a{color:var(--ink);border:0;padding:10px 12px;border-radius:8px}header .more .menu a:hover{background:var(--soft)}
@@ -59,7 +59,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #msg{color:var(--bad);min-height:1.5em}
 .memo{background:#fff3b0;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px}
 [hidden]{display:none!important}
-@media(max-width:600px){header{position:static;gap:6px;padding:10px 12px}header b{flex:1 1 100%;font-size:16px}header a,header button,.more summary{padding:5px 9px;font-size:13px;min-height:34px}}
+@media(max-width:1100px){header{grid-template-columns:auto 1fr!important}#home{grid-column:1/-1;grid-row:1;justify-self:center}.hl{grid-row:2;grid-column:1}.hr{grid-row:2;grid-column:2}}@media(max-width:600px){header{position:static;gap:6px;padding:10px 12px;grid-template-columns:1fr!important}#home{font-size:16px;width:100%}.hl,.hr{grid-column:1!important;justify-content:center}.hr{grid-row:3!important}header a,header button,.more summary{padding:5px 9px;font-size:13px;min-height:34px}}
 .newo{width:100%;border:0;cursor:pointer}
 #phoneP{border-bottom:3px solid var(--line);padding-bottom:6px;margin-bottom:16px}
 #phoneP .phead{display:flex;align-items:center;gap:10px;margin-bottom:8px}#phoneP .phead b{flex:1;font-size:18px}
@@ -84,13 +84,16 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .lk{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.lk .nm{width:150px;flex:none;font-weight:700;font-size:15px}.lk input{flex:1;min-height:38px;font-size:13px;color:var(--sub);background:#faf6f0}
 .lk button{flex:none;min-height:38px;font-weight:700;background:var(--ink);color:#fff;border:0;min-width:78px}.lk button.ok{background:var(--leaf)}.lk a{flex:none;font-size:13px;color:var(--sub)}
 @media(max-width:600px){.lk{flex-wrap:wrap}.lk .nm{width:100%}.lk input{min-width:0}}
+#srchV{margin-bottom:12px}.sv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sv input{flex:1;min-width:220px;font-size:17px;min-height:48px}.sv .go4{background:var(--ink);color:#fff;border:0;font-weight:700;min-height:48px;padding:0 20px}.sv .bk{background:#fff;border:1.5px solid var(--line);min-height:48px}.sv h2{width:100%;margin:0 0 4px;font-size:18px}.shint{color:var(--sub);font-size:14px;margin:6px 0 0}
+.vs #phoneOpen,.vs #phoneP,.vs #tabs,.vs .bar,.vs #upbar,.vs #upd{display:none!important}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-size:13px}
 </style>
 </head>
 <body>
-<header><b><?= farm ?> 주문관리 프로그램</b>
-<button type="button" id="refresh" class="hmain" hidden>⟳ 새로고침</button><button type="button" id="searchBtn" class="hmain">🔍 주문 검색</button><a href="<?= lotUrl ?>" target="_blank" rel="noopener" class="hmain">📦 롯데송장 파일</a><a href="<?= chkUrl ?>" target="_blank" rel="noopener">직원확인 파일</a><button type="button" id="linkBtn">🔗 링크 복사</button>
-<details class="more"><summary>더보기 ▾</summary><div class="menu"><a href="<?= cxUrl ?>" target="_blank" rel="noopener">취소기록 파일</a><a href="<?= sheetUrl ?>" target="_blank" rel="noopener">주문 시트 (시스템용)</a></div></details></header>
+<header><button type="button" id="home" title="처음 화면으로"><span class="hi">🍊</span><?= farm ?> 주문관리 프로그램</button>
+<div class="hl" id="hbL" hidden><button type="button" id="refresh" class="hmain">⟳ 새로고침</button><button type="button" id="searchBtn" class="hmain">🔍 주문 검색</button></div>
+<div class="hr" id="hbR" hidden><a data-k="lot" href="#" target="_blank" rel="noopener" class="hmain">📦 롯데송장 파일</a><a data-k="chk" href="#" target="_blank" rel="noopener">직원확인 파일</a><button type="button" id="linkBtn">🔗 링크 복사</button>
+<details class="more"><summary>더보기 ▾</summary><div class="menu"><a data-k="cx" href="#" target="_blank" rel="noopener">취소기록 파일</a><a data-k="sheet" href="#" target="_blank" rel="noopener">주문 시트 (시스템용)</a></div></details></div></header>
 <main>
 <section id="linkP" hidden><div class="lph"><b>링크 복사</b><span>손님에게 보낼 주소와 자주 여는 파일이에요. 복사를 누르면 바로 붙여넣을 수 있어요.</span><button type="button" id="linkClose">닫기 ✕</button></div>
 <div id="linkList"></div></section>
@@ -103,6 +106,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <section id="app" hidden>
 <button type="button" class="newo" id="phoneOpen">+ 직접 주문 작성</button>
 <div id="phoneP" hidden><div class="phead"><b>직접 주문 작성</b><button type="button" id="phoneClose">접기 ▲</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
+<div id="srchV" hidden><div class="sv"><h2>🔍 주문 검색 <small style="font-weight:400;color:var(--sub);font-size:14px">전체 기간</small></h2><input id="sq" type="search" placeholder="이름, 전화 뒷자리, 입금자명, 주문번호, 주소, 품목" aria-label="주문 검색"><button type="button" class="go4" id="sqGo">찾기</button><button type="button" class="bk" id="srBack">← 처음 화면</button></div><p class="shint">여러 낱말은 띄어 쓰면 모두 들어간 주문만 찾아요. 예: 김민수 10kg, 서귀포 혼합</p></div>
 <div id="listArea">
 <div class="upbar" id="upbar" hidden></div>
 <div class="tabs" id="tabs"></div>
@@ -111,7 +115,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 <button type="button" class="chip" data-f="done">완료</button>
 <button type="button" class="chip" data-f="all">전체</button>
 <button type="button" class="chip sub2" data-f="cx">취소</button>
-<span class="qw"><input id="q" type="search" placeholder="🔍 주문 검색: 이름, 전화, 입금자명, 주문번호" aria-label="검색"><button type="button" id="qAll" hidden>전체 기간에서 찾기</button></span>
+<span class="qw"><input id="q" type="search" placeholder="이 목록에서 찾기: 이름, 전화, 주소, 품목" aria-label="이 목록에서 찾기"></span>
 <button type="button" class="chip far" data-f="log">🕘 확인 기록</button>
 </div>
 <p id="msg" role="alert"></p>
@@ -127,27 +131,34 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
 const TYPES=["현장","일반","전화·문자","단체"];
 const TLABEL={"전화·문자":"직접 작성"};
-const LOTURL="<?= lotUrl ?>";
-const SITE="https://eunhafarm-jeju.github.io/",APP="<?= appUrl ?>";
-const LINKS=[["손님에게 보내는 주소",[["일반 주문서",SITE],["현장 주문서",SITE+"?mode=onsite"],["단체 주문서",SITE+"?mode=group"]]],
- ["직원용",[["주문관리 프로그램",APP+"?page=staff"],["롯데송장 파일",LOTURL],["직원확인 파일","<?= chkUrl ?>"],["취소기록 파일","<?= cxUrl ?>"],["주문 시트 (시스템용)","<?= sheetUrl ?>"]]]];
-$("#linkList").innerHTML=LINKS.map(([g,l])=>`<div class="lg">${g}</div>`+l.map(([n,u],i)=>`<div class="lk"><span class="nm">${esc(n)}</span><input readonly value="${esc(u)}" aria-label="${esc(n)} 주소"><button type="button" data-cp="${esc(u)}">복사</button><a href="${esc(u)}" target="_blank" rel="noopener">열기</a></div>`).join("")).join("");
+let LK={};
+const SITE="https://eunhafarm-jeju.github.io/";
+function setLinks(L){LK=L||{};for(const a of document.querySelectorAll("header a[data-k]")){const u=LK[a.dataset.k];if(u)a.href=u;else a.removeAttribute("href")}
+ const LINKS=[["손님에게 보내는 주소",[["일반 주문서",SITE],["현장 주문서",SITE+"?mode=onsite"],["단체 주문서",SITE+"?mode=group"]]],
+ ["직원용",[["주문관리 프로그램",LK.app?LK.app+"?page=staff":""],["롯데송장 파일",LK.lot],["직원확인 파일",LK.chk],["취소기록 파일",LK.cx],["주문 시트 (시스템용)",LK.sheet]].filter(x=>x[1])]];
+ $("#linkList").innerHTML=LINKS.map(([g,l])=>`<div class="lg">${g}</div>`+l.map(([n,u],i)=>`<div class="lk"><span class="nm">${esc(n)}</span><input readonly value="${esc(u)}" aria-label="${esc(n)} 주소"><button type="button" data-cp="${esc(u)}">복사</button><a href="${esc(u)}" target="_blank" rel="noopener">열기</a></div>`).join("")).join("")}
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}x.remove();return ok}};
 $("#linkList").addEventListener("click",async e=>{const b=e.target.closest("button[data-cp]");if(!b)return;const ok=await copyTxt(b.dataset.cp);
  if(ok){b.textContent="복사됨 ✓";b.classList.add("ok");setTimeout(()=>{b.textContent="복사";b.classList.remove("ok")},1500)}else{const i=b.previousElementSibling;i.focus();i.select();b.textContent="Ctrl+C"}});
 $("#linkList").addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")e.target.select()});
 $("#linkBtn").onclick=()=>{$("#linkP").hidden=!$("#linkP").hidden;if(!$("#linkP").hidden)window.scrollTo(0,0)};
 $("#linkClose").onclick=()=>{$("#linkP").hidden=true};
-$("#searchBtn").onclick=()=>{if($("#app").hidden){$("#pin").focus();return}const q=$("#q");q.scrollIntoView({block:"center"});q.focus();q.select();$("#msg").textContent="이름, 전화 뒷자리, 입금자명, 주문번호를 적고 Enter를 누르면 전체 기간에서 찾아요."};
+let VIEW="home";
+function showView(v){if($("#app").hidden)return;VIEW=v;document.body.classList.toggle("vs",v==="search");$("#srchV").hidden=v!=="search";$("#linkP").hidden=true;CX=null;sure="";
+ const d=document.querySelector("details.more");if(d)d.open=false;
+ if(v==="search"){$("#msg").textContent="";draw();const i=$("#sq");i.focus();i.select()}else{SR=null;$("#msg").textContent="";draw()}window.scrollTo(0,0)}
+$("#searchBtn").onclick=()=>showView("search");
+$("#home").onclick=()=>showView("home");
+$("#srBack").onclick=()=>showView("home");
 const md=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
-let WHO="",SR=null,LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null,upSure=false;
+let WHO="",SR=null,SRQ="",LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null,upSure=false;
 const REASONS=["손님 요청","중복 주문","입금 안 됨","재고 없음","기타"];
 try{PIN=sessionStorage.getItem("staffPin")||"";WHO=localStorage.getItem("staffWho")||""}catch(e){}
 const setWho=v=>{WHO=String(v||"").trim();try{localStorage.setItem("staffWho",WHO)}catch(e){}};
 const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
 async function login(p){
  try{await run("staffLogin",p);PIN=p;try{sessionStorage.setItem("staffPin",p)}catch(e){}
-  $("#login").hidden=true;$("#app").hidden=false;$("#refresh").hidden=false;load()}
+  $("#login").hidden=true;$("#app").hidden=false;$("#hbL").hidden=false;$("#hbR").hidden=false;load();run("staffLinks",PIN).then(setLinks).catch(()=>{})}
  catch(e){$("#lmsg").textContent=e.message||"비밀번호가 맞지 않아요."}
 }
 $("#loginBtn").onclick=()=>login($("#pin").value.trim());
@@ -161,14 +172,14 @@ async function load(){
 }
 $("#refresh").onclick=load;
 function draw(){
+ if(VIEW==="search"){$("#list").innerHTML=!SR?`<p class="empty">찾을 말을 적고 Enter나 찾기를 누르세요.</p>`:`<div class="srh"><span>"${esc(SR.q)}" 검색 결과 ${SR.list.length}건${SR.list.length>=60?" (앞의 60건)":""}</span></div>`+(SR.list.length?SR.list.map(card).join(""):`<p class="empty">찾는 주문이 없어요.</p>`);return}
  if(flt==="log"){$("#upbar").hidden=true;drawLog();return}
- if(SR){$("#upbar").hidden=true;$("#tabs").innerHTML="";$("#list").innerHTML=`<div class="srh"><span>"${esc(SR.q)}" 전체 기간 검색 결과 ${SR.list.length}건${SR.list.length>=60?" (앞의 60건)":""}</span><button type="button" id="srClose">검색 닫기</button></div>`+(SR.list.length?SR.list.map(card).join(""):`<p class="empty">찾는 주문이 없어요.</p>`);return}
  $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${TLABEL[t]||t} 주문<span class="cnt">${ORD.filter(o=>o.type===t&&o.status==="확인 전").length||""}</span></button>`).join("");
  const pend=ORD.filter(o=>o.status==="완료"&&o.invoiced&&!o.up),ptabs=[...new Set(pend.map(o=>o.tab))];
  $("#upbar").hidden=!pend.length;
- if(pend.length)$("#upbar").innerHTML=`<span class="sp">📦 아직 롯데에 안 올린 송장 <b>${pend.length}건</b> <small>(롯데송장 파일 ${esc(ptabs.join(", "))} 탭)</small></span><a href="${esc(LOTURL)}" target="_blank" rel="noopener">롯데송장 파일 열기</a>`+(upSure?`<button type="button" class="go2 sure" data-u="yes">정말 올렸어요</button><button type="button" class="undo" data-u="no">아니요</button>`:`<button type="button" class="go2" data-u="ask">롯데에 올렸어요</button>`);
+ if(pend.length)$("#upbar").innerHTML=`<span class="sp">📦 아직 롯데에 안 올린 송장 <b>${pend.length}건</b> <small>(롯데송장 파일 ${esc(ptabs.join(", "))} 탭)</small></span>${LK.lot?`<a href="${esc(LK.lot)}" target="_blank" rel="noopener">롯데송장 파일 열기</a>`:""}`+(upSure?`<button type="button" class="go2 sure" data-u="yes">정말 올렸어요</button><button type="button" class="undo" data-u="no">아니요</button>`:`<button type="button" class="go2" data-u="ask">롯데에 올렸어요</button>`);
  const q=$("#q").value.trim();
- const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>l.rn+" "+(l.rp||""))].join(" ").includes(q)));
+ const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>[l.rn,l.rp||"",l.addr||"",l.item||""].join(" "))].join(" ").includes(q)||(/^[\d-]{4,}$/.test(q)&&[o.sp,...o.lines.map(l=>l.rp||"")].join(" ").replace(/\D/g,"").includes(q.replace(/\D/g,"")))));
  $("#list").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요."}</p>`;
 }
 function card(o){
@@ -209,14 +220,13 @@ $("#upbar").addEventListener("click",async e=>{const b=e.target.closest("button[
  try{const r=await run("staffMarkUploaded",PIN,WHO);upSure=false;await load();$("#msg").textContent=`${r.n}건을 '송장 올림'으로 표시했어요. 이제부터 결제 확인하는 주문은 다음 차수 탭에 모여요.`}
  catch(er){$("#msg").textContent="표시하지 못했어요. "+(er.message||"");upSure=false;draw()}});
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;sure="";draw()}});
-document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flt=b.dataset.f;SR=null;if(flt==="log")LOG=null;for(const c of document.querySelectorAll(".chip"))c.classList.toggle("on",c===b);draw()});
-$("#q").addEventListener("input",()=>{$("#qAll").hidden=$("#q").value.trim().length<2;if(!SR)draw()});
-async function searchAll(){const q=$("#q").value.trim();if(q.length<2)return;$("#qAll").disabled=true;$("#qAll").textContent="찾는 중…";
- try{SR={q,list:await run("staffSearch",PIN,q)};draw()}catch(er){$("#msg").textContent="찾지 못했어요. "+(er.message||"")}
- $("#qAll").disabled=false;$("#qAll").textContent="전체 기간에서 찾기"}
-$("#qAll").onclick=searchAll;
-$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)searchAll()});
-$("#list").addEventListener("click",e=>{if(e.target.id==="srClose"){SR=null;$("#q").value="";$("#qAll").hidden=true;draw()}});
+document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flt=b.dataset.f;if(flt==="log")LOG=null;for(const c of document.querySelectorAll(".chip"))c.classList.toggle("on",c===b);draw()});
+$("#q").addEventListener("input",()=>draw());
+async function searchAll(again){const q=again?SRQ:$("#sq").value.trim();if(q.length<2){if(!again)$("#msg").textContent="두 글자 이상 적어주세요.";return}SRQ=q;const g=$("#sqGo");g.disabled=true;g.textContent="찾는 중…";
+ try{const list=await run("staffSearch",PIN,q);if(VIEW==="search"){SR={q,list};$("#msg").textContent="";draw()}}catch(er){$("#msg").textContent="찾지 못했어요. "+(er.message||"")}
+ g.disabled=false;g.textContent="찾기"}
+$("#sqGo").onclick=()=>searchAll();
+$("#sq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)searchAll()});
 const ACTS=["결제 확인","확인 취소","주문 취소","복구","롯데에 올림","최종 금액"];
 async function drawLog(){
  $("#tabs").innerHTML="";
@@ -234,12 +244,12 @@ $("#list").addEventListener("click",async e=>{
  if(a==="cxopen"){CX={no,reason:"",etc:"",del:false,refund:false};sure="";draw();return}
  if(a==="cxclose"){CX=null;draw();return}
  if(a==="cxgo"){
-  const o=ORD.find(x=>x.no===no);if(CX.reason==="기타")CX.etc=(($("#cxEtc")||{}).value||"").trim();
+  const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));if(CX.reason==="기타")CX.etc=(($("#cxEtc")||{}).value||"").trim();
   const why=CX.reason==="기타"?(CX.etc?"기타: "+CX.etc:""):CX.reason;
   if(!why){$("#msg").textContent="취소 사유를 골라주세요.";return}
   if(o&&o.up&&!CX.del){$("#msg").textContent="롯데택배에서 송장을 지운 뒤 '지웠어요'에 체크해 주세요.";return}
   b.disabled=true;b.textContent="취소 중…";
-  try{await run("staffCancel",PIN,no,why,!!CX.del,!!CX.refund,WHO);CX=null;await load();$("#msg").textContent=`주문 ${no}을 취소했어요. '취소' 목록에서 복구할 수 있어요.`}
+  try{await run("staffCancel",PIN,no,why,!!CX.del,!!CX.refund,WHO);CX=null;await load();if(SR)await searchAll(true);$("#msg").textContent=`주문 ${no}을 취소했어요. '취소' 목록에서 복구할 수 있어요.`}
   catch(er){$("#msg").textContent="취소하지 못했어요. "+(er.message||"");b.disabled=false;b.textContent="주문 취소"}
   return}
  if(a==="keep"){sure="";draw();return}
@@ -249,11 +259,12 @@ $("#list").addEventListener("click",async e=>{
   if(a==="undo2")await run("staffSetPaid",PIN,no,false,WHO);
   if(a==="restore")await run("staffRestore",PIN,no,WHO);
   if(a==="fin"){const v=document.querySelector(`input[data-fin="${CSS.escape(no)}"]`).value.replace(/\D/g,"");await run("staffSetFinal",PIN,no,v,WHO)}
-  sure="";LOG=null;await load();if(SR)await searchAll();
+  sure="";LOG=null;await load();if(SR)await searchAll(true);
  }catch(er){$("#msg").textContent="저장하지 못했어요. "+(er.message||"");b.disabled=false}
 });
 // 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안의 표에서 바로 입력
 function showPhone(on){
+ if(on&&VIEW==="search")showView("home");
  $("#phoneOpen").hidden=on;$("#phoneP").hidden=!on;document.body.classList.toggle("pgwide",on);
  if(on){tab="전화·문자";draw()}
  try{localStorage.setItem("staffPhoneOpen",on?"1":"")}catch(e){}

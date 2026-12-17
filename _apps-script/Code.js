@@ -243,13 +243,9 @@ function doGet(e) {
   if (p.page === 'staff') {
     const t = HtmlService.createTemplateFromFile('Staff');
     t.farm = cfg.farm;
-    t.sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
-    t.appUrl = ScriptApp.getService().getUrl();
+
     jusoKey_();
-    const ck = bookFor_('직원확인', false), lt = bookFor_('롯데송장', false);
-    t.chkUrl = ck ? ck.getUrl() : t.sheetUrl; t.lotUrl = lt ? lt.getUrl() : t.sheetUrl;
     ensureCxBook_();
-    const cb = bookFor_('취소기록', false); t.cxUrl = cb ? cb.getUrl() : t.sheetUrl;
     // 전화·문자 주문: 직원 사이트 안의 표(PhoneGrid)에서 바로 입력
     const pub = Object.assign({}, cfg); delete pub.pin; pub.mode = 'phone';
     t.cfgJson = JSON.stringify(pub).replace(/</g, '\\u003c');
@@ -478,6 +474,13 @@ function checkPin_(pin) {
 
 function staffLogin(pin) { checkPin_(pin); return true; }
 
+/** 로그인한 뒤에만 파일 주소를 알려줘요 (로그인 화면에는 안 보이게) */
+function staffLinks(pin) {
+  checkPin_(pin);
+  const u = k => { const b = bookFor_(k, false); return b ? b.getUrl() : ''; };
+  return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(), chk: u('직원확인'), lot: u('롯데송장'), cx: u('취소기록'), app: ScriptApp.getService().getUrl() };
+}
+
 function orderList_(v, keep) {
   const map = {}, list = [];
   v.forEach(r => {
@@ -513,7 +516,7 @@ function staffSearch(pin, q) {
   const v = sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues();
   const qd = q.replace(/\D/g, ''), words = q.split(/\s+/);
   const hit = r => {
-    const txt = [r[0], r[C['보내는분']], r[C['입금자명']], r[C['받는분']], r[C['단체명']], r[C['주소']], r[C['상세주소']], r[C['메시지']]].join(' ');
+    const txt = [r[0], r[C['보내는분']], r[C['입금자명']], r[C['받는분']], r[C['단체명']], r[C['주소']], r[C['상세주소']], r[C['메시지']], r[C['배송메모']], r[C['품종']], r[C['무게']], String(r[C['사이즈']]).replace(/^기타:/, ''), r[C['포장']], r[C['품종']] + ' ' + r[C['무게']]].join(' ');
     if (words.every(w => txt.indexOf(w) >= 0)) return true;
     return qd.length >= 4 && /^[\d\s-]+$/.test(q) && [r[C['보내는분연락처']], r[C['받는분연락처']]].some(x => String(x).replace(/\D/g, '').indexOf(qd) >= 0);
   };
@@ -644,12 +647,14 @@ function staffSetPaid(pin, no, paid, who) {
 const CX_H = ['취소일시', '주문번호', '구분', '단체명', '보내는분', '보내는분연락처', '입금자명', '받는분', '받는분연락처', '우편번호', '주소', '상세주소', '배송메모',
   '품종', '무게', '사이즈', '포장', '수량', '금액', '주문합계', '취소 전 상태', '송장', '사유', '환불', '접수일시', '메시지', '복구'];
 
-function cxSheet_() {
+/** 취소기록 파일: 달마다 탭 하나 ("2026-12") */
+function cxSheet_(date) {
   const ss = bookFor_('취소기록', true);
-  let v = ss.getSheetByName('취소 기록');
+  const name = Utilities.formatDate(date || new Date(), 'Asia/Seoul', 'yyyy-MM');
+  let v = ss.getSheetByName(name);
   if (!v) {
     const first = ss.getSheets()[0];
-    v = (ss.getSheets().length === 1 && first.getLastRow() === 0) ? first.setName('취소 기록') : ss.insertSheet('취소 기록', 0);
+    v = (ss.getSheets().length === 1 && first.getLastRow() === 0) ? first.setName(name) : ss.insertSheet(name, 0);
     v.getRange(1, 1, 1, CX_H.length).setValues([CX_H]).setFontWeight('bold').setBackground('#c0392b').setFontColor('#ffffff');
     v.setFrozenRows(1);
     [130, 95, 55, 90, 75, 115, 80, 75, 115, 65, 300, 150, 150, 65, 50, 75, 60, 45, 80, 85, 90, 160, 200, 60, 130, 220, 140].forEach((w, i) => v.setColumnWidth(i + 1, w));
@@ -726,7 +731,7 @@ function staffCancel(pin, no, reason, lotDeleted, refund, who) {
       else removeByNo_(tabSheet_('직원확인', k, false), no);
       removeRows_(tabSheet_('롯데송장', k, false), INV_H.length, del[k]);
     });
-    const cx = cxSheet_(), start = cx.getLastRow() + 1;
+    const cx = cxSheet_(now), start = cx.getLastRow() + 1;
     cx.getRange(start, 6, log.length, 1).setNumberFormat('@'); cx.getRange(start, 9, log.length, 1).setNumberFormat('@'); cx.getRange(start, 10, log.length, 1).setNumberFormat('@');
     cx.getRange(start, 1, log.length, CX_H.length).setValues(log);
     cx.getRange(start, 1, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm'); cx.getRange(start, 25, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
@@ -756,11 +761,11 @@ function staffRestore(pin, no, who) {
     if (!found) throw new Error('취소된 주문을 찾지 못했어요. 새로고침해 주세요.');
     const f0 = v.find(r => String(r[0]) === String(no));
     log_(who, '복구', no, f0[C['보내는분']], f0[C['주문합계']], '결제 확인 전으로 되돌림');
-    const cx = cxSheet_();
-    if (cx.getLastRow() > 1) {
+    bookFor_('취소기록', true).getSheets().forEach(cx => {
+      if (cx.getLastRow() < 2 || cx.getLastColumn() < CX_H.length) return;
       const c = cx.getRange(2, 1, cx.getLastRow() - 1, CX_H.length).getValues();
       c.forEach((r, i) => { if (String(r[1]) === String(no) && !r[CX_H.length - 1]) cx.getRange(i + 2, CX_H.length).setValue('복구 ' + hm_(now)); });
-    }
+    });
   } finally { lock.releaseLock(); }
 }
 
