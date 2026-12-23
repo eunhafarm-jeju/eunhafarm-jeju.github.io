@@ -104,6 +104,7 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .pack{background:var(--card);border:1.5px solid var(--or);border-radius:12px;padding:12px 14px;margin-bottom:10px}.pack .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pack .ph b{flex:1;text-align:center;font-size:16px}.pack .ph button{background:#fff;border:1.5px solid var(--line);min-height:40px}.pack .ph button:disabled{opacity:.35}.pack ul{list-style:none;margin:0;padding:0}.pack li{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:6px 0;font-size:16px}.pack li b{font-size:18px}
 .invw{background:#fdeceb;border:2px solid var(--bad);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}.invw>b{color:var(--bad);font-size:16px}.invw div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed #e6b0aa;padding:6px 0;margin-top:6px}.invw div span{flex:1;min-width:180px}.invw button{background:#fff;border:1.5px solid var(--line);min-height:38px;font-size:14px}.invw button.f{background:var(--bad);color:#fff;border:0;font-weight:700}
 .nz{color:var(--bad);font-weight:700;font-size:13px}
+.msgb{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);border-radius:10px;padding:0 14px;font-size:14px;font-weight:700;background:#fff}.tel{color:inherit}.lk .wt{background:#fff!important;color:var(--ink)!important;border:1.5px solid var(--line)!important}
 .edb{background:none;border:1.5px solid var(--line);color:var(--ink);font-weight:700}
 .dlg.ed{border-color:var(--or)}.ed fieldset{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 12px;margin:10px 0}.ed legend{font-weight:700;padding:0 4px}.ed .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.dlg.ed label{display:block;font-size:13px;color:var(--sub);margin:6px 0 2px}.dlg.ed input[type=text]{margin:0}.ed .ar{display:flex;gap:6px}.ed .ar input{flex:1}.ed .ar button{flex:none;background:var(--ink);color:#fff;border:0;font-weight:700}.ed .qr{display:flex;align-items:center;gap:8px;margin-top:8px}.ed .qr span{flex:1}.ed .qr input{width:70px;text-align:center}.ed .cd{display:grid;gap:6px;margin-top:6px}.ed .cd button{text-align:left;background:#fff;border:1.5px solid var(--or);font-size:14px;padding:6px 10px}.ed .as{font-size:13px;margin-top:4px;color:var(--bad)}.ed .as.ok{color:var(--leaf);font-weight:700}.dlg.ed .foot .go3{background:var(--leaf)}
 .edm{color:var(--bad);font-weight:700;margin:6px 0 0}.edm:empty{display:none}
@@ -162,7 +163,7 @@ header .hmain{background:#fff!important;color:var(--ink)!important;border-color:
 <section id="app" hidden>
 <button type="button" class="newo" id="phoneOpen">+ 직접 주문 작성</button>
 <div id="phoneP" hidden><div class="phead"><b>직접 주문 작성</b><button type="button" id="phoneClose">접기 ▲</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
-<div id="srchV" hidden><div class="sv"><h2>🔍 주문 검색 <small style="font-weight:400;color:var(--sub);font-size:14px">전체 기간</small></h2><input id="sq" type="search" placeholder="이름, 전화 뒷자리, 입금자명, 주문번호, 주소, 품목" aria-label="주문 검색"><button type="button" class="go4" id="sqGo">찾기</button><button type="button" class="bk" id="srBack">← 처음 화면</button></div><p class="shint">여러 낱말은 띄어 쓰면 모두 들어간 주문만 찾아요. 예: 김민수 10kg, 서귀포 혼합</p></div>
+<div id="srchV" hidden><div class="sv"><h2>🔍 주문 검색 <small style="font-weight:400;color:var(--sub);font-size:14px">전체 기간</small></h2><input id="sq" type="search" placeholder="이름, 전화 뒷자리, 입금자명, 주문번호, 주소, 품목" aria-label="주문 검색"><button type="button" class="go4" id="sqGo">찾기</button><button type="button" class="bk" id="srBack">← 처음 화면</button></div><p class="shint">손님이 보낸 입금 완료 문자를 통째로 붙여넣어도 주문번호로 찾아요. 여러 낱말은 띄어 쓰면 모두 들어간 주문만 찾아요. 예: 김민수 10kg, 서귀포 혼합</p></div>
 <div id="setV" hidden><div class="sv"><h2>⚙ 설정 <small style="font-weight:400;color:var(--sub);font-size:14px">품목·가격·판매중지·농장 정보</small></h2><button type="button" class="bk" id="setBack">← 처음 화면</button></div><div id="setBody"><p class="empty">설정을 불러오는 중…</p></div></div>
 <div id="listArea">
 <div class="tabs" id="tabs"></div>
@@ -193,10 +194,10 @@ const SITE="https://eunhafarm-jeju.github.io/";
 function setLinks(L){LK=L||{};for(const a of document.querySelectorAll("header a[data-k]")){const u=LK[a.dataset.k];if(u)a.href=u;else a.removeAttribute("href")}
  const LINKS=[["손님에게 보내는 주소",[["일반 주문서",SITE],["현장 주문서",SITE+"?mode=onsite"],["단체 주문서",SITE+"?mode=group"]]],
  ["직원용",[["주문관리 프로그램",LK.app?LK.app+"?page=staff":""],["롯데송장 파일",LK.lot],["직원확인 파일",LK.chk],["취소기록 파일",LK.cx],["주문 시트 (시스템용)",LK.sheet]].filter(x=>x[1])]];
- $("#linkList").innerHTML=LINKS.map(([g,l])=>`<div class="lg">${g}</div>`+l.map(([n,u],i)=>`<div class="lk"><span class="nm">${esc(n)}</span><input readonly value="${esc(u)}" aria-label="${esc(n)} 주소"><button type="button" data-cp="${esc(u)}">복사</button><a href="${esc(u)}" target="_blank" rel="noopener">열기</a></div>`).join("")).join("")}
+ $("#linkList").innerHTML=LINKS.map(([g,l])=>`<div class="lg">${g}</div>`+l.map(([n,u],i)=>`<div class="lk"><span class="nm">${esc(n)}</span><input readonly value="${esc(u)}" aria-label="${esc(n)} 주소"><button type="button" data-cp="${esc(u)}">복사</button>${u.startsWith(SITE)?`<button type="button" class="wt" data-cp="${esc(`[${(window.PG_CFG||{}).farm||""}] 귤 택배 주문서예요. 아래 주소를 눌러 주문해 주세요.\n${u}`)}">안내 글과 함께</button>`:""}<a href="${esc(u)}" target="_blank" rel="noopener">열기</a></div>`).join("")).join("")}
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}x.remove();return ok}};
 $("#linkList").addEventListener("click",async e=>{const b=e.target.closest("button[data-cp]");if(!b)return;const ok=await copyTxt(b.dataset.cp);
- if(ok){b.textContent="복사됨 ✓";b.classList.add("ok");setTimeout(()=>{b.textContent="복사";b.classList.remove("ok")},1500)}else{const i=b.previousElementSibling;i.focus();i.select();b.textContent="Ctrl+C"}});
+ if(ok){const bt=b.dataset.t||(b.dataset.t=b.textContent);b.textContent="복사됨 ✓";b.classList.add("ok");setTimeout(()=>{b.textContent=bt;b.classList.remove("ok")},1500)}else{const i=b.parentElement.querySelector("input");i.focus();i.select();b.textContent="Ctrl+C"}});
 $("#linkList").addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")e.target.select()});
 $("#linkBtn").onclick=()=>{$("#linkP").hidden=!$("#linkP").hidden;if(!$("#linkP").hidden)window.scrollTo(0,0)};
 $("#linkClose").onclick=()=>{$("#linkP").hidden=true};
@@ -315,9 +316,21 @@ function drawSum(){
 $("#sumb").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;if(b.dataset.s==="pack"){PKT=PKT?"":dayTab(Date.now());drawSum();return}setFlt(flt==="late"?"todo":"late")});
 $("#pack").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b&&b.dataset.p){PKT=b.dataset.p;drawSum()}});
 function setFlt(f){flt=f;ED=null;if(f==="log")LOG=null;for(const c of document.querySelectorAll(".bar .chip"))c.classList.toggle("on",c.dataset.f===f);draw()}
-function askText(o){const c=window.PG_CFG||{},d=new Date(o.at),it={};o.lines.forEach(l=>it[l.item]=(it[l.item]||0)+Number(l.qty));
+function askText(o,k){const c=window.PG_CFG||{},d=new Date(o.at),it={};o.lines.forEach(l=>it[l.item]=(it[l.item]||0)+Number(l.qty));
  const amt=o.type==="단체"?(o.final?won(o.final):"안내드린 금액"):won(o.total);
- return `[${c.farm}] ${o.sn} 님, 안녕하세요.\n${d.getMonth()+1}월 ${d.getDate()}일 주문하신 귤 입금이 아직 확인되지 않아 연락드려요.\n\n주문번호: ${o.no}\n${Object.entries(it).map(([k,n])=>`${k} ${n}박스`).join("\n")}\n입금하실 금액: ${amt}\n${c.bank} ${c.account} (예금주 ${c.holder})\n\n이미 입금하셨다면 입금자명을 문자로 알려주세요. 감사합니다.`}
+ const its=Object.entries(it).map(([k,n])=>`${k} ${n}박스`).join("\n"),acct=`입금하실 금액: ${amt}\n${c.bank} ${c.account} (예금주 ${c.holder})`,hi=`[${c.farm}] ${o.sn} 님, 안녕하세요.\n`;
+ if(k==="paid")return hi+`입금 확인했어요. 정성껏 포장해서 보내드릴게요.\n\n주문번호: ${o.no}\n${its}\n\n감사합니다.`;
+ if(k==="new")return hi+`주문이 접수됐어요.\n\n주문번호: ${o.no}\n${its}\n${acct}\n\n입금 후 문자 부탁드려요. 감사합니다.`;
+ return hi+`${d.getMonth()+1}월 ${d.getDate()}일 주문하신 귤 입금이 아직 확인되지 않아 연락드려요.\n\n주문번호: ${o.no}\n${its}\n${acct}\n\n이미 입금하셨다면 입금자명을 문자로 알려주세요. 감사합니다.`}
+/* 손님에게 보낼 문자: 휴대폰은 문자 앱이 채워진 채 열리고, 컴퓨터는 복사 */
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1),MOB=IOS||/Android|Mobile/.test(UA);
+const isFarm=o=>{const c=window.PG_CFG||{};return o.sn===c.farm||(c.phones||[]).some(p=>dg(p)===dg(o.sp))};
+const findO=no=>ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));
+const tel=p=>MOB?`<a class="tel" href="tel:${dg(p)}" target="_top">${esc(p)}</a>`:esc(p);
+function msgBtn(o,k,label){if(isFarm(o))return "";const at=`class="mini msgb" data-msg="${k}" data-n="${esc(o.no)}"`;
+ return MOB&&/^01/.test(dg(o.sp))?`<a ${at} href="sms:${dg(o.sp)}${IOS?"&":"?"}body=${encodeURIComponent(askText(o,k))}" target="_top">💬 ${label} 보내기</a>`:`<button type="button" ${at}>💬 ${label} 복사</button>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-msg]");if(!b)return;const o=findO(b.dataset.n);if(!o)return;const t=b.textContent,ok=await copyTxt(askText(o,b.dataset.msg));
+ if(b.tagName==="A")return;b.textContent=ok?"복사됨 ✓ 문자나 카톡에 붙여넣으세요":"복사하지 못했어요";setTimeout(()=>b.textContent=t,2500)});
 const hideInv=()=>{try{return JSON.parse(localStorage.getItem("invHide")||"[]")}catch(e){return []}};
 async function invCheck(){invAt=Date.now();try{const r=await run("staffInvoiceCheck",PIN);if(r){INV=r;drawInv()}else invAt=0}catch(e){}}
 function drawInv(){const h=hideInv(),el=$("#invW"),M=INV?INV.missing.filter(x=>!h.includes("m|"+x.no+"|"+x.tab)):[],X=INV?INV.extra.filter(x=>!h.includes("x|"+x.tab+"|"+x.rn+"|"+x.n)):[];
@@ -369,7 +382,7 @@ function draw(){
  if(flt==="log"){drawLog();return}
  $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${TLABEL[t]||t}<span class="sfx"> 주문</span><span class="cnt">${ORD.filter(o=>o.type===t&&o.status==="확인 전").length||""}</span></button>`).join("");
  if(flt==="late"){for(const b of document.querySelectorAll("#tabs .on"))b.classList.remove("on");const L=lateL();$("#list").innerHTML=L.length?L.map(card).join(""):`<p class="empty">하루 넘게 입금을 기다리는 주문이 없어요.</p>`;return}
- const q=$("#q").value.trim();
+ const q=onlyNo($("#q").value.trim());
  const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>[l.rn,l.rp||"",l.addr||"",l.item||""].join(" "))].join(" ").includes(q)||(/^[\d-]{4,}$/.test(q)&&[o.sp,...o.lines.map(l=>l.rp||"")].join(" ").replace(/\D/g,"").includes(q.replace(/\D/g,"")))));
  $("#list").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요."}</p>`;
 }
@@ -380,7 +393,7 @@ function card(o){
  const isCx=o.status==="취소";
  if(isCx)return `<div class="card cx">
  <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">취소됨</span></div>
- <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)}${o.payer?` · 입금자 ${esc(o.payer)}`:""}</div>
+ <div class="who"><b>${esc(o.sn)}</b> ${tel(o.sp)}${o.payer?` · 입금자 ${esc(o.payer)}`:""}</div>
  <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}</li>`).join("")}</ul>
  <div class="why">취소 ${esc(o.cx)}</div>
  <div class="foot"><span class="tot">${won(o.total)}</span><span class="act"><button type="button" class="rest" data-a="restore" data-n="${esc(o.no)}">↩ 복구</button></span></div></div>`;
@@ -396,13 +409,13 @@ function card(o){
  const dup=dupsOf(sigOf(o.sp,o.lines),o.at,o.no);
  return `<div class="card${ok?" ok":""}">
  <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:"")+(o.up?" · 송장 올림":""):waitD(o)>=1?`입금 대기 ${waitD(o)}일째`:"결제 확인 전"}</span></div>
- <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)}${o.payer?` · 입금자 <b>${esc(o.payer)}</b>`:""}</div>
+ <div class="who"><b>${esc(o.sn)}</b> ${tel(o.sp)}${o.payer?` · 입금자 <b>${esc(o.payer)}</b>`:""}</div>
  ${dup.length?`<div class="dupw">⚠ <b>중복 주문일 수 있어요.</b> 같은 분·받는 곳·품목 주문이 또 있어요: ${dup.map(x=>`<b>${esc(x.no)}</b> (${md(x.at)}, ${esc(x.status)})`).join(", ")}. 손님께 확인하고 하나는 '주문 취소 → 중복 주문'으로 정리하세요.</div>`:""}
  ${o.note?`<div class="memo"><b>메시지</b> ${esc(o.note)}</div>`:""}
  <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!ok&&!x.zip?`<div class="nz">⚠ 확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</li>`).join("")}</ul>
  <div class="foot"><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span>
  ${o.type==="단체"?`<span class="fin"><input inputmode="numeric" aria-label="최종 금액" placeholder="할인 후 금액" value="${o.final===""?"":esc(o.final)}" data-fin="${esc(o.no)}"><button type="button" class="mini" data-a="fin" data-n="${esc(o.no)}">저장</button></span>`:""}
- <span class="act">${cxBtn}${ED&&ED.no===o.no?"":`<button type="button" class="edb" data-a="edopen" data-n="${esc(o.no)}">고치기</button>`}${btn}</span></div>${!ok&&waitD(o)>=1?`<div class="foot"><button type="button" class="mini" data-a="ask" data-n="${esc(o.no)}">💬 입금 안내 문자 복사</button></div>`:""}${ED&&ED.no===o.no?edDlg(o):dlg}</div>`;
+ <span class="act">${cxBtn}${ED&&ED.no===o.no?"":`<button type="button" class="edb" data-a="edopen" data-n="${esc(o.no)}">고치기</button>`}${btn}</span></div>${!ok&&!isFarm(o)&&(waitD(o)>=1||o.type==="전화·문자")?`<div class="foot">${waitD(o)>=1?msgBtn(o,"ask","입금 안내 문자"):msgBtn(o,"new","계좌 안내 문자")}</div>`:""}${ED&&ED.no===o.no?edDlg(o):dlg}</div>`;
 }
 $("#list").addEventListener("click",e=>{const r=e.target.closest(".rs button[data-r]");if(r&&CX){CX.reason=r.dataset.r;if(CX.reason!=="기타")CX.etc="";draw();if(CX.reason==="기타"){const i=$("#cxEtc");if(i)i.focus()}}});
 $("#list").addEventListener("change",e=>{if(!CX)return;if(e.target.id==="cxDel")CX.del=e.target.checked;if(e.target.id==="cxRef")CX.refund=e.target.checked});
@@ -410,7 +423,8 @@ $("#list").addEventListener("input",e=>{if(CX&&e.target.id==="cxEtc")CX.etc=e.ta
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;sure="";ED=null;if(flt==="late"){setFlt("todo");return}draw()}});
 document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setFlt(b.dataset.f)});
 $("#q").addEventListener("input",()=>draw());
-async function searchAll(again){const q=again?SRQ:$("#sq").value.trim();if(q.length<2){if(!again)$("#msg").textContent="두 글자 이상 적어주세요.";return}SRQ=q;const g=$("#sqGo");g.disabled=true;g.textContent="찾는 중…";
+const onlyNo=t=>{const m=t.match(/(?:^|\D)(\d{6}-\d{3,})(?!\d)/);return m?m[1]:t};
+async function searchAll(again){const raw=$("#sq").value.trim(),q=again?SRQ:onlyNo(raw);if(!again&&q!==raw)$("#sq").value=q;if(q.length<2){if(!again)$("#msg").textContent="두 글자 이상 적어주세요.";return}SRQ=q;const g=$("#sqGo");g.disabled=true;g.textContent="찾는 중…";
  try{const list=await run("staffSearch",PIN,q);if(VIEW==="search"){SR={q,list};$("#msg").textContent="";draw()}}catch(er){$("#msg").textContent="찾지 못했어요. "+(er.message||"")}
  g.disabled=false;g.textContent="찾기"}
 $("#sqGo").onclick=()=>searchAll();
@@ -428,7 +442,7 @@ async function drawLog(){
 $("#list").addEventListener("change",e=>{if(e.target.id==="whoSet"){setWho(e.target.value);$("#msg").textContent=WHO?`이제부터 기록에 "${WHO}"(으)로 남아요.`:""}});
 /* 결제 확인 뒤: 무엇을 확인했는지 보여주고 바로 되돌릴 수 있게 */
 let okNo="";
-function okShow(no,o){okNo=no;const el=$("#okm");el.innerHTML=`<span>✓ <b>${esc(no)}</b> ${esc(o.sn||"")} 님 ${won(o.total)} 결제 확인했어요. '완료' 목록과 롯데송장 파일에 들어갔어요.</span><button type="button" id="okUndo">되돌리기</button>`;el.hidden=false}
+function okShow(no,o){okNo=no;const el=$("#okm");el.innerHTML=`<span>✓ <b>${esc(no)}</b> ${esc(o.sn||"")} 님 ${won(o.total)} 결제 확인했어요. '완료' 목록과 롯데송장 파일에 들어갔어요.</span>${o.no?msgBtn(o,"paid","입금 확인 문자"):""}<button type="button" id="okUndo">되돌리기</button>`;el.hidden=false}
 function okHide(){okNo="";$("#okm").hidden=true}
 $("#okm").addEventListener("click",async e=>{if(e.target.id!=="okUndo"||!okNo)return;const b=e.target;b.disabled=true;b.textContent="되돌리는 중…";
  try{await run("staffSetPaid",PIN,okNo,false,WHO);const n=okNo;okHide();LOG=null;await load();if(SR)await searchAll(true);$("#msg").textContent="";$("#okm").innerHTML=`<span>↩ ${esc(n)} 결제 확인을 되돌렸어요. 다시 '확인 전' 목록에 있어요.</span>`;$("#okm").hidden=false}
@@ -438,7 +452,6 @@ $("#list").addEventListener("click",async e=>{
  if(a==="undo"){sure=no;draw();return}
  if(a==="edopen"){const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));if(!o)return;ED={no,lines:edLines(o),was:edLines(o),c:{},msg:""};CX=null;sure="";draw();return}
  if(a.startsWith("ed")){edClick(a,b);return}
- if(a==="ask"){const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));if(await copyTxt(askText(o))){b.textContent="복사됨 ✓ 문자나 카톡에 붙여넣으세요";setTimeout(()=>b.textContent="💬 입금 안내 문자 복사",2500)}else b.textContent="복사하지 못했어요";return}
  if(a==="cxopen"){ED=null;CX={no,reason:"",etc:"",del:false,refund:false};sure="";draw();return}
  if(a==="cxclose"){CX=null;draw();return}
  if(a==="cxgo"){
