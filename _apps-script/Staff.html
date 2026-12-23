@@ -125,8 +125,7 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 .sv .go4,.lk button,.rest,.sbar .sv1{background:var(--or);color:#fff;border:0;font-weight:600}.lk button.ok{background:var(--leaf)}.lk .wt{background:var(--soft)!important;color:var(--or)!important;border:0!important}
 .srh{background:none;padding:0 16px;font-weight:600}.sbar:not(.clean){background:var(--ink)}.sbar.clean{background:#e9e6e2}.sbar.clean .sv1{background:#cfcac3;color:var(--sub)}
 .rs button{min-height:44px;background:#fff;color:var(--ink);font-weight:400}.rs button.on,.sw button.on{background:var(--soft);color:var(--or);border:0;box-shadow:inset 0 0 0 2px var(--or)}.sw button{background:var(--bg);color:var(--ink);font-weight:400}
-.newn{position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(680px,calc(100vw - 24px));z-index:25;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 12px 12px 18px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:0 8px 28px #0004}.newn span{flex:1;min-width:180px}.newn button{border:0;background:#ffffff26;color:#fff;font-size:15px}.newn .go5{background:var(--or);font-weight:600}
-@media(max-width:820px){.newn{top:12px}}
+.newn{position:fixed;bottom:calc(14px + var(--okh,0px) + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(680px,calc(100vw - 24px));z-index:25;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 12px 12px 18px;border-radius:16px;background:var(--ink);color:#fff;box-shadow:0 8px 28px #0004}.newn span{flex:1;min-width:180px}.newn button{border:0;background:#ffffff26;color:#fff;font-size:15px}.newn .go5{background:var(--or);font-weight:600}
 /* 한 줄 목록 */
 .rows{display:grid;gap:16px}
 .od{background:#fff;border:1px solid #d9d5cf;border-radius:18px;overflow:hidden}.od.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
@@ -330,6 +329,8 @@ async function load(){
 $("#refresh").onclick=load;
 /* ---------- 새 주문 알림: 손님이 넣은 새 주문만 (직원이 직접 쓴 주문은 빼고) ---------- */
 let NEWS=[],AC=null,mute=false;try{mute=localStorage.getItem("newMute")==="1"}catch(e){}
+/* 결제 확인 안내(#okm)가 아래에 떠 있으면 그 위로 올려요 */
+new ResizeObserver(()=>{const h=$("#okm").offsetHeight;$("#newN").style.setProperty("--okh",h?h+10+"px":"0px")}).observe($("#okm"));
 /* 브라우저는 화면을 한 번 누른 뒤에만 소리를 낼 수 있어요 */
 function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
 document.addEventListener("pointerdown",unlock);document.addEventListener("keydown",unlock);
