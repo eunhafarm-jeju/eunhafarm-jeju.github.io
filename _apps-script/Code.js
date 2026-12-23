@@ -4,7 +4,7 @@
  *               웹 앱 주소?mode=onsite (현장 주문)
  *               웹 앱 주소?mode=group  (단체 주문)
  * 주문관리 프로그램(직원용): 웹 앱 주소?page=staff
- * 처음 한 번: 위쪽 함수 목록에서 setup 을 골라 실행하세요.
+ * 처음 한 번: 편집기에서 setup_ 을 한 번 부르는 임시 함수를 만들어 실행하고, 끝나면 지우세요. (설정이 이미 있으면 아무것도 안 해요)
  */
 
 const SH = { set: '설정', ord: '주문' };
@@ -30,8 +30,8 @@ function widths_(sh) {
   if (!sh || sh.getLastColumn() < 1) return;
   sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].forEach((h, i) => { if (WIDTH[h]) sh.setColumnWidth(i + 1, WIDTH[h]); });
 }
-/** 이미 설치한 시트에 열 너비를 한 번에 맞춰요. 함수 목록에서 fixWidths 를 골라 실행하세요. */
-function fixWidths() {
+/** 이미 설치한 시트에 열 너비를 한 번에 맞춰요. 이름 끝의 _ 는 편집기 안에서만 쓰는 함수라는 뜻이에요. */
+function fixWidths_() {
   jusoKey_();   // 설정 탭에 '주소 API 키' 칸이 없으면 만들어요
   widths_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord));
   ['직원확인', '롯데송장'].forEach(k => { const b = bookFor_(k, false); if (b) b.getSheets().forEach(widths_); });
@@ -54,8 +54,8 @@ function fmtPhone_(x, sep) {
   return String(x == null ? '' : x).trim();
 }
 
-/** 이미 저장된 번호를 고쳐요 (앞 0 복구, 글자로 저장). 함수 목록에서 fixPhones 를 골라 한 번 실행하세요. */
-function fixPhones() {
+/** 이미 저장된 번호를 고쳐요 (앞 0 복구, 글자로 저장). 이름 끝의 _ 는 편집기 안에서만 쓰는 함수라는 뜻이에요. */
+function fixPhones_() {
   jusoKey_();   // 설정 탭에 '주소 API 키' 칸이 없으면 만들어요
   const fix = (sh, sep) => {
     if (!sh || sh.getLastRow() < 2) return;
@@ -84,9 +84,10 @@ function needRows_(sh, last) {
 }
 
 /* ---------- 처음 설정 ---------- */
-function setup() {
+function setup_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let s = ss.getSheetByName(SH.set);
+  if (s && s.getLastRow() > 0) throw new Error('이미 설정이 있어서 처음 설정을 하지 않았어요.');
   if (!s) s = ss.insertSheet(SH.set);
   s.clear();
   const info = [
@@ -631,6 +632,7 @@ function log_(who, act, no, sn, amt, detail) {
   try {
     const s = logSheet_(), r = s.getLastRow() + 1;
     needRows_(s, r);
+    s.getRange(r, 2, 1, 4).setNumberFormat('@'); s.getRange(r, 7).setNumberFormat('@');
     s.getRange(r, 1, 1, LOG_H.length).setValues([[new Date(), String(who || '').trim().slice(0, 20) || '(이름 없음)', act, String(no || ''), String(sn || ''), amt === '' || amt == null ? '' : Number(amt) || 0, String(detail || '')]]);
     s.getRange(r, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss'); s.getRange(r, 6).setNumberFormat('#,##0');
   } catch (e) {}
@@ -759,7 +761,7 @@ function cxSheet_(date) {
   return v;
 }
 
-/** 설정 탭에 '취소기록 파일' 링크 줄을 한 번만 넣어요 (setup 안 돌려도 됨) */
+/** 설정 탭에 '취소기록 파일' 링크 줄을 한 번만 넣어요 (처음 설정을 다시 안 해도 됨) */
 function ensureCxBook_() {
   const props = PropertiesService.getScriptProperties();
   if (props.getProperty('cxBook')) return;
