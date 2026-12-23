@@ -2,17 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
-:root{--bg:#fff8ef;--card:#fff;--ink:#2b1a0e;--sub:#7a6252;--or:#f28c18;--orD:#d66a00;--leaf:#2f6b3a;--line:#f0dcc6;--soft:#fff0dc;--bad:#c0392b}
+:root{--bg:#f5f4f2;--card:#fff;--ink:#211d19;--sub:#6b655e;--or:#c24a00;--orD:#211d19;--leaf:#256233;--line:#ebe9e6;--soft:#fbeee4;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
-header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}.hl,.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hr{justify-content:flex-end}#home{grid-column:2;font-family:inherit;font-weight:800;font-size:18px;color:#fff;background:#ffffff14;border:1.5px solid #ffffff40;border-radius:14px;padding:9px 20px;cursor:pointer;white-space:nowrap}#home:hover,#home:focus-visible{background:#ffffff2a;border-color:#fff}#home .hi{margin-right:6px}.hl{grid-column:1;grid-row:1}.hr{grid-column:3;grid-row:1}
-header .hmain{background:#fff!important;color:var(--ink)!important;border-color:#fff!important;font-weight:700!important}
-.more{position:relative}.more summary{list-style:none;cursor:pointer;color:#fffc;border:1px dashed #fff6;border-radius:10px;padding:8px 12px;font-size:14px}.more summary::-webkit-details-marker{display:none}
-.more .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:12px;box-shadow:0 8px 24px #0004;padding:6px;display:flex;flex-direction:column;min-width:170px;z-index:20}header .more .menu a{color:var(--ink);border:0;padding:10px 12px;border-radius:8px}header .more .menu a:hover{background:var(--soft)}
-header a,header button{color:#fff;background:none;border:1px solid #fff6;border-radius:10px;padding:8px 12px;font:500 14px inherit;text-decoration:none;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-.01em;word-break:keep-all}
 main{max-width:900px;margin:auto;padding:16px}
 button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:0 14px}
 input{font:16px inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
@@ -20,19 +14,6 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #login{max-width:340px;margin:60px auto;background:var(--card);border-radius:16px;padding:24px;text-align:center}
 #login input{width:100%;text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}
 .go{background:var(--leaf);color:#fff;border:0;font-weight:700;width:100%}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.6fr);gap:8px;margin-bottom:10px}
-.tabs button[data-t="단체"]{font-size:14px;min-height:48px;align-self:end;border-style:dashed;color:var(--sub)}
-.tabs button[data-t="단체"].on{color:var(--ink);border-style:solid}
-@media(max-width:520px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:14px;min-height:50px;padding:0 4px}.tabs button[data-t="단체"]{grid-column:1/-1;min-height:38px}}
-.newo{display:flex;align-items:center;justify-content:center;background:var(--leaf);color:#fff;border-radius:12px;min-height:52px;font-weight:700;font-size:16px;text-decoration:none;margin-bottom:12px}
-.tabs button{background:var(--card);border:2px solid var(--line);font-weight:700;font-size:16px;min-height:56px}
-.tabs button.on{border-color:var(--or);background:var(--soft)}
-.tabs .cnt{display:inline-block;background:var(--bad);color:#fff;border-radius:99px;font-size:13px;padding:1px 8px;margin-left:6px}
-.tabs .cnt:empty{display:none}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.bar .chip{background:none;border:1.5px solid var(--line);color:var(--sub)}.bar .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.bar .chip.sub2{font-size:14px;border-style:dashed}.bar .chip.far{margin-left:auto;font-size:14px}
-.bar .qw{flex:1;min-width:220px;display:flex;gap:6px}.bar .qw input{flex:1;min-width:0}#qAll{background:var(--ink);color:#fff;border:0;font-weight:700;white-space:nowrap}
 .srh{display:flex;align-items:center;gap:8px;background:#e8f0fe;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700}.srh span{flex:1}.srh button{background:#fff;border:1.5px solid var(--line);min-height:36px}
 .card .tp{display:inline-block;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}
 .logw{background:var(--card);border-radius:14px;padding:12px 14px}.logw .who2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:14px;color:var(--sub)}.logw .who2 input{width:160px;min-height:38px}
@@ -75,8 +56,6 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .pinf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pinf input{width:170px}
 @media(max-width:700px){.pt thead{display:none}.pt,.pt tbody{display:block}.pt tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}.pt td{border:0;padding:0}.pt td.tg,.pt td.mvc{grid-column:span 1}.pt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--sub)}.fg{grid-template-columns:1fr}}
 [hidden]{display:none!important}
-@media(max-width:1100px){header{grid-template-columns:auto 1fr!important}#home{grid-column:1/-1;grid-row:1;justify-self:center}.hl{grid-row:2;grid-column:1}.hr{grid-row:2;grid-column:2}}@media(max-width:600px){header{position:static;gap:6px;padding:10px 12px;grid-template-columns:1fr!important}#home{font-size:16px;width:100%}.hl,.hr{grid-column:1!important;justify-content:center}.hr{grid-row:3!important}header a,header button,.more summary{padding:5px 9px;font-size:13px;min-height:34px}}
-.newo{width:100%;border:0;cursor:pointer}
 #phoneP{border-bottom:3px solid var(--line);padding-bottom:6px;margin-bottom:16px}
 #phoneP .phead{display:flex;align-items:center;gap:10px;margin-bottom:8px}#phoneP .phead b{flex:1;font-size:18px}
 #phoneP .phead button{background:var(--card);border:2px solid var(--line);font-weight:700}
@@ -100,7 +79,6 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #srchV{margin-bottom:12px}.sv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sv input{flex:1;min-width:220px;font-size:17px;min-height:48px}.sv .go4{background:var(--ink);color:#fff;border:0;font-weight:700;min-height:48px;padding:0 20px}.sv .bk{background:#fff;border:1.5px solid var(--line);min-height:48px}.sv h2{width:100%;margin:0 0 4px;font-size:18px}.shint{color:var(--sub);font-size:14px;margin:6px 0 0}
 .vs #phoneOpen,.vs #phoneP,.vs #tabs,.vs .bar,.vs #upd{display:none!important}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-size:13px}
-.sumb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.sumb button{background:#fff;border:1.5px solid var(--line);min-height:42px;font-size:14px;font-weight:700;color:var(--ink);text-align:left}.sumb button.on{background:var(--soft);border-color:var(--or)}.sumb .lt{color:var(--bad)}
 .pack{background:var(--card);border:1.5px solid var(--or);border-radius:12px;padding:12px 14px;margin-bottom:10px}.pack .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pack .ph b{flex:1;text-align:center;font-size:16px}.pack .ph button{background:#fff;border:1.5px solid var(--line);min-height:40px}.pack .ph button:disabled{opacity:.35}.pack ul{list-style:none;margin:0;padding:0}.pack li{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:6px 0;font-size:16px}.pack li b{font-size:18px}
 .invw{background:#fdeceb;border:2px solid var(--bad);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}.invw>b{color:var(--bad);font-size:16px}.invw div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed #e6b0aa;padding:6px 0;margin-top:6px}.invw div span{flex:1;min-width:180px}.invw button{background:#fff;border:1.5px solid var(--line);min-height:38px;font-size:14px}.invw button.f{background:var(--bad);color:#fff;border:0;font-weight:700}
 .nz{color:var(--bad);font-weight:700;font-size:13px}
@@ -108,49 +86,98 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 .edb{background:none;border:1.5px solid var(--line);color:var(--ink);font-weight:700}
 .dlg.ed{border-color:var(--or)}.ed fieldset{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 12px;margin:10px 0}.ed legend{font-weight:700;padding:0 4px}.ed .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.dlg.ed label{display:block;font-size:13px;color:var(--sub);margin:6px 0 2px}.dlg.ed input[type=text]{margin:0}.ed .ar{display:flex;gap:6px}.ed .ar input{flex:1}.ed .ar button{flex:none;background:var(--ink);color:#fff;border:0;font-weight:700}.ed .qr{display:flex;align-items:center;gap:8px;margin-top:8px}.ed .qr span{flex:1}.ed .qr input{width:70px;text-align:center}.ed .cd{display:grid;gap:6px;margin-top:6px}.ed .cd button{text-align:left;background:#fff;border:1.5px solid var(--or);font-size:14px;padding:6px 10px}.ed .as{font-size:13px;margin-top:4px;color:var(--bad)}.ed .as.ok{color:var(--leaf);font-weight:700}.dlg.ed .foot .go3{background:var(--leaf)}
 .edm{color:var(--bad);font-weight:700;margin:6px 0 0}.edm:empty{display:none}
-/* 2026-12 홈 화면 배치 정리 */
-header a,header button,header .more summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;background:#ffffff14;border:1.5px solid #ffffff38;color:#fff;white-space:nowrap}
-header a:hover,header button:hover,header .more summary:hover{background:#ffffff2a;border-color:#fff}
-header i{font-style:normal}
-header .more summary{border-style:solid;color:#fff}
-header .hmain{background:#fff!important;color:var(--ink)!important;border-color:#fff!important;font-weight:700!important}
-#home{min-height:44px}
-.newo{min-height:50px;font-size:17px;border-radius:12px;margin-bottom:12px}
-
-.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
-.tabs button,.tabs button[data-t="단체"]{position:relative;min-height:52px;font-size:16px;border-style:solid;color:var(--ink);align-self:stretch;padding:0 6px}
-.tabs button[data-t="단체"]:not(.on){color:var(--sub)}
-.tabs .cnt{position:absolute;top:-8px;right:-6px;margin:0;min-width:24px;font-size:12px;line-height:20px;padding:0 6px;border:2px solid var(--bg)}
-.bar{gap:8px;margin-bottom:8px}
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:2px;flex:none}
-.seg .chip{border:0!important;min-height:38px;padding:0 12px;border-radius:8px;font-size:14px}.seg .chip.sub2{border-style:none}
-.bar .qw{min-width:180px}.bar .qw input{min-height:42px}
-.bend{display:flex;gap:6px;margin-left:auto}.bar .chip.far{margin:0;min-height:42px}
-#refresh{background:none;border:1.5px solid var(--line);color:var(--sub);font-size:14px;min-height:42px;white-space:nowrap}
+/* 2026-12-23 손님 주문서와 같은 모양 + 한 줄 목록(2안): 주황은 누르는 것에만, 누르는 곳 44px 이상 */
+button,input,textarea{font-family:inherit;letter-spacing:inherit}
+button{min-height:44px;border-radius:12px}
+input{font-size:16px}input,.fg textarea{border:1px solid #d9d5cf;border-radius:12px}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+@media(hover:hover){button:hover:not(:disabled),header a:hover{filter:brightness(.96)}}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1160px;padding-bottom:110px}#login{max-width:340px}#srchV,#setV,#linkP,.logw{max-width:900px;margin-left:auto;margin-right:auto}
+/* 위쪽 줄 */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;min-height:72px;padding:8px max(16px,calc(50% - 564px))}
+#home{display:flex;align-items:center;gap:10px;margin-right:auto;border:0;background:none;padding:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink);cursor:pointer;white-space:nowrap}#home img{width:40px;height:40px;object-fit:contain}
+.hl,.hr{display:flex;gap:4px}
+header a,header .hl button,header .hr button,.more summary{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:16px;font-weight:400;text-decoration:none;white-space:nowrap;cursor:pointer}
+.more{position:relative}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:16px;box-shadow:0 8px 28px #0003;padding:6px;min-width:190px;z-index:20;display:flex;flex-direction:column}
+/* 고르는 줄 */
+.newo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;margin:0 0 10px;border:0;border-radius:16px;background:var(--or);color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:4px;margin:0 0 10px;border-radius:17px;background:#e9e6e2}.tabs:empty{display:none}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 4px;border:0;border-radius:13px;background:none;color:var(--sub);font-size:16px;font-weight:400;white-space:nowrap}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px #211d1920}
+.tabs .sfx{margin-left:-6px;white-space:pre}
+.tabs .cnt{min-width:20px;margin:0;padding:0 6px;border-radius:10px;background:#d8d4ce;color:var(--ink);font-size:14px;line-height:20px;font-weight:600}.tabs .on .cnt{background:var(--or);color:#fff}
+.bar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.seg{display:flex;flex:none}.bar .chip,#refresh{border:0;background:none;color:var(--sub);min-height:44px;padding:0 12px;font-size:16px;font-weight:400}
+.bar .chip.on{background:none;color:var(--or);font-weight:600}
+.bar .qw{flex:1;min-width:0;display:flex}.bar .qw input{width:100%;border:0;min-height:44px;border-radius:14px;padding:0 16px}
+.bend{display:flex}.bar .chip.far,#refresh{display:inline-flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}
+.sumb{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.sumb button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-size:15px;font-weight:400;color:var(--ink)}
+.sumb button.on{background:var(--soft);color:var(--or);font-weight:600}.sumb .lt{color:var(--bad);font-weight:600}.sumb .lt.on{color:var(--bad)}
 #msg{margin:0 0 8px}#msg:empty{margin:0}
-@media(max-width:600px){
- .act{margin-left:0;flex:1 1 100%}.act button{flex:1;min-width:0;padding:0 6px;white-space:nowrap}.act .pay{flex:1.5}.sumb button{flex:1 1 auto}
- header{padding:8px 10px 10px!important;gap:6px!important}
- #home{font-size:15px!important;min-height:40px;padding:6px 10px}
- .hl:not([hidden]),.hr:not([hidden]){display:contents!important}
- header{grid-template-columns:repeat(5,1fr)!important}
- #home{grid-column:1/-1!important;justify-content:center;justify-self:stretch!important}
- #searchBtn,header a[data-k=lot],#linkBtn,#setBtn,header .more{grid-row:2!important;grid-column:auto!important}
- header a,header button:not(#home),header .more summary{flex-direction:column;gap:0;justify-content:center;min-height:50px;padding:2px 2px;font-size:12px;width:100%}
- header .more{width:100%}header i{font-size:18px;line-height:1.2}.lg2{display:none}
- header .more .menu a{flex-direction:row;justify-content:flex-start;font-size:15px;min-height:44px;padding:0 12px}
- .newo{min-height:46px;font-size:16px;margin-bottom:10px}
- .tabs{gap:6px}.tabs button,.tabs button[data-t="단체"]{min-height:44px;font-size:14px;grid-column:auto}.sfx{display:none}
- .seg{flex:1}.seg .chip{flex:1;padding:0 4px}
- .bar .qw{order:3;flex:1 1 100%}.bend{margin-left:0}.bar .chip.far{font-size:0;padding:0 10px}.bar .chip.far::first-letter{font-size:16px}#refresh{padding:0 10px}#refresh #rt{display:none}
+.pack,.invw,#linkP,.logw,.sc{border:0;border-radius:18px;padding:16px}.invw{background:#fdf0ee}.invw>b{font-size:17px}
+.pack .ph button,.invw button,.lph button,.sv .bk,.undo,.mini,.msgb,.edb,#phoneP .phead button,.okm button,.sw button,.rs button,.sc .addp,.pt .mv button,.srh button{border:0;background:var(--soft);color:var(--or);font-weight:600}
+.pack li,.invw div,.lk{border-top:1px solid var(--line)}.pack li b{font-weight:600}
+.okm{border-radius:16px;padding:10px 10px 10px 16px;background:#e4eee4}.okm button,.okm .msgb{background:#fff;color:var(--leaf)}
+/* 결제 확인 안내와 되돌리기: 목록을 내려도 보이게 아래에 떠 있어요 */
+#okm{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(900px,calc(100vw - 24px));margin:0;z-index:15;box-shadow:0 8px 28px #0003}
+.sv .go4,.lk button,.rest,.sbar .sv1{background:var(--or);color:#fff;border:0;font-weight:600}.lk button.ok{background:var(--leaf)}.lk .wt{background:var(--soft)!important;color:var(--or)!important;border:0!important}
+.srh{background:none;padding:0 16px;font-weight:600}.sbar:not(.clean){background:var(--ink)}.sbar.clean{background:#e9e6e2}.sbar.clean .sv1{background:#cfcac3;color:var(--sub)}
+.rs button{min-height:44px;background:#fff;color:var(--ink);font-weight:400}.rs button.on,.sw button.on{background:var(--soft);color:var(--or);border:0;box-shadow:inset 0 0 0 2px var(--or)}.sw button{background:var(--bg);color:var(--ink);font-weight:400}
+/* 한 줄 목록 */
+.rows{display:grid;gap:16px}
+.od{background:#fff;border:1px solid #d9d5cf;border-radius:18px;overflow:hidden}.od.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.rw{position:relative;display:flex;align-items:center;gap:8px;padding-right:12px}
+.rb{flex:1;min-width:0;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;padding:11px 0 11px 16px;line-height:1.75;cursor:pointer}
+.rb:focus-visible{outline-offset:-3px}
+.rb>span{display:block}.rb .r1{display:flex;gap:9px;font-size:18px;white-space:nowrap}.rb .r1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.rb .r1 strong{font-weight:700;flex:none}
+.rb .r2{font-size:14px;color:var(--sub)}.rb em{font-style:normal;font-weight:600;color:var(--bad);font-size:14px}
+.rb .rd{margin-top:14px;font-size:16px}.rd>.rn{margin-right:8px;font-weight:600}.rd>.ra,.rd>em{display:block;font-size:15px;color:var(--sub)}.rd>em{color:var(--bad)}
+.it{display:inline-block;margin-right:10px;white-space:nowrap}.kg{display:inline-block;margin-right:6px;padding:0 7px;border-radius:7px;font-weight:600;font-size:15px;line-height:23px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #a9a29a}.kg.big1{background:#3d3630;color:#fff;box-shadow:none}.it .q{font-weight:700}
+.sum1{padding-top:12px;border-top:1px dashed #d9d5cf}.note1{padding:8px 12px;border-radius:12px;background:#fff3cd}
+.rw .rs1{flex:none;font-size:15px;font-weight:600;color:var(--leaf);white-space:nowrap}.rw .rs1.x{color:var(--sub)}
+.rw .pay,.rw .rs1{position:absolute;right:12px;top:12px}.rb .r1,.rb .r2{padding-right:112px}.rb{padding:16px 4px 18px 16px!important}.rw .pay{flex:none;min-width:0;min-height:48px;padding:0 16px;background:var(--soft);color:var(--or)}
+.rw.on .pay{background:var(--or);color:#fff}.rw.cx1 .r1{color:var(--sub);text-decoration:line-through}
+/* 자세히 */
+.card,.card.ok,.card.cx{position:relative;background:#fff;border:0;border-radius:18px;padding:16px 20px 20px;margin:0;color:var(--ink)}
+.od>.card{border-radius:0;padding:0 16px 18px}
+.top{font-size:15px;color:var(--sub)}.top .no{font-size:15px;font-weight:400}.top .at{font-size:15px}.st{font-weight:600}
+.pn{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 2px}.pn b{font-size:22px;font-weight:600}.pn .tot{font-size:26px;color:var(--ink);white-space:nowrap}
+.od>.card .pn{display:none}
+.fx{display:flex;gap:12px;padding:15px 0;line-height:1.75;border-bottom:1px solid var(--line);font-size:16px}.fx>.k{width:78px;flex:none;font-size:15px;color:var(--sub)}.fx>.v{flex:1;min-width:0}.fx .ad{font-size:15px;color:var(--sub)}
+.nz{font-size:15px;font-weight:600}.dupw{background:#fdf0ee;border:0;border-radius:14px;padding:10px 14px;margin:8px 0}
+.warn{border:0;border-radius:14px;padding:12px 14px}
+.foot{margin-top:14px;gap:8px}.act{margin-left:auto;gap:8px}.act button,.act .msgb{min-height:50px;border-radius:14px;padding:0 18px;font-size:16px}
+.pay{background:var(--or);color:#fff;border:0;font-weight:600;min-width:150px;font-size:17px}.act .sure{background:var(--bad);font-weight:600}
+.cxb{border:0;background:none;color:var(--sub);font-weight:400}.why{background:var(--bg);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:15px}
+.msgb{min-height:44px;gap:6px}
+.dlg,.dlg.ed{border:0;border-radius:16px;background:var(--bg);padding:16px;margin-top:16px}.dlg b.t{font-weight:600;font-size:17px}
+.dlg .foot .go3{background:var(--bad);font-weight:600;min-height:50px;min-width:130px;border-radius:14px}.dlg.ed .foot .go3{background:var(--or)}
+.ed fieldset{border:0;background:#fff;border-radius:14px;padding:4px 14px 14px;margin:10px 0}.ed legend{float:left;width:100%;padding:10px 0 0;font-weight:600}.ed legend+*{clear:both}.dlg.ed label{font-size:14px}
+.ed .ar button,.ed .cd button{background:var(--soft);color:var(--or);border:0;font-weight:600}
+@media(min-width:1000px){
+ .two>.odt{border:1px solid #d9d5cf}.two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px;align-items:start}
+ /* 목록은 화면 전체와 함께 마우스 휠로 내려가고, 자세히는 옆에 붙어 있어요. 자세히가 길면 그 안에서도 휠이 돼요 */
+ .two>.odt{position:sticky;top:86px;max-height:calc(100vh - 100px);overflow-y:auto;border-radius:18px}
+ .rowtop{display:flex;gap:14px}.rowtop .newo{width:220px;order:2;margin:0 0 10px;min-height:52px}.rowtop .tabs{flex:1}
 }
+@media(max-width:999px){.lgw{display:none}}
+@media(max-width:820px){header{flex-wrap:wrap;justify-content:center;gap:0;padding:10px 8px 4px;position:static}#home{margin:0;flex:0 0 100%;justify-content:center;font-size:18px}#home img{width:34px;height:34px}
+ .hl:not([hidden]),.hr:not([hidden]){display:contents}header a[data-k=lot],header .hl button,header .hr button,.more{flex:1 1 18%;min-width:0}
+ header a[data-k=lot],header .hl button,header .hr button,.more summary{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:0;font-size:14px;width:100%}.lg2{display:none}
+ .more .menu a{font-size:16px}
+ .bar{flex-wrap:wrap;gap:0}.bar .qw{order:3;flex:1 1 100%;margin-top:2px}.seg{flex:1}.bar .chip{padding:0 11px}.bar .chip.far{padding:0 12px}.bar .chip.far span,#rt{display:none}
+ .sumb button{flex:1 1 auto;padding:0 10px;white-space:nowrap}.sfx{display:none}
+}
+@media(max-width:600px){main{padding:12px 12px 150px}.tabs button{font-size:15px}.act{flex:1 1 100%;margin:0}.act button{padding:0 10px}.act .cxb{flex:none}.act .edb,.act .undo,.act .sure,.act .rest{flex:1}.act .pay{flex:1.6;min-width:0}}
 </style>
 </head>
 <body>
-<header><button type="button" id="home" title="처음 화면으로"><span class="hi">🍊</span><?= farm ?> 주문관리 프로그램</button>
-<div class="hl" id="hbL" hidden><button type="button" id="searchBtn" class="hmain"><i>🔍</i>주문 검색</button></div>
-<div class="hr" id="hbR" hidden><a data-k="lot" href="#" target="_blank" rel="noopener"><i>📦</i>롯데송장<span class="lg2"> 파일</span></a><button type="button" id="linkBtn"><i>🔗</i>링크<span class="lg2"> 복사</span></button><button type="button" id="setBtn"><i>⚙</i>설정</button>
-<details class="more"><summary><i>⋯</i>더보기</summary><div class="menu"><a data-k="chk" href="#" target="_blank" rel="noopener">직원확인 파일</a><a data-k="cx" href="#" target="_blank" rel="noopener">취소기록 파일</a><a data-k="sheet" href="#" target="_blank" rel="noopener">주문 시트 (시스템용)</a></div></details></div></header>
+<header><button type="button" id="home" title="처음 화면으로"><img alt="" src="data:image/png;base64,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"><?= farm ?> 주문관리</button>
+<div class="hl" id="hbL" hidden><button type="button" id="searchBtn" class="hmain"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>주문 검색</button></div>
+<div class="hr" id="hbR" hidden><a data-k="lot" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>롯데송장<span class="lg2"> 파일</span></a><button type="button" id="linkBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></svg>링크<span class="lg2"> 복사</span></button><button type="button" id="setBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>설정</button>
+<details class="more"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</summary><div class="menu"><a data-k="chk" href="#" target="_blank" rel="noopener">직원확인 파일</a><a data-k="cx" href="#" target="_blank" rel="noopener">취소기록 파일</a><a data-k="sheet" href="#" target="_blank" rel="noopener">주문 시트 (시스템용)</a></div></details></div></header>
 <main>
 <section id="linkP" hidden><div class="lph"><b>링크 복사</b><span>손님에게 보낼 주소와 자주 여는 파일이에요. 복사를 누르면 바로 붙여넣을 수 있어요.</span><button type="button" id="linkClose">닫기 ✕</button></div>
 <div id="linkList"></div></section>
@@ -161,16 +188,15 @@ header .hmain{background:#fff!important;color:var(--ink)!important;border-color:
 <p id="lmsg" style="color:var(--bad)"></p>
 </section>
 <section id="app" hidden>
-<button type="button" class="newo" id="phoneOpen">+ 직접 주문 작성</button>
 <div id="phoneP" hidden><div class="phead"><b>직접 주문 작성</b><button type="button" id="phoneClose">접기 ▲</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
-<div id="srchV" hidden><div class="sv"><h2>🔍 주문 검색 <small style="font-weight:400;color:var(--sub);font-size:14px">전체 기간</small></h2><input id="sq" type="search" placeholder="이름, 전화 뒷자리, 입금자명, 주문번호, 주소, 품목" aria-label="주문 검색"><button type="button" class="go4" id="sqGo">찾기</button><button type="button" class="bk" id="srBack">← 처음 화면</button></div><p class="shint">손님이 보낸 입금 완료 문자를 통째로 붙여넣어도 주문번호로 찾아요. 여러 낱말은 띄어 쓰면 모두 들어간 주문만 찾아요. 예: 김민수 10kg, 서귀포 혼합</p></div>
-<div id="setV" hidden><div class="sv"><h2>⚙ 설정 <small style="font-weight:400;color:var(--sub);font-size:14px">품목·가격·판매중지·농장 정보</small></h2><button type="button" class="bk" id="setBack">← 처음 화면</button></div><div id="setBody"><p class="empty">설정을 불러오는 중…</p></div></div>
+<div id="srchV" hidden><div class="sv"><h2>주문 검색 <small style="font-weight:400;color:var(--sub);font-size:14px">전체 기간</small></h2><input id="sq" type="search" placeholder="이름, 전화 뒷자리, 입금자명, 주문번호, 주소, 품목" aria-label="주문 검색"><button type="button" class="go4" id="sqGo">찾기</button><button type="button" class="bk" id="srBack">← 처음 화면</button></div><p class="shint">손님이 보낸 입금 완료 문자를 통째로 붙여넣어도 주문번호로 찾아요. 여러 낱말은 띄어 쓰면 모두 들어간 주문만 찾아요. 예: 김민수 10kg, 서귀포 혼합</p></div>
+<div id="setV" hidden><div class="sv"><h2>설정 <small style="font-weight:400;color:var(--sub);font-size:14px">품목·가격·판매중지·농장 정보</small></h2><button type="button" class="bk" id="setBack">← 처음 화면</button></div><div id="setBody"><p class="empty">설정을 불러오는 중…</p></div></div>
 <div id="listArea">
-<div class="tabs" id="tabs"></div>
+<div class="rowtop"><button type="button" class="newo" id="phoneOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>직접 주문 작성</button><div class="tabs" id="tabs"></div></div>
 <div class="bar">
 <span class="seg"><button type="button" class="chip on" data-f="todo">확인 전</button><button type="button" class="chip" data-f="done">완료</button><button type="button" class="chip" data-f="all">전체</button><button type="button" class="chip sub2" data-f="cx">취소</button></span>
 <span class="qw"><input id="q" type="search" placeholder="이 목록에서 찾기: 이름, 전화, 주소, 품목" aria-label="이 목록에서 찾기"></span>
-<span class="bend"><button type="button" class="chip far" data-f="log">🕘 확인 기록</button><button type="button" id="refresh" title="지금 새로고침 (20초마다 자동)">⟳ <span id="rt">새로고침</span></button></span>
+<span class="bend"><button type="button" class="chip far" data-f="log" aria-label="확인 기록"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>확인 기록</span></button><button type="button" id="refresh" title="지금 새로고침 (20초마다 자동)" aria-label="새로고침"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg><span id="rt">새로고침</span></button></span>
 </div>
 <div id="invW" class="invw" role="alert" hidden></div>
 <div id="sumb" class="sumb"></div>
@@ -187,6 +213,7 @@ header .hmain{background:#fff!important;color:var(--ink)!important;border-color:
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
+const IC={box:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',clk:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',msg:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H11l-4 4v-4H5z"/></svg>',dn:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>',up:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5"/></svg>'};
 const TYPES=["현장","일반","전화·문자","단체"];
 const TLABEL={"전화·문자":"직접 작성"};
 let LK={};
@@ -223,7 +250,7 @@ function drawSet(focus){
  const P=SET.products,won2=n=>(Number(n)||0).toLocaleString("ko-KR");
  const ch=setDirty();
  $("#setBody").innerHTML=`
- <div class="sc"><h3>🍊 판매 품목</h3><p class="hint">한 줄이 손님 주문서의 선택지 하나예요. <b>판매</b>를 끄면 손님 주문서에서 바로 숨겨져요(지난 주문은 그대로). 사이즈를 <b>기타</b>로 하면 손님이 숫자를 직접 적어요. <b>송장 표기</b>는 롯데 송장 품목명에서 무게 뒤에 붙는 글자예요(예: (2) → 조생귤 10kg(2)).</p>
+ <div class="sc"><h3>판매 품목</h3><p class="hint">한 줄이 손님 주문서의 선택지 하나예요. <b>판매</b>를 끄면 손님 주문서에서 바로 숨겨져요(지난 주문은 그대로). 사이즈를 <b>기타</b>로 하면 손님이 숫자를 직접 적어요. <b>송장 표기</b>는 롯데 송장 품목명에서 무게 뒤에 붙는 글자예요(예: (2) → 조생귤 10kg(2)).</p>
  <table class="pt"><thead><tr><th>판매</th><th>품종</th><th>무게</th><th>사이즈</th><th>포장</th><th style="text-align:right">가격(원)</th><th>송장 표기</th><th></th></tr></thead><tbody>
  ${P.map((p,i)=>`<tr class="${p.on?"":"off"}" data-i="${i}"><td class="tg"><button type="button" class="tgl${p.on?" on":""}" data-sa="tog">${p.on?"● 판매 중":"○ 판매중지"}</button></td>
  <td data-l="품종"><input data-pk="variety" value="${esc(p.variety)}" placeholder="조생귤"></td><td data-l="무게"><input data-pk="weight" value="${esc(p.weight)}" placeholder="10kg"></td>
@@ -231,13 +258,13 @@ function drawSet(focus){
  <td data-l="가격(원)"><input class="pr" data-pk="price" inputmode="numeric" value="${p.price?won2(p.price):""}" placeholder="30,000"></td><td data-l="송장 표기"><input data-pk="inv" value="${esc(p.inv)}" placeholder="${p.size==="혼합"?"(비움)":""}"></td>
  <td class="mvc"><span class="mv"><button type="button" data-sa="up" title="위로" ${i?"":"disabled"}>↑</button><button type="button" data-sa="dn" title="아래로" ${i<P.length-1?"":"disabled"}>↓</button><button type="button" class="x" data-sa="del" title="이 품목 지우기">✕</button></span></td></tr>`).join("")}
  </tbody></table><button type="button" class="addp" data-sa="add">+ 품목 추가</button></div>
- <div class="sc"><h3>🏡 농장 정보</h3><p class="hint">손님 주문서와 롯데 송장에 나오는 정보예요.</p><div class="fg">
+ <div class="sc"><h3>농장 정보</h3><p class="hint">손님 주문서와 롯데 송장에 나오는 정보예요.</p><div class="fg">
  ${INFO.map(([k,l,w,ta])=>`<div class="${w?"w2":""}"><label for="si_${esc(k)}">${esc(l)}</label>${ta?`<textarea id="si_${esc(k)}" data-ik="${esc(k)}">${esc(SET.info[k]||"")}</textarea>`:`<input id="si_${esc(k)}" data-ik="${esc(k)}" value="${esc(SET.info[k]||"")}">`}</div>`).join("")}</div></div>
- <div class="sc"><h3>📦 송장 보내는 분</h3><p class="hint">손님이 자기한테 보내는 주문(받는 분 = 보내는 분)일 때 롯데 송장의 보내는 분을 어떻게 적을까요?</p>
+ <div class="sc"><h3>송장 보내는 분</h3><p class="hint">손님이 자기한테 보내는 주문(받는 분 = 보내는 분)일 때 롯데 송장의 보내는 분을 어떻게 적을까요?</p>
  <div class="sw"><button type="button" data-sa="sf1" class="${SET.selfFarm?"on":""}">농장 이름·농장 전화로</button><button type="button" data-sa="sf0" class="${SET.selfFarm?"":"on"}">손님 이름·전화 그대로</button></div></div>
- <div class="sc"><h3>📮 주소 자동 확인 키</h3><p class="hint">${SET.hasJuso?"✓ 키가 들어 있어요. 바꿀 때만 새 키를 적으세요.":"아직 키가 없어요. business.juso.go.kr 에서 받은 승인키를 적으면 주소를 자동으로 확인해요."} 키 값은 보안을 위해 화면에 보여주지 않아요.</p>
+ <div class="sc"><h3>주소 자동 확인 키</h3><p class="hint">${SET.hasJuso?"✓ 키가 들어 있어요. 바꿀 때만 새 키를 적으세요.":"아직 키가 없어요. business.juso.go.kr 에서 받은 승인키를 적으면 주소를 자동으로 확인해요."} 키 값은 보안을 위해 화면에 보여주지 않아요.</p>
  <input data-sk="juso" value="${esc(SET.juso)}" placeholder="새 키 (바꿀 때만)" autocomplete="off" style="width:100%"></div>
- <div class="sc"><h3>🔒 직원 비밀번호 바꾸기</h3><p class="hint">숫자 6~12자리. 바꾸면 다른 기기는 새 비밀번호로 다시 로그인해야 해요. (이 버튼은 아래 저장과 따로 바로 바뀌어요)</p>
+ <div class="sc"><h3>직원 비밀번호 바꾸기</h3><p class="hint">숫자 6~12자리. 바꾸면 다른 기기는 새 비밀번호로 다시 로그인해야 해요. (이 버튼은 아래 저장과 따로 바로 바뀌어요)</p>
  <div class="pinf"><input id="pOld" type="password" inputmode="numeric" placeholder="지금 비밀번호" autocomplete="off"><input id="pNew" type="password" inputmode="numeric" placeholder="새 비밀번호" autocomplete="off"><input id="pNew2" type="password" inputmode="numeric" placeholder="새 비밀번호 한 번 더" autocomplete="off"><button type="button" class="mini" data-sa="pin">비밀번호 바꾸기</button></div><p id="pinM"></p></div>
  <div class="sbar${ch?"":" clean"}"><span id="setM" class="">${ch?"바뀐 곳이 있어요. 저장해야 손님 주문서에 반영돼요.":"바뀐 곳 없음"}</span>${ch?`<button type="button" class="rv" data-sa="revert">되돌리기</button>`:""}<button type="button" class="sv1" data-sa="save" ${ch?"":"disabled"}>저장</button></div>`;
  if(focus){const el=document.querySelector(focus);if(el){el.focus();if(el.select)el.select()}}
@@ -308,7 +335,7 @@ const boxesOf=tab=>{const m={};let n=0;ORD.forEach(o=>{if(o.status!=="완료"||b
 let PKT="";
 function drawSum(){
  const today=dayTab(Date.now()),b=boxesOf(today),late=lateL().length;
- $("#sumb").innerHTML=`<button type="button" data-s="pack" class="${PKT?"on":""}" aria-expanded="${!!PKT}">📦 오늘 포장 ${b.n}박스 ${PKT?"▴":"▾"}</button>`+(late||flt==="late"?`<button type="button" data-s="late" class="lt${flt==="late"?" on":""}">⏰ <span class="lg2">하루 넘게 </span>입금 대기 ${late}건</button>`:"");
+ $("#sumb").innerHTML=`<button type="button" data-s="pack" class="${PKT?"on":""}" aria-expanded="${!!PKT}">${IC.box}오늘 포장 ${b.n}박스${PKT?IC.up:IC.dn}</button>`+(late||flt==="late"?`<button type="button" data-s="late" class="lt${flt==="late"?" on":""}">${IC.clk}<span class="lgw">하루 넘게</span>입금 대기 ${late}건</button>`:"");
  const p=$("#pack");p.hidden=!PKT;if(!PKT)return;
  const tabs=[...new Set([today,...ORD.filter(o=>o.status==="완료"&&o.tab).map(baseTab)])].sort(),i=tabs.indexOf(PKT),x=boxesOf(PKT);
  p.innerHTML=`<div class="ph"><button type="button" data-p="${esc(tabs[i-1]||"")}" ${i>0?"":"disabled"}>◀ 전날</button><b>${PKT===today?"오늘 ":""}${esc(PKT)} · 총 ${x.n}박스</b><button type="button" data-p="${esc(tabs[i+1]||"")}" ${i<tabs.length-1?"":"disabled"}>다음 ▶</button></div>${x.n?`<ul>${Object.entries(x.m).sort((a,b)=>a[0].localeCompare(b[0],"ko",{numeric:true})).map(([k,n])=>`<li><span>${esc(k)}</span><b>${n}박스</b></li>`).join("")}</ul>`:`<p class="shint">이날 결제 확인한 주문이 없어요.</p>`}<p class="shint">그날 결제 확인해서 송장에 들어간 주문만 세요.</p>`;
@@ -328,9 +355,9 @@ const isFarm=o=>{const c=window.PG_CFG||{};return o.sn===c.farm||(c.phones||[]).
 const findO=no=>ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));
 const tel=p=>MOB?`<a class="tel" href="tel:${dg(p)}" target="_top">${esc(p)}</a>`:esc(p);
 function msgBtn(o,k,label){if(isFarm(o))return "";const at=`class="mini msgb" data-msg="${k}" data-n="${esc(o.no)}"`;
- return MOB&&/^01/.test(dg(o.sp))?`<a ${at} href="sms:${dg(o.sp)}${IOS?"&":"?"}body=${encodeURIComponent(askText(o,k))}" target="_top">💬 ${label} 보내기</a>`:`<button type="button" ${at}>💬 ${label} 복사</button>`}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-msg]");if(!b)return;const o=findO(b.dataset.n);if(!o)return;const t=b.textContent,ok=await copyTxt(askText(o,b.dataset.msg));
- if(b.tagName==="A")return;b.textContent=ok?"복사됨 ✓ 문자나 카톡에 붙여넣으세요":"복사하지 못했어요";setTimeout(()=>b.textContent=t,2500)});
+ return MOB&&/^01/.test(dg(o.sp))?`<a ${at} href="sms:${dg(o.sp)}${IOS?"&":"?"}body=${encodeURIComponent(askText(o,k))}" target="_top">${IC.msg}${label} 보내기</a>`:`<button type="button" ${at}>${IC.msg}${label} 복사</button>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-msg]");if(!b)return;const o=findO(b.dataset.n);if(!o)return;const t=b.innerHTML,ok=await copyTxt(askText(o,b.dataset.msg));
+ if(b.tagName==="A")return;b.textContent=ok?"복사됨 ✓ 문자나 카톡에 붙여넣으세요":"복사하지 못했어요";setTimeout(()=>b.innerHTML=t,2500)});
 const hideInv=()=>{try{return JSON.parse(localStorage.getItem("invHide")||"[]")}catch(e){return []}};
 async function invCheck(){invAt=Date.now();try{const r=await run("staffInvoiceCheck",PIN);if(r){INV=r;drawInv()}else invAt=0}catch(e){}}
 function drawInv(){const h=hideInv(),el=$("#invW"),M=INV?INV.missing.filter(x=>!h.includes("m|"+x.no+"|"+x.tab)):[],X=INV?INV.extra.filter(x=>!h.includes("x|"+x.tab+"|"+x.rn+"|"+x.n)):[];
@@ -374,29 +401,58 @@ async function edClick(a,b){const i=+b.dataset.i;
   const bad=me.lines.some((l,i)=>!l.zip&&l.a1!==me.was[i].a1);if(bad&&!me.ok1){me.ok1=true;me.msg="바꾼 주소가 확인되지 않았어요. 그대로 저장하려면 '저장'을 한 번 더 누르세요.";draw();return}
   b.disabled=true;b.textContent="저장 중…";
   try{const r=await run("staffEditOrder",PIN,no,{lines:me.lines,was:me.was},WHO);ED=null;LOG=null;await load();if(SR)await searchAll(true);
-   okNo="";$("#okm").innerHTML=`<span>${r.changed===0?`${esc(no)} 바뀐 곳이 없어요.`:`✓ <b>${esc(no)}</b> 주문을 고쳤어요.`+(r.diff?` 합계가 ${won(Math.abs(r.diff))} ${r.diff>0?"늘어":"줄어"} ${won(r.total)}이에요.${r.paid?` <b>이미 결제한 주문이라 차액을 손님과 확인해 주세요.</b>`:""}${r.group?" 단체 최종 금액도 확인해 주세요.":""}`:"")+(r.tab?` 롯데송장 ${esc(r.tab)} 탭도 바꿨어요.`:"")}${r.warn?`<br><b>⚠ ${esc(r.warn)}</b>`:""}</span>`;$("#okm").hidden=false;window.scrollTo(0,0)}
+   okNo="";$("#okm").innerHTML=`<span>${r.changed===0?`${esc(no)} 바뀐 곳이 없어요.`:`✓ <b>${esc(no)}</b> 주문을 고쳤어요.`+(r.diff?` 합계가 ${won(Math.abs(r.diff))} ${r.diff>0?"늘어":"줄어"} ${won(r.total)}이에요.${r.paid?` <b>이미 결제한 주문이라 차액을 손님과 확인해 주세요.</b>`:""}${r.group?" 단체 최종 금액도 확인해 주세요.":""}`:"")+(r.tab?` 롯데송장 ${esc(r.tab)} 탭도 바꿨어요.`:"")}${r.warn?`<br><b>⚠ ${esc(r.warn)}</b>`:""}</span>`;okOpen();window.scrollTo(0,0)}
   catch(er){me.msg="저장하지 못했어요. "+(er.message||"");if(ED===me)draw()}}}
+/* ---------- 한 줄 목록: 휴대폰은 누른 줄 아래에 펼치고, 넓은 화면은 오른쪽에 자세히 ---------- */
+const WIDE=matchMedia("(min-width:1000px)");let SEL="",SELI=0;
+WIDE.addEventListener("change",()=>{if(!$("#app").hidden&&VIEW!=="settings"&&flt!=="log")draw()});
+function listH(L){
+ const w=WIDE.matches,act=(ED&&ED.no)||(CX&&CX.no);if(act&&L.some(o=>o.no===act))SEL=act;
+ let i=L.findIndex(o=>o.no===SEL);if(i<0&&w)i=Math.min(SELI,L.length-1);
+ if(i>=0){SELI=i;if(w)SEL=L[i].no}
+ return w?`<div class="two"><div class="rows">${L.map((o,k)=>`<div class="od${k===i?" on":""}">${row(o,k===i)}</div>`).join("")}</div><div class="odt" data-n="${esc(L[i].no)}">${card(L[i])}</div></div>`
+ :`<div class="rows">${L.map((o,k)=>`<div class="od${k===i?" on":""}">${row(o,k===i)}${k===i?card(o):""}</div>`).join("")}</div>`}
+/* 품목 한 줄: 무게는 색으로 구분(10kg 이상 진하게), 수량은 굵게 */
+const itemH=(t,q)=>{const m=String(t).match(/(\d+(?:\.\d+)?)\s*kg/i);return `<span class="it">${m?`<b class="kg${Number(m[1])>=10?" big1":""}">${esc(m[0])}</b>`:""}${esc(m?String(t).replace(m[0],"").replace(/\s+/g," ").trim():t)} <b class="q">× ${esc(q)}</b></span>`};
+const destsOf=o=>{const m=new Map();o.lines.forEach(l=>{if(!m.has(l.d))m.set(l.d,{...l,items:[]});m.get(l.d).items.push(l)});return [...m.values()]};
+function row(o,on){
+ const ok=o.status==="완료",cx=o.status==="취소",D=destsOf(o),n=o.lines.reduce((a,l)=>a+(Number(l.qty)||0),0),nm=o.payer||o.sn,open=on&&!WIDE.matches;
+ const kg={};o.lines.forEach(l=>kg[l.item]=(kg[l.item]||0)+(Number(l.qty)||0));
+ const F=[];if(!ok&&!cx&&waitD(o)>=1)F.push(`입금 대기 ${waitD(o)}일째`);if(!cx&&dupsOf(sigOf(o.sp,o.lines),o.at,o.no).length)F.push("중복일 수 있어요");
+ return `<div class="rw${on?" on":""}${cx?" cx1":""}"><button type="button" class="rb" data-a="sel" data-n="${esc(o.no)}" aria-expanded="${!!on}">
+ <span class="r1"><b>${esc(nm)}</b><strong>${won(o.type==="단체"&&o.final!==""&&o.final!=null?o.final:o.total)}</strong></span>
+ <span class="r2">${esc(o.no)} · ${md(o.at)}${SR||flt==="late"?` · ${esc(TLABEL[o.type]||o.type)}`:""}${o.grp?` · ${esc(o.grp)}`:""}${F.length?` · <em>${F.join(" · ")}</em>`:""}</span>
+ ${o.sn!==nm?`<span class="r2">보내는 분 ${esc(o.sn)}</span>`:""}
+ ${open?"":D.slice(0,3).map(x=>`<span class="rd"><span class="rn">${esc(x.rn)}</span>${x.items.map(l=>itemH(l.item,l.qty)).join("")}<span class="ra">${esc(x.addr)}</span>${x.memo?`<span class="ra">배송 메모: ${esc(x.memo)}</span>`:""}${!ok&&!cx&&!x.zip?`<em>주소 확인 필요</em>`:""}</span>`).join("")
+ +(D.length>3?`<span class="rd"><span class="rn">나머지 ${D.length-3}곳은 눌러서 보기</span></span>`:"")
+ +(D.length>1?`<span class="rd sum1"><span class="rn">합계 ${n}박스</span>${Object.entries(kg).map(([k,q])=>itemH(k,q)).join("")}</span>`:"")
+ +(o.note&&!cx?`<span class="rd note1">메시지: ${esc(o.note)}</span>`:"")}</button>
+ ${cx?`<span class="rs1 x">취소됨</span>`:ok?`<span class="rs1">결제 완료</span>`:open?"":`<button type="button" class="pay" data-a="pay" data-n="${esc(o.no)}">결제 확인</button>`}</div>`}
 function draw(){
+ const old=document.querySelector(".two>.odt"),top=old?old.scrollTop:0;draw0();
+ const el=document.querySelector(".two>.odt");if(el&&old&&el.dataset.n===old.dataset.n)el.scrollTop=top}
+function draw0(){
  drawSum();
- if(VIEW==="search"){$("#list").innerHTML=!SR?`<p class="empty">찾을 말을 적고 Enter나 찾기를 누르세요.</p>`:`<div class="srh"><span>"${esc(SR.q)}" 검색 결과 ${SR.list.length}건${SR.list.length>=60?" (앞의 60건)":""}</span></div>`+(SR.list.length?SR.list.map(card).join(""):`<p class="empty">찾는 주문이 없어요.</p>`);return}
+ if(VIEW==="search"){$("#list").innerHTML=!SR?`<p class="empty">찾을 말을 적고 Enter나 찾기를 누르세요.</p>`:`<div class="srh"><span>"${esc(SR.q)}" 검색 결과 ${SR.list.length}건${SR.list.length>=60?" (앞의 60건)":""}</span></div>`+(SR.list.length?listH(SR.list):`<p class="empty">찾는 주문이 없어요.</p>`);return}
  if(flt==="log"){drawLog();return}
  $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${TLABEL[t]||t}<span class="sfx"> 주문</span><span class="cnt">${ORD.filter(o=>o.type===t&&o.status==="확인 전").length||""}</span></button>`).join("");
- if(flt==="late"){for(const b of document.querySelectorAll("#tabs .on"))b.classList.remove("on");const L=lateL();$("#list").innerHTML=L.length?L.map(card).join(""):`<p class="empty">하루 넘게 입금을 기다리는 주문이 없어요.</p>`;return}
+ if(flt==="late"){for(const b of document.querySelectorAll("#tabs .on"))b.classList.remove("on");const L=lateL();$("#list").innerHTML=L.length?listH(L):`<p class="empty">하루 넘게 입금을 기다리는 주문이 없어요.</p>`;return}
  const q=onlyNo($("#q").value.trim());
  const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>[l.rn,l.rp||"",l.addr||"",l.item||""].join(" "))].join(" ").includes(q)||(/^[\d-]{4,}$/.test(q)&&[o.sp,...o.lines.map(l=>l.rp||"")].join(" ").replace(/\D/g,"").includes(q.replace(/\D/g,"")))));
- $("#list").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요."}</p>`;
+ $("#list").innerHTML=rows.length?listH(rows):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요."}</p>`;
 }
 function card(o){
  const ok=o.status==="완료",d=new Date(o.at),hm=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
  const ca=o.confirmedAt?new Date(o.confirmedAt):null;
- const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push(`${l.item} × ${l.qty}`));
+ const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push([l.item,l.qty]));
  const isCx=o.status==="취소";
- if(isCx)return `<div class="card cx">
- <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">취소됨</span></div>
- <div class="who"><b>${esc(o.sn)}</b> ${tel(o.sp)}${o.payer?` · 입금자 ${esc(o.payer)}`:""}</div>
- <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}</li>`).join("")}</ul>
+ const top=t=>`<div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${t}</span></div>
+ <div class="pn"><b>${o.payer?`입금자 ${esc(o.payer)}`:esc(o.sn)}</b><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span></div>
+ <div class="fx who"><span class="k">보내는 분</span><span class="v">${esc(o.sn)} ${tel(o.sp)}</span></div>`;
+ const G=Object.values(byDest),dest=G.map((x,i)=>`<div class="fx"><span class="k">받는 곳${G.length>1?" "+(i+1):""}</span><div class="v">${esc(x.rn)}${x.items.map(t=>`<div>${itemH(t[0],t[1])}</div>`).join("")}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!isCx&&!ok&&!x.zip?`<div class="nz">확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</div></div>`).join("");
+ if(isCx)return `<div class="card cx">${top("취소됨")}${dest}
  <div class="why">취소 ${esc(o.cx)}</div>
- <div class="foot"><span class="tot">${won(o.total)}</span><span class="act"><button type="button" class="rest" data-a="restore" data-n="${esc(o.no)}">↩ 복구</button></span></div></div>`;
+ <div class="foot"><span class="act"><button type="button" class="rest" data-a="restore" data-n="${esc(o.no)}">복구</button></span></div></div>`;
  const btn=ok&&o.up?"":ok?(sure===o.no?`<button type="button" class="sure" data-a="undo2" data-n="${esc(o.no)}">정말 취소할까요?</button><button type="button" class="undo" data-a="keep">아니요</button>`:`<button type="button" class="undo" data-a="undo" data-n="${esc(o.no)}">확인 취소</button>`)
   :`<button type="button" class="pay" data-a="pay" data-n="${esc(o.no)}">결제 확인</button>`;
  const cxBtn=CX&&CX.no===o.no?"":`<button type="button" class="cxb" data-a="cxopen" data-n="${esc(o.no)}">주문 취소</button>`;
@@ -408,13 +464,11 @@ function card(o){
  <div class="foot"><button type="button" class="undo" data-a="cxclose">닫기</button><button type="button" class="go3" data-a="cxgo" data-n="${esc(o.no)}">주문 취소</button></div></div>`:"";
  const dup=dupsOf(sigOf(o.sp,o.lines),o.at,o.no);
  return `<div class="card${ok?" ok":""}">
- <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:"")+(o.up?" · 송장 올림":""):waitD(o)>=1?`입금 대기 ${waitD(o)}일째`:"결제 확인 전"}</span></div>
- <div class="who"><b>${esc(o.sn)}</b> ${tel(o.sp)}${o.payer?` · 입금자 <b>${esc(o.payer)}</b>`:""}</div>
+ ${top(ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:"")+(o.up?" · 송장 올림":""):waitD(o)>=1?`입금 대기 ${waitD(o)}일째`:"결제 확인 전")}
  ${dup.length?`<div class="dupw">⚠ <b>중복 주문일 수 있어요.</b> 같은 분·받는 곳·품목 주문이 또 있어요: ${dup.map(x=>`<b>${esc(x.no)}</b> (${md(x.at)}, ${esc(x.status)})`).join(", ")}. 손님께 확인하고 하나는 '주문 취소 → 중복 주문'으로 정리하세요.</div>`:""}
- ${o.note?`<div class="memo"><b>메시지</b> ${esc(o.note)}</div>`:""}
- <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!ok&&!x.zip?`<div class="nz">⚠ 확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</li>`).join("")}</ul>
- <div class="foot"><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span>
- ${o.type==="단체"?`<span class="fin"><input inputmode="numeric" aria-label="최종 금액" placeholder="할인 후 금액" value="${o.final===""?"":esc(o.final)}" data-fin="${esc(o.no)}"><button type="button" class="mini" data-a="fin" data-n="${esc(o.no)}">저장</button></span>`:""}
+ ${o.note?`<div class="fx memo1"><span class="k">메시지</span><span class="v">${esc(o.note)}</span></div>`:""}
+ ${dest}
+ <div class="foot">${o.type==="단체"?`<span class="fin"><input inputmode="numeric" aria-label="최종 금액" placeholder="할인 후 금액" value="${o.final===""?"":esc(o.final)}" data-fin="${esc(o.no)}"><button type="button" class="mini" data-a="fin" data-n="${esc(o.no)}">저장</button></span>`:""}
  <span class="act">${cxBtn}${ED&&ED.no===o.no?"":`<button type="button" class="edb" data-a="edopen" data-n="${esc(o.no)}">고치기</button>`}${btn}</span></div>${!ok&&!isFarm(o)&&(waitD(o)>=1||o.type==="전화·문자")?`<div class="foot">${waitD(o)>=1?msgBtn(o,"ask","입금 안내 문자"):msgBtn(o,"new","계좌 안내 문자")}</div>`:""}${ED&&ED.no===o.no?edDlg(o):dlg}</div>`;
 }
 $("#list").addEventListener("click",e=>{const r=e.target.closest(".rs button[data-r]");if(r&&CX){CX.reason=r.dataset.r;if(CX.reason!=="기타")CX.etc="";draw();if(CX.reason==="기타"){const i=$("#cxEtc");if(i)i.focus()}}});
@@ -442,13 +496,19 @@ async function drawLog(){
 $("#list").addEventListener("change",e=>{if(e.target.id==="whoSet"){setWho(e.target.value);$("#msg").textContent=WHO?`이제부터 기록에 "${WHO}"(으)로 남아요.`:""}});
 /* 결제 확인 뒤: 무엇을 확인했는지 보여주고 바로 되돌릴 수 있게 */
 let okNo="";
-function okShow(no,o){okNo=no;const el=$("#okm");el.innerHTML=`<span>✓ <b>${esc(no)}</b> ${esc(o.sn||"")} 님 ${won(o.total)} 결제 확인했어요. '완료' 목록과 롯데송장 파일에 들어갔어요.</span>${o.no?msgBtn(o,"paid","입금 확인 문자"):""}<button type="button" id="okUndo">되돌리기</button>`;el.hidden=false}
+function okShow(no,o){okNo=no;const el=$("#okm");el.innerHTML=`<span>✓ <b>${esc(no)}</b> ${esc(o.sn||"")} 님 ${won(o.total)} 결제 확인했어요. '완료' 목록과 롯데송장 파일에 들어갔어요.</span>${o.no?msgBtn(o,"paid","입금 확인 문자"):""}<button type="button" id="okUndo">되돌리기</button>`;okOpen()}
+function okOpen(){const el=$("#okm");el.insertAdjacentHTML("beforeend",`<button type="button" id="okX">닫기</button>`);el.hidden=false}
 function okHide(){okNo="";$("#okm").hidden=true}
-$("#okm").addEventListener("click",async e=>{if(e.target.id!=="okUndo"||!okNo)return;const b=e.target;b.disabled=true;b.textContent="되돌리는 중…";
- try{await run("staffSetPaid",PIN,okNo,false,WHO);const n=okNo;okHide();LOG=null;await load();if(SR)await searchAll(true);$("#msg").textContent="";$("#okm").innerHTML=`<span>↩ ${esc(n)} 결제 확인을 되돌렸어요. 다시 '확인 전' 목록에 있어요.</span>`;$("#okm").hidden=false}
+$("#okm").addEventListener("click",async e=>{if(e.target.id==="okX"){okHide();return}if(e.target.id!=="okUndo"||!okNo)return;const b=e.target;b.disabled=true;b.textContent="되돌리는 중…";
+ try{await run("staffSetPaid",PIN,okNo,false,WHO);const n=okNo;okHide();LOG=null;await load();if(SR)await searchAll(true);$("#msg").textContent="";$("#okm").innerHTML=`<span>↩ ${esc(n)} 결제 확인을 되돌렸어요. 다시 '확인 전' 목록에 있어요.</span>`;okOpen()}
  catch(er){$("#msg").textContent="되돌리지 못했어요. "+(er.message||"");b.disabled=false;b.textContent="되돌리기"}});
 $("#list").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,no=b.dataset.n;
+ if(a==="sel"){
+  if(ED&&ED.no!==no&&JSON.stringify(ED.lines)!==JSON.stringify(ED.was)){ED.msg="고치던 주문이 있어요. '저장'이나 '닫기'를 먼저 눌러주세요.";draw();const m=$("#edM");if(m)m.scrollIntoView({block:"center"});return}
+  if(ED&&ED.no!==no)ED=null;if(CX&&CX.no!==no)CX=null;sure="";
+  SEL=SEL===no&&!WIDE.matches?"":no;if(!SEL){ED=null;CX=null}draw();
+  const f=document.querySelector(`.rb[data-n="${CSS.escape(no)}"]`);if(f){f.focus({preventScroll:true});if(f.getBoundingClientRect().top<0)f.scrollIntoView({block:"start"})}return}
  if(a==="undo"){sure=no;draw();return}
  if(a==="edopen"){const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));if(!o)return;ED={no,lines:edLines(o),was:edLines(o),c:{},msg:""};CX=null;sure="";draw();return}
  if(a.startsWith("ed")){edClick(a,b);return}
@@ -471,7 +531,7 @@ $("#list").addEventListener("click",async e=>{
   if(a==="undo2"){const r=await run("staffSetPaid",PIN,no,false,WHO);wn=r&&r.warn||""}
   if(a==="restore")await run("staffRestore",PIN,no,WHO);
   if(a==="fin"){const v=document.querySelector(`input[data-fin="${CSS.escape(no)}"]`).value.replace(/\D/g,"");await run("staffSetFinal",PIN,no,v,WHO)}
-  sure="";LOG=null;await load();if(SR)await searchAll(true);if(wn)$("#msg").textContent="⚠ "+wn;
+  sure="";LOG=null;await load();if(SR)await searchAll(true);if(ED||CX)draw();if(wn)$("#msg").textContent="⚠ "+wn;
  }catch(er){$("#msg").textContent="저장하지 못했어요. "+(er.message||"");b.disabled=false;b.textContent=bt}
 });
 // 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안의 표에서 바로 입력
