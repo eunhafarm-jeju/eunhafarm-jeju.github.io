@@ -535,6 +535,7 @@ function submitOrder(o) {
   });
   if (!rows.length) throw new Error('품목을 골라주세요.');
 
+  const staff = mode === 'phone' && isStaff_(o.pin);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     // 인터넷이 끊겨 다시 누른 주문: 같은 열쇠면 새로 저장하지 않고 처음 접수한 번호를 돌려줘요
@@ -545,6 +546,7 @@ function submitOrder(o) {
       if (was.sum === sum) return was.res;
       throw new Error('앞서 누른 주문이 이미 접수됐어요 (주문번호 ' + was.res.no + '). 내용을 바꾸려면 농장에 알려주세요. 한 건 더 주문하시는 거면 다시 눌러주세요.');
     }
+    const lim = staff ? null : limit_(cache, sp);   // 장난 주문 막기
     const sh = ordSheet_();
     const now = new Date();
     const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyMMdd');
@@ -561,9 +563,28 @@ function submitOrder(o) {
     sh.getRange(sh.getLastRow() - rows.length + 1, 2, rows.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     sh.getRange(sh.getLastRow() - rows.length + 1, 3, rows.length, 1).setBackground(TYPE_COLOR[MODES[mode]]).setFontWeight('bold');
     const res = { no, total, boxes, payM };
+    if (lim) lim();
     if (ck) try { SpreadsheetApp.flush(); cache.put(ck, JSON.stringify({ sum, res }), 21600); } catch (e) {}
     return res;
   } finally { lock.releaseLock(); }
+}
+
+/* 장난 주문 막기: 10분 동안 같은 연락처 10건, 손님 주문 모두 합쳐 100건까지만 받아요. 직원이 쓰는 표는 세지 않아요.
+ *  돌려주는 함수는 저장이 끝난 뒤에 불러서 한 건을 세요. */
+const LIM_ONE = 10, LIM_ALL = 100;
+function limit_(cache, sp) {
+  const w = Math.floor(Date.now() / 6e5), a = 'lim_' + w + '_' + phoneDigits_(sp), b = 'lim_' + w + '_all';
+  const na = Number(cache.get(a) || 0), nb = Number(cache.get(b) || 0);
+  if (na >= LIM_ONE || nb >= LIM_ALL) {
+    const tel = readSettings_().phones[0] || '';
+    throw new Error((na >= LIM_ONE ? '같은 연락처로 주문이 짧은 시간에 많이 들어왔어요.' : '지금 주문이 한꺼번에 많이 들어오고 있어요.') + ' 10분 뒤에 다시 눌러주시거나 농장으로 전화해 주세요.' + (tel ? ' (' + tel + ')' : ''));
+  }
+  return () => { try { cache.put(a, String(na + 1), 1200); cache.put(b, String(nb + 1), 1200); } catch (e) {} };
+}
+/** 로그인한 직원의 열쇠인지 (틀려도 비밀번호 틀림으로 세지 않아요) */
+function isStaff_(tok) {
+  if (!/^t_[0-9a-f-]{36}$/.test(String(tok || ''))) return false;
+  try { checkPin_(tok); return true; } catch (e) { return false; }
 }
 
 function getPayStatus(no) {

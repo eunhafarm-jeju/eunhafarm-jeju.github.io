@@ -614,8 +614,8 @@ $("#pgSave").onclick=async()=>{
   g.rows.forEach(i=>{const r=R[i],d=recip(i);const key=[d.self,d.name,d.phone,d.addr,d.addr2,d.memo].join("|");let x=map.get(key);
    if(!x){x={self:d.self,name:d.name,phone:d.phone,zip:d.zip,addr:d.addr,addr2:d.addr2,memo:d.memo,items:[]};map.set(key,x);dests.push(x)}
    const p=P[r.prod];x.items.push({variety:p.variety,weight:p.weight,size:p.size,pack:p.pack,qty:parseInt(r.qty,10),sizeEtc:r.sizeEtc.trim()})});
-  const farm=!g.sn&&!g.sp;if(!R[g.i].key){R[g.i].key=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,12);save()}const payload={key:R[g.i].key,mode:"phone",grp:"",sName:farm?CFG.farm:g.sn,sPhone:farm?(CFG.phones||[])[0]:g.sp,payer:farm?g.payer:(g.payer||g.sn),note:g.note,dests};
-  try{const res=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).submitOrder(payload));done.push({g,res});boxes+=res.boxes||0;tot+=res.total||0}
+  const farm=!g.sn&&!g.sp;if(!R[g.i].key){R[g.i].key=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,12);save()}const payload={key:R[g.i].key,pin:pin(),mode:"phone",grp:"",sName:farm?CFG.farm:g.sn,sPhone:farm?(CFG.phones||[])[0]:g.sp,payer:farm?g.payer:(g.payer||g.sn),note:g.note,dests};
+  try{const res=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(window.koErr?window.koErr(e,true):e)).submitOrder(payload));done.push({g,res});boxes+=res.boxes||0;tot+=res.total||0}
   catch(er){if(/이미 접수/.test(er&&er.message||""))R[g.i].key="";err(`${g.sn} 님 주문을 저장하지 못했어요. ${er&&er.message||""}`+(done.length?` (앞의 ${done.length}건은 저장됐어요)`:""));break}
  }
  const gone=new Set(done.flatMap(x=>{const g=x.g;const end=g.rows[g.rows.length-1];const s=[];for(let i=g.i;i<=end;i++)s.push(i);return s}));
