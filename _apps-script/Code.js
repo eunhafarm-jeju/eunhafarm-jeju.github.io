@@ -72,15 +72,26 @@ function fixPhones_() {
 }
 
 /* ---------- 자동 백업 ----------
- *  직원 화면이 열려 있으면 하루에 한 번, 그날 첫 새로고침 때 주문 탭과 설정(비밀번호·키 빼고)을 '농장명 백업' 파일에
- *  날짜 탭으로 베껴 둬요. 최근 14일치만 남겨요. 저장이 늦어지지 않게 화면이 따로 불러요. */
-const BK_KEEP = 14;
+ *  직원 화면이 열려 있으면 하루에 한 번, 그날 첫 새로고침 때 주문 탭과 설정(비밀번호·키 빼고)을 '농장명 백업 yyyy-MM' 파일에
+ *  날짜 탭으로 베껴 둬요. 파일 하나에 다 넣으면 구글 시트 크기 한도에 걸려서 달마다 나눠요. 최근 6개월치를 남겨요. 저장이 늦어지지 않게 화면이 따로 불러요. */
+const BK_KEEP = 183;   // 6개월 (2026-12-23 사용자 결정)
+const bkMonths_ = () => Object.keys(PropertiesService.getScriptProperties().getProperties()).map(k => (k.match(/^book_백업 (\d{4}-\d\d)$/) || [])[1]).filter(Boolean).sort();
+/** 가장 최근 백업 파일 주소 */
+function bkUrl_() { const m = bkMonths_().pop(), b = m && bookFor_('백업 ' + m, false); return b ? b.getUrl() : ''; }
+/** 보관 기간이 지난 날짜 탭 지우기. 다 지난 달은 빈 파일만 남고 목록에서 빠져요 */
+function bkPrune_(now) {
+  const cut = Utilities.formatDate(new Date(now.getTime() - BK_KEEP * 864e5), 'Asia/Seoul', 'yyyy-MM-dd');
+  bkMonths_().filter(m => m <= cut.slice(0, 7)).forEach(m => {
+    const b = bookFor_('백업 ' + m, false); if (!b) return;
+    b.getSheets().forEach(x => { const d = x.getName().slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(d) && d <= cut) b.deleteSheet(x); });
+    if (m < cut.slice(0, 7)) PropertiesService.getScriptProperties().deleteProperty('book_백업 ' + m);
+  });
+}
 function staffBackup(pin) {
   checkPin_(pin);
   const props = PropertiesService.getScriptProperties(), now = new Date();
   const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd'), was = props.getProperty('bkDay') || '';
-  const url = () => { const b = bookFor_('백업', false); return b ? b.getUrl() : ''; };
-  if (was === day) return { day, url: url() };
+  if (was === day) return { day, url: bkUrl_() };
   if (now.getTime() - Number(props.getProperty('bkTry') || 0) < 10 * 6e4) return { busy: true };   // 다른 화면이 하는 중
   const lock = LockService.getScriptLock(); if (!lock.tryLock(3000)) return { busy: true };
   let ord, set;
@@ -92,8 +103,14 @@ function staffBackup(pin) {
     props.setProperty('bkTry', String(now.getTime()));
   } finally { lock.releaseLock(); }
   try {
-    if (props.getProperty('book_백업') && !bookFor_('백업', false)) throw new Error('백업 파일을 열지 못했어요.');
-    const b = bookFor_('백업', true);
+    const kind = '백업 ' + day.slice(0, 7), has = !!props.getProperty('book_' + kind), before = has ? [] : bkMonths_();
+    if (has && !bookFor_(kind, false)) throw new Error('백업 파일을 열지 못했어요.');
+    const b = bookFor_(kind, true);
+    if (!has) {   // 새 달 파일의 첫 탭에는 지난 달 백업 파일 주소를 적어 둬요
+      const g = [['주문 자동 백업', '날짜마다 탭이 하나씩 있어요. ' + BK_KEEP + '일(6개월)이 지난 탭은 저절로 지워져요.']]
+        .concat(before.map(m => { const x = bookFor_('백업 ' + m, false); return [m + ' 백업 파일', x ? x.getUrl() : '']; }));
+      b.getSheets()[0].setName('안내').getRange(1, 1, g.length, 2).setValues(g);
+    }
     const put = (name, v) => {
       const old = b.getSheetByName(name); if (old) old.clear();
       const sh = old || b.insertSheet(name, 0), w = Math.max.apply(null, v.map(r => r.length));
@@ -101,11 +118,12 @@ function staffBackup(pin) {
       // 0815 같은 글자가 바뀌지 않게 모두 글자 형식으로, 날짜는 읽을 수 있는 글로
       const g = v.map(r => r.map(x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd HH:mm') : x));
       sh.getRange(1, 1, g.length, w).setNumberFormat('@').setValues(g);
+      // 빈 줄·빈 칸도 파일 크기에 들어가서 잘라내요
+      if (sh.getMaxRows() > g.length) sh.deleteRows(g.length + 1, sh.getMaxRows() - g.length);
+      if (sh.getMaxColumns() > w) sh.deleteColumns(w + 1, sh.getMaxColumns() - w);
     };
     put(day + ' 설정', set); put(day, ord);
-    // 오래된 날짜 탭 지우기
-    const days = b.getSheets().map(x => x.getName()).filter(n => /^\d{4}-\d\d-\d\d$/.test(n)).sort();
-    days.slice(0, Math.max(0, days.length - BK_KEEP)).forEach(d => [d, d + ' 설정'].forEach(n => { const x = b.getSheetByName(n); if (x) b.deleteSheet(x); }));
+    try { bkPrune_(now); } catch (e) {}   // 못 지워도 백업은 된 거예요. 다음 날 다시 지워요
     props.setProperty('bkDay', day);
     return { day, url: b.getUrl(), done: true };
   } catch (e) {
@@ -634,7 +652,7 @@ function staffLogin(pin) {
 function staffLinks(pin) {
   checkPin_(pin);
   const u = k => { const b = bookFor_(k, false); return b ? b.getUrl() : ''; };
-  return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(), chk: u('직원확인'), lot: u('롯데송장'), cx: u('취소기록'), bk: u('백업'), app: ScriptApp.getService().getUrl() };
+  return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(), chk: u('직원확인'), lot: u('롯데송장'), cx: u('취소기록'), bk: bkUrl_(), app: ScriptApp.getService().getUrl() };
 }
 
 function orderList_(v, keep) {
