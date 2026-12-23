@@ -89,6 +89,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #done{display:none}
 .sms{border:2px solid var(--leaf);border-radius:14px;padding:14px;margin-top:12px}.sms>b{font-size:17px}.smsb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}.smsb a{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px}.smsb a[hidden]+button{grid-column:1/-1}.smsb button{min-height:54px;font-weight:700;font-size:17px;background:var(--card);border:1.5px solid var(--leaf);color:var(--ink)}
 .dh{font:700 17px "Gowun Dodum",sans-serif;margin:18px 0 4px}#doneList li{display:block}#doneList small{color:var(--sub);font-size:14px}
+#swapT{margin:12px 0;padding:12px 14px;border-radius:12px;background:#fdeceb;color:#8a2b20;font-weight:700}
 #warnT{max-width:720px;margin:0 auto 8px;color:var(--bad);font-size:14px;font-weight:700}
 #lastGo,#reGo{margin-bottom:12px;background:var(--card);border-style:solid}
 body.emb>header{display:none}body.emb main{margin-top:12px}
@@ -137,6 +138,7 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <h2><span class="n">2</span>받는 곳과 품목</h2>
 <p class="hint" style="margin:0">받는 곳마다 품목을 여러 개 담을 수 있어요.</p>
 <details id="bulk" hidden><summary>받는 분 명단 한 번에 넣기</summary><p class="hint">엑셀에서 이름, 연락처, 주소 순서의 칸을 그대로 복사해 붙여넣으세요. 한 줄에 한 명이에요. 품목은 마지막 받는 곳과 같게 들어가요.</p><textarea id="bulkTxt" rows="5" aria-label="받는 분 명단"></textarea><button type="button" class="ghost" id="bulkAdd">명단으로 받는 곳 만들기</button><p class="hint" id="bulkMsg"></p></details>
+<p id="swapT" role="alert" hidden></p>
 <div id="dests"></div>
 <div class="addD">
 <button type="button" class="ghost" id="addDest">+ 다른 받는 곳 추가</button>
@@ -160,9 +162,9 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <section id="done">
 <h2>주문이 접수됐어요</h2>
 <p style="margin-top:0">주문번호 <b id="doneNo"></b> · 총 <b id="doneBox"></b>박스 · <b id="doneTot"></b></p>
-<div class="paychk" id="payChk" hidden><div><span class="hint">결제 상태</span><b id="payState">결제 확인 전</b><span class="hint" id="payHint">직원에게 이 화면을 보여주세요. 결제를 확인하면 자동으로 바뀌어요.</span></div></div>
 <div class="acct" id="doneAcct"><div><span id="dBank"></span><br><b id="dAcc"></b><br><span id="dHolder"></span></div><button type="button" id="cpAcc2">계좌 복사</button>
 <div class="anote"><p class="hint" id="doneGrp" hidden>단체 할인이 적용된 최종 금액은 농장에서 따로 안내드려요.</p><p class="paynote">입금 완료 시 입금완료 문자 부탁드립니다.</p></div></div>
+<div class="paychk" id="payChk" hidden><div><span class="hint">결제 상태</span><b id="payState">결제 확인 전</b><span class="hint" id="payHint">직원에게 이 화면을 보여주세요. 결제를 확인하면 자동으로 바뀌어요.</span></div></div>
 <div class="sms" id="smsBox" hidden><b>입금하셨으면 문자로 알려주세요</b><p class="hint">주문 내용이 아래처럼 채워져 있어요. 입금한 뒤에 보내주세요.</p>
 <div class="smsb"><a class="big" id="smsGo">문자로 보내기</a><button type="button" id="smsCp">복사하기</button></div><pre id="smsT"></pre></div>
 <h3 class="dh">주문 내용</h3><ul class="sumlist" id="doneList"></ul>
@@ -196,7 +198,10 @@ let S={dests:[newDest()]};
 try{const d=JSON.parse(localStorage.getItem("gyulOrder_"+CFG.mode)||"null");if(d&&d.dests&&d.dests.length){S=d;S.dests.forEach(x=>{x.busy=false});for(const k of ["sName","sPhone","payer","grp","note"])$("#"+k).value=d[k]||""}}catch(e){}
 const payM=()=>MODE==="onsite"?"":"계좌이체";
 let MODE="basic";
-for(const d of S.dests)for(const it of d.items)fixItem(it);
+/* 저장돼 있던 품목이 지금은 판매하지 않으면 다른 품목으로 바꾸고, 바꾼 것을 꼭 알려줘요 */
+function fixDests(L){const out=[];L.forEach((d,di)=>d.items.forEach(it=>{const nm=()=>[it.variety,it.weight,sz(it),it.pack].filter(Boolean).join(" "),had=it.variety,o=nm(),live=P.some(p=>KEYS.every(k=>p[k]===it[k]));fixItem(it);if(had&&!live)out.push(`받는 곳 ${di+1}: ${o} → ${nm()}`)}));
+ const m=$("#swapT");m.hidden=!out.length;m.textContent=out.length?`지금 판매하지 않는 품목이 있어 바꿔 두었어요. 맞는지 꼭 확인해 주세요. (${out.slice(0,5).join(", ")}${out.length>5?` 외 ${out.length-5}개`:""})`:"";return out.length}
+fixDests(S.dests);
 const syncPay=()=>{const on=$("#paySame").checked;$("#payer").disabled=on;if(on){$("#payer").value=$("#sName").value;$("#payer").classList.remove("bad")}};
 $("#paySame").checked=!!S.paySame;syncPay();
 $("#paySame").addEventListener("change",()=>{syncPay();save()});
@@ -315,7 +320,7 @@ const copy=async(txt,btn,label)=>{try{await navigator.clipboard.writeText(txt);b
 $("#cpAcc").onclick=e=>copy(CFG.account.replace(/\D/g,""),e.currentTarget,"계좌 복사");
 $("#cpAcc2").onclick=e=>copy(CFG.account.replace(/\D/g,""),e.currentTarget,"계좌 복사");
 
-const telOk=v=>v.replace(/\D/g,"").length>=9;
+const telOk=v=>{const d=v.replace(/\D/g,"");return /^010/.test(d)?d.length===11:d.length>=9&&d.length<=12};
 let warnKey="";
 $("#f").addEventListener("submit",e=>{
  e.preventDefault();const miss=[];
@@ -323,7 +328,7 @@ $("#f").addEventListener("submit",e=>{
  const sn=$("#sName").value.trim(),sp=$("#sPhone").value.trim(),pay=$("#payer").value.trim();
  need($("#sName"),sn,"보내는 분 이름");need($("#sPhone"),telOk(sp),"보내는 분 연락처");if(MODE==="basic"||MODE==="group")need($("#payer"),pay,"입금자명");
  S.dests.forEach((d,di)=>{if(!d.self){need($("#n"+di),d.name.trim(),`받는 곳 ${di+1} 받는 분`);need($("#p"+di),telOk(d.phone),`받는 곳 ${di+1} 연락처`)}need($("#a"+di),d.addr.trim(),`받는 곳 ${di+1} 주소`);d.items.forEach((it,ii)=>{if(it.size==="기타")need($(`#e${di}_${ii}`),(it.sizeEtc||"").trim(),`받는 곳 ${di+1} 사이즈 직접 입력`)})});
- if(miss.length){$("#err").textContent="아직 비어 있어요: "+miss.join(", ");document.querySelector(".bad")?.focus();return}
+ if(miss.length){$("#err").textContent="비어 있거나 번호가 잘못된 칸이 있어요: "+miss.join(", ");document.querySelector(".bad")?.focus();return}
  $("#err").textContent="";
  {const un=S.dests.map((d,i)=>d.ok?0:i+1).filter(Boolean),nd=S.dests.map((d,i)=>d.ok&&/\)$/.test(d.addr)&&!d.addr2.trim()?i+1:0).filter(Boolean);
   const k=JSON.stringify([un,nd,S.dests.map(d=>d.addr)]),few=a=>a.length>5?a.slice(0,5).join(", ")+" 등 "+a.length+"곳":a.join(", ");
@@ -350,7 +355,17 @@ function smsText(r){
  const L=r.dests.slice(0,10).map((d,i)=>`${r.dests.length>1?i+1+". ":""}${d.name} - ${d.items.join(", ")}`);
  if(r.dests.length>10)L.push(`그 외 ${r.dests.length-10}곳`);
  return [`[${CFG.farm} 귤 주문]`,`주문번호: ${r.no}`,`보내는 분: ${r.sn} (${r.sp.replace(/\D/g,"").replace(/^(\d{3})(\d{3,4})(\d{4})$/,"$1-$2-$3")})`,`입금자명: ${r.payer}`,"받는 분",...L,MODE==="group"?`총 ${r.boxes}박스`:`총 ${r.boxes}박스, ${won(r.total)}`,"","입금 완료했어요. 확인 부탁드려요."].join("\n")}
+/* 일반·단체: 완료 화면을 열 때와 다시 돌아왔을 때 농장이 입금을 확인했는지 보여줘요 */
+const payOf=no=>new Promise((ok,no2)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no2).getPayStatus(no));
+let shown=null;
+function payView(){const r=shown;if(!r||MODE==="onsite"||MODE==="phone")return;
+ payOf(r.no).then(st=>{if(shown!==r)return;const ok=st==="완료",cx=st==="취소";$("#payChk").hidden=!(ok||cx||st==="확인 전");$("#payChk").classList.toggle("ok",ok);
+  $("#payState").textContent=ok?"입금 확인 완료":cx?"취소된 주문이에요":"입금 확인 전";
+  $("#payHint").textContent=ok?"농장에서 입금을 확인했어요. 감사합니다!":cx?"궁금한 점은 아래 문의 번호로 연락해 주세요.":"농장에서 입금을 확인하면 여기에 표시돼요. 이 화면은 주문한 휴대폰의 같은 인터넷 앱에서만 다시 볼 수 있어요.";
+  if(ok||cx){$("#smsBox").hidden=true;$("#doneAcct").hidden=true}}).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)payView()});
 function showDone(r){
+ shown=r;
  $("#doneNo").textContent=r.no;$("#doneBox").textContent=r.boxes;$("#doneTot").textContent=(MODE==="group"?"정가 ":"")+won(r.total);
  $("#doneAcct").hidden=!r.acct;$("#doneGrp").hidden=MODE!=="group";
  $("#doneList").innerHTML=r.dests.map(d=>`<li><b>${esc(d.name)}</b><br>${d.items.map(esc).join("<br>")}<br><small>${esc(d.addr)}</small></li>`).join("");
@@ -359,12 +374,12 @@ function showDone(r){
   $("#smsT").textContent=t;$("#smsGo").hidden=!(mob&&smsTel);$("#smsGo").href=`sms:${smsTel}${ios?"&":"?"}body=${encodeURIComponent(t)}`}
  $("#payChk").hidden=MODE!=="onsite";$("#payChk").classList.remove("ok");$("#payState").textContent="결제 확인 전";
  $("#f").style.display="none";$("#bar").style.display="none";$("#done").style.display="block";window.scrollTo(0,0);
- if(MODE==="onsite")poll(r.no)}
+ if(MODE==="onsite")poll(r.no);else payView()}
 $("#smsCp").onclick=e=>copy($("#smsT").textContent,e.currentTarget,"복사하기");
-function lastBtn(){let r=null;try{r=JSON.parse(localStorage.getItem("gyulLast_"+MODE)||"null")}catch(e){}const b=$("#lastGo");b.hidden=!(r&&Date.now()-r.at<7*864e5);if(!b.hidden){b.textContent=`지난 주문 ${r.no} 다시 보기 (계좌, 입금 문자)`;b.onclick=()=>showDone(r)}
+function lastBtn(){let r=null;try{r=JSON.parse(localStorage.getItem("gyulLast_"+MODE)||"null")}catch(e){}const b=$("#lastGo");b.hidden=!(r&&Date.now()-r.at<7*864e5);if(!b.hidden){b.textContent=`지난 주문 ${r.no} 다시 보기 (입금 확인, 계좌)`;b.onclick=()=>showDone(r)}
  const a=$("#reGo"),A=r&&r.again,blank=!$("#sName").value.trim()&&S.dests.length===1&&!S.dests[0].name&&!S.dests[0].addr;a.hidden=!(A&&blank&&Date.now()-r.at<400*864e5);
  if(!a.hidden){a.textContent=`지난번처럼 다시 주문하기 (${r.dests[0].name} 님${r.dests.length>1?` 외 ${r.dests.length-1}곳`:""})`;
-  a.onclick=()=>{S={dests:A.dests.map(d=>({...newDest(),...d,items:d.items.map(i=>fixItem({...i}))}))};$("#sName").value=r.sn;$("#sPhone").value=r.sp;$("#payer").value=r.payer;$("#grp").value=A.grp||"";$("#paySame").checked=!!A.paySame;syncPay();render();a.hidden=true;$("#dests").scrollIntoView({behavior:"smooth",block:"start"})}}}
+  a.onclick=()=>{S={dests:A.dests.map(d=>({...newDest(),...d,items:d.items.map(i=>({...i}))}))};fixDests(S.dests);$("#sName").value=r.sn;$("#sPhone").value=r.sp;$("#payer").value=r.payer;$("#grp").value=A.grp||"";$("#paySame").checked=!!A.paySame;syncPay();render();a.hidden=true;$($("#swapT").hidden?"#dests":"#swapT").scrollIntoView({behavior:"smooth",block:"center"})}}}
 function poll(no){
  clearTimeout(pollT);
  google.script.run.withSuccessHandler(st=>{
@@ -372,7 +387,7 @@ function poll(no){
   pollT=setTimeout(()=>poll(no),5000);
  }).withFailureHandler(()=>{pollT=setTimeout(()=>poll(no),10000)}).getPayStatus(no);
 }
-$("#again").onclick=()=>{clearTimeout(pollT);try{sessionStorage.removeItem("gyulDone_"+MODE)}catch(e){}warnKey="";lastBtn();S={dests:[newDest()]};for(const k of ["sName","sPhone","payer","grp","note"])$("#"+k).value="";$("#paySame").checked=false;syncPay();$("#f").style.display="";$("#bar").style.display="";$("#done").style.display="none";render();window.scrollTo(0,0)};
+$("#again").onclick=()=>{clearTimeout(pollT);shown=null;try{sessionStorage.removeItem("gyulDone_"+MODE)}catch(e){}warnKey="";lastBtn();S={dests:[newDest()]};$("#swapT").hidden=true;for(const k of ["sName","sPhone","payer","grp","note"])$("#"+k).value="";$("#paySame").checked=false;syncPay();$("#f").style.display="";$("#bar").style.display="";$("#done").style.display="none";render();window.scrollTo(0,0)};
 let postDi=0;
 function openPost(di,q){
  postDi=di;

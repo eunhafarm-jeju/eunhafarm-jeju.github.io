@@ -149,6 +149,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
 const dig=v=>String(v||"").replace(/\D/g,"");
+const telOk=v=>{const d=dig(v);return /^010/.test(d)?d.length===11:d.length>=9&&d.length<=12};
 const CFG=window.PG_CFG||{products:[]},P=CFG.products||[];
 const PACKS=new Set(P.map(p=>p.pack));
 const plabel=p=>p?`${p.variety} ${p.weight} ${p.size}${PACKS.size>1||p.pack!=="가정용"?" "+p.pack:""}`:"";
@@ -242,7 +243,7 @@ function decorate(){
   const ds=new Set(),last=g.rows[g.rows.length-1];let b=0,t=0;
   g.rows.forEach(i=>{const r=R[i];ds.add(r._dit?r._from:i);b+=parseInt(r.qty,10)||0;t+=amt(r);if(!r._dit&&!r.ok)un++});
   const self=g.rows.length&&g.rows.every(i=>{const x=R[i];return x.self||(x._dit&&R[x._from].self)});
-  const farm=!g.sn&&!g.sp,miss=[];if(!farm){if(!g.sn)miss.push("보내는 분 이름");if(dig(g.sp).length<9)miss.push("보내는 분 연락처")}
+  const farm=!g.sn&&!g.sp,miss=[];if(!farm){if(!g.sn)miss.push("보내는 분 이름");if(!telOk(g.sp))miss.push("보내는 분 연락처")}
   all.o++;all.d+=ds.size;all.b+=b;all.t+=t;
   const tr=document.createElement("tr");tr.className="sub";
   tr.innerHTML=`<td colspan="${showPay?16:15}">주문 ${all.o} · <b>${esc(farm?(CFG.farm||"농장")+" (농장 기본)":g.sn)}</b>${self?" (본인 수령)":` · 받는 곳 ${ds.size}곳`} · ${b}박스 · <b>${won(t)}</b>${g.payer&&g.payer!==g.sn?` · 입금자 <b>${esc(g.payer)}</b>`:""}${miss.length?` · <span class="bad">${miss.join(", ")} 적어주세요</span>`:""}</td>`;
@@ -593,9 +594,9 @@ $("#pgSave").onclick=async()=>{
  const un=[];
  for(const [n,g] of orders.entries()){
   const farm=!g.sn&&!g.sp;
-  if(!farm&&(!g.sn||dig(g.sp).length<9))return bad(g.i,g.sn?"sp":"sn",`주문 ${n+1}(${g.i+1}번 줄) 보내는 분 이름과 연락처를 확인해 주세요.`);
+  if(!farm&&(!g.sn||!telOk(g.sp)))return bad(g.i,g.sn?"sp":"sn",`주문 ${n+1}(${g.i+1}번 줄) 보내는 분 이름과 연락처를 확인해 주세요.`);
   for(const i of g.rows){const r=R[i],d=recip(i);
-   if(!d.self&&(!d.name||dig(d.phone).length<9))return bad(d.row,d.name?"phone":"name",`${i+1}번 줄 받는 분 이름과 연락처를 확인해 주세요.`);
+   if(!d.self&&(!d.name||!telOk(d.phone)))return bad(d.row,d.name?"phone":"name",`${i+1}번 줄 받는 분 이름과 연락처를 확인해 주세요.`);
    if(!d.addr)return bad(d.row,"raw",`${i+1}번 줄 주소가 비어 있어요.`);
    if(!P[r.prod])return bad(i,"prod",`${i+1}번 줄 품목을 골라주세요.`)
    if((P[r.prod]||{}).size==="기타"&&!r.sizeEtc.trim())return bad(i,"sizeEtc",`${i+1}번 줄 기타 사이즈를 적어주세요.`);

@@ -71,6 +71,18 @@ function fixPhones() {
   ['직원확인', '롯데송장'].forEach(k => { const b = bookFor_(k, false); if (b) b.getSheets().forEach(sh => fix(sh, ' ')); });
 }
 
+/** 전화번호 자릿수 확인: 010은 꼭 11자리, 나머지는 9~12자리 */
+function phoneOk_(x) { const d = phoneDigits_(x); return /^010/.test(d) ? d.length === 11 : d.length >= 9 && d.length <= 12; }
+
+/** 시트 줄이 모자라면 미리 늘려요 (구글 시트는 정해진 줄 수를 넘겨 쓰면 오류가 나요). last: 쓰려는 마지막 줄 */
+function needRows_(sh, last) {
+  const max = sh.getMaxRows();
+  if (last <= max) return;
+  const add = last - max + 500;
+  sh.insertRowsAfter(max, add);
+  sh.getRange(max + 1, 1, add, sh.getMaxColumns()).clearFormat();   // 마지막 줄의 취소 회색 등이 따라오지 않게
+}
+
 /* ---------- 처음 설정 ---------- */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -221,6 +233,7 @@ function putInv_(cfg, rows, tab, state) {
   const lots = rows.map(r => invRow_(cfg, r));
   const a = rows.map((r, i) => [String(r[C['구분']]), String(r[0])].concat(lots[i], [String(r[C['메시지']] || ''), state || '']));
   const start = chk.getLastRow() + 1, ls = lot.getLastRow() + 1;
+  needRows_(chk, start + a.length - 1); needRows_(lot, ls + lots.length - 1);
   invTextFmt_(chk, start, a.length, 3); chk.getRange(start, 14, a.length, 1).setNumberFormat('@');
   chk.getRange(start, 1, a.length, CHK_H.length).setValues(a);
   chk.getRange(start, 1, a.length, 1).setBackgrounds(a.map(r => [TYPE_COLOR[r[0]] || '#ffffff'])).setFontWeight('bold');
@@ -451,9 +464,8 @@ function submitOrder(o) {
   const cfg = readSettings_();
   const mode = MODES[o.mode] ? o.mode : 'basic';
   const t = v => String(v == null ? '' : v).trim().replace(/^[=\s]+/, '').slice(0, 200);   // '='로 시작하면 시트가 수식으로 봐서 떼요
-  const digits = v => t(v).replace(/\D/g, '');
   const sn = t(o.sName), sp = fmtPhone_(t(o.sPhone));
-  if (!sn || digits(sp).length < 9) throw new Error('보내는 분 이름과 연락처를 확인해 주세요.');
+  if (!sn || !phoneOk_(sp)) throw new Error('보내는 분 이름과 연락처를 확인해 주세요. (010 번호는 11자리)');
   const payM = mode === 'onsite' ? '' : '계좌이체';
   const payer = t(o.payer);
   if ((mode === 'basic' || mode === 'group') && !payer) throw new Error('입금자명을 적어주세요.');
@@ -463,11 +475,12 @@ function submitOrder(o) {
   o.dests.forEach((d, di) => {
     const self = !!d.self;
     const rn = self ? sn : t(d.name), rp = self ? sp : fmtPhone_(t(d.phone));
-    if (!rn || digits(rp).length < 9 || !t(d.addr)) throw new Error('받는 곳 ' + (di + 1) + '의 이름, 연락처, 주소를 확인해 주세요.');
+    if (!rn || !phoneOk_(rp) || !t(d.addr)) throw new Error('받는 곳 ' + (di + 1) + '의 이름, 연락처, 주소를 확인해 주세요. (010 번호는 11자리)');
     (d.items || []).forEach(it => {
       const pr = cfg.products.find(p => p.variety === it.variety && p.weight === it.weight && p.size === it.size && p.pack === it.pack);
       if (!pr) throw new Error('판매하지 않는 품목이 있어요. 새로고침 후 다시 골라주세요.');
-      const qty = Math.max(1, Math.min(99, parseInt(it.qty, 10) || 1));
+      const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+      if (qty > 999) throw new Error('한 품목은 999박스까지 적을 수 있어요.');
       let size = pr.size;
       if (size === '기타') { size = t(it.sizeEtc); if (!size) throw new Error('기타 사이즈를 적어주세요.'); size = '기타:' + size; }
       const amt = pr.price * qty; total += amt; boxes += qty;
@@ -497,6 +510,7 @@ function submitOrder(o) {
     rows.forEach(r => { r[0] = no; r[1] = now; r[22] = total; r[23] = mode === 'group' ? '' : total; });
     if (sh.getLastColumn() < ORD_H.length) sh.getRange(1, 1, 1, ORD_H.length).setValues([ORD_H]).setFontWeight('bold').setBackground('#f4a340').setFontColor('#ffffff');
     const first = sh.getLastRow() + 1;
+    needRows_(sh, first + rows.length - 1);
     // 글자 칸은 글자 그대로 (0815 → 815, 3-2 → 날짜로 바뀌지 않게)
     [['단체명', '입금자명'], ['받는분', '사이즈'], ['메시지', '메시지']].forEach(([a, b]) => sh.getRange(first, C[a] + 1, rows.length, C[b] - C[a] + 1).setNumberFormat('@'));
     sh.getRange(first, 1, rows.length, ORD_H.length).setValues(rows);
@@ -616,6 +630,7 @@ function logSheet_() {
 function log_(who, act, no, sn, amt, detail) {
   try {
     const s = logSheet_(), r = s.getLastRow() + 1;
+    needRows_(s, r);
     s.getRange(r, 1, 1, LOG_H.length).setValues([[new Date(), String(who || '').trim().slice(0, 20) || '(이름 없음)', act, String(no || ''), String(sn || ''), amt === '' || amt == null ? '' : Number(amt) || 0, String(detail || '')]]);
     s.getRange(r, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss'); s.getRange(r, 6).setNumberFormat('#,##0');
   } catch (e) {}
@@ -815,6 +830,7 @@ function staffCancel(pin, no, reason, lotDeleted, refund, who) {
       sh.getRange(row, C['결제확인'] + 1).setFontColor('#c0392b').setFontWeight('bold');
     });
     const cx = cxSheet_(now), start = cx.getLastRow() + 1;
+    needRows_(cx, start + log.length - 1);
     cx.getRange(start, 4, log.length, 14).setNumberFormat('@'); cx.getRange(start, 26, log.length, 1).setNumberFormat('@');
     cx.getRange(start, 1, log.length, CX_H.length).setValues(log);
     cx.getRange(start, 1, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm'); cx.getRange(start, 25, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
@@ -842,8 +858,8 @@ function staffEditOrder(pin, no, ed, who) {
     const ch = [], before = mine.reduce((s, x) => s + Number(x.r[C['금액']] || 0), 0);
     const nu = mine.map((x, i) => {
       const r = x.r.slice(), e = L[i], rn = t(e.rn), rp = fmtPhone_(t(e.rp)), a1 = t(e.a1), qty = Number(e.qty), d = '받는 곳 ' + r[C['받는곳']];
-      if (!rn || phoneDigits_(rp).length < 9 || !a1) throw new Error(d + '의 이름, 연락처, 주소를 확인해 주세요.');
-      if (!(qty >= 1 && qty <= 99 && Math.floor(qty) === qty)) throw new Error('수량은 1~99로 적어주세요.');
+      if (!rn || !phoneOk_(rp) || !a1) throw new Error(d + '의 이름, 연락처, 주소를 확인해 주세요.');
+      if (!(qty >= 1 && qty <= 999 && Math.floor(qty) === qty)) throw new Error('수량은 1~999로 적어주세요.');
       const set = (k, val, label) => { if (String(r[C[k]]) !== String(val)) { ch.push(d + ' ' + label + ' ' + (r[C[k]] || '없음') + '→' + (val || '없음')); r[C[k]] = val; return true; } return false; };
       const moved = set('받는분', rn, '받는 분');
       const ph = fmtPhone_(r[C['받는분연락처']]) !== rp && set('받는분연락처', rp, '연락처');
