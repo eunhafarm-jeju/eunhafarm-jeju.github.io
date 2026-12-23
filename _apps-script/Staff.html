@@ -100,6 +100,13 @@ input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:1px}
 #srchV{margin-bottom:12px}.sv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sv input{flex:1;min-width:220px;font-size:17px;min-height:48px}.sv .go4{background:var(--ink);color:#fff;border:0;font-weight:700;min-height:48px;padding:0 20px}.sv .bk{background:#fff;border:1.5px solid var(--line);min-height:48px}.sv h2{width:100%;margin:0 0 4px;font-size:18px}.shint{color:var(--sub);font-size:14px;margin:6px 0 0}
 .vs #phoneOpen,.vs #phoneP,.vs #tabs,.vs .bar,.vs #upd{display:none!important}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;padding:0 6px;font-size:13px}
+.sumb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.sumb button{background:#fff;border:1.5px solid var(--line);min-height:42px;font-size:14px;font-weight:700;color:var(--ink);text-align:left}.sumb button.on{background:var(--soft);border-color:var(--or)}.sumb .lt{color:var(--bad)}
+.pack{background:var(--card);border:1.5px solid var(--or);border-radius:12px;padding:12px 14px;margin-bottom:10px}.pack .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pack .ph b{flex:1;text-align:center;font-size:16px}.pack .ph button{background:#fff;border:1.5px solid var(--line);min-height:40px}.pack .ph button:disabled{opacity:.35}.pack ul{list-style:none;margin:0;padding:0}.pack li{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:6px 0;font-size:16px}.pack li b{font-size:18px}
+.invw{background:#fdeceb;border:2px solid var(--bad);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}.invw>b{color:var(--bad);font-size:16px}.invw div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed #e6b0aa;padding:6px 0;margin-top:6px}.invw div span{flex:1;min-width:180px}.invw button{background:#fff;border:1.5px solid var(--line);min-height:38px;font-size:14px}.invw button.f{background:var(--bad);color:#fff;border:0;font-weight:700}
+.nz{color:var(--bad);font-weight:700;font-size:13px}
+.edb{background:none;border:1.5px solid var(--line);color:var(--ink);font-weight:700}
+.dlg.ed{border-color:var(--or)}.ed fieldset{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px 12px;margin:10px 0}.ed legend{font-weight:700;padding:0 4px}.ed .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.dlg.ed label{display:block;font-size:13px;color:var(--sub);margin:6px 0 2px}.dlg.ed input[type=text]{margin:0}.ed .ar{display:flex;gap:6px}.ed .ar input{flex:1}.ed .ar button{flex:none;background:var(--ink);color:#fff;border:0;font-weight:700}.ed .qr{display:flex;align-items:center;gap:8px;margin-top:8px}.ed .qr span{flex:1}.ed .qr input{width:70px;text-align:center}.ed .cd{display:grid;gap:6px;margin-top:6px}.ed .cd button{text-align:left;background:#fff;border:1.5px solid var(--or);font-size:14px;padding:6px 10px}.ed .as{font-size:13px;margin-top:4px;color:var(--bad)}.ed .as.ok{color:var(--leaf);font-weight:700}.dlg.ed .foot .go3{background:var(--leaf)}
+.edm{color:var(--bad);font-weight:700;margin:6px 0 0}.edm:empty{display:none}
 /* 2026-12 홈 화면 배치 정리 */
 header a,header button,header .more summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;background:#ffffff14;border:1.5px solid #ffffff38;color:#fff;white-space:nowrap}
 header a:hover,header button:hover,header .more summary:hover{background:#ffffff2a;border-color:#fff}
@@ -121,6 +128,7 @@ header .hmain{background:#fff!important;color:var(--ink)!important;border-color:
 #refresh{background:none;border:1.5px solid var(--line);color:var(--sub);font-size:14px;min-height:42px;white-space:nowrap}
 #msg{margin:0 0 8px}#msg:empty{margin:0}
 @media(max-width:600px){
+ .act{margin-left:0;flex:1 1 100%}.act button{flex:1;min-width:0;padding:0 6px;white-space:nowrap}.act .pay{flex:1.5}.sumb button{flex:1 1 auto}
  header{padding:8px 10px 10px!important;gap:6px!important}
  #home{font-size:15px!important;min-height:40px;padding:6px 10px}
  .hl:not([hidden]),.hr:not([hidden]){display:contents!important}
@@ -163,6 +171,9 @@ header .hmain{background:#fff!important;color:var(--ink)!important;border-color:
 <span class="qw"><input id="q" type="search" placeholder="이 목록에서 찾기: 이름, 전화, 주소, 품목" aria-label="이 목록에서 찾기"></span>
 <span class="bend"><button type="button" class="chip far" data-f="log">🕘 확인 기록</button><button type="button" id="refresh" title="지금 새로고침 (20초마다 자동)">⟳ <span id="rt">새로고침</span></button></span>
 </div>
+<div id="invW" class="invw" role="alert" hidden></div>
+<div id="sumb" class="sumb"></div>
+<div id="pack" class="pack" hidden></div>
 <p id="msg" role="alert"></p>
 <div id="okm" class="okm" role="status" hidden></div>
 <div id="list"></div>
@@ -192,7 +203,7 @@ $("#linkClose").onclick=()=>{$("#linkP").hidden=true};
 let VIEW="home";
 function showView(v){if($("#app").hidden)return;
  if(VIEW==="settings"&&v!=="settings"&&setDirty()&&!setLeaveOk){setLeaveOk=true;setMsg("저장 안 한 바뀐 곳이 있어요. 저장하거나, 버리려면 한 번 더 누르세요.","serr");return}
- setLeaveOk=false;okHide();VIEW=v;document.body.classList.toggle("vs",v==="search");document.body.classList.toggle("vset",v==="settings");$("#srchV").hidden=v!=="search";$("#setV").hidden=v!=="settings";if(v==="settings"){window.scrollTo(0,0);loadSet();return}$("#linkP").hidden=true;CX=null;sure="";
+ setLeaveOk=false;okHide();VIEW=v;document.body.classList.toggle("vs",v==="search");document.body.classList.toggle("vset",v==="settings");$("#srchV").hidden=v!=="search";$("#setV").hidden=v!=="settings";if(v==="settings"){window.scrollTo(0,0);loadSet();return}$("#linkP").hidden=true;CX=null;ED=null;sure="";
  const d=document.querySelector("details.more");if(d)d.open=false;
  if(v==="search"){$("#msg").textContent="";draw();const i=$("#sq");i.focus();i.select()}else{SR=null;$("#msg").textContent="";draw()}window.scrollTo(0,0)}
 $("#searchBtn").onclick=()=>showView("search");
@@ -266,7 +277,7 @@ const dg=x=>String(x||"").replace(/\D/g,"");
 const sigOf=(sp,lines)=>dg(sp)+"|"+lines.map(l=>[String(l.rn||"").trim(),dg(l.rp),String(l.item||"").replace(/\s+/g," ").trim(),l.qty].join("/")).sort().join(";");
 function dupsOf(sig,at,no){return ORD.filter(x=>x.no!==no&&x.status!=="취소"&&Math.abs((x.at||0)-at)<3*864e5&&sigOf(x.sp,x.lines)===sig)}
 window.staffFindDup=p=>{const lines=[];(p.dests||[]).forEach(d=>(d.items||[]).forEach(it=>lines.push({rn:d.self?p.sName:d.name,rp:d.self?p.sPhone:d.phone,item:[it.variety,it.weight,it.size==="기타"?it.sizeEtc:it.size,it.pack].join(" "),qty:it.qty})));return dupsOf(sigOf(p.sPhone,lines),Date.now(),"").map(x=>x.no)};
-let WHO="",SR=null,SRQ="",LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null;
+let WHO="",SR=null,SRQ="",LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null,ED=null,INV=null,invAt=0;
 const REASONS=["손님 요청","중복 주문","입금 안 됨","재고 없음","기타"];
 try{PIN=sessionStorage.getItem("staffPin")||"";WHO=localStorage.getItem("staffWho")||""}catch(e){}
 const setWho=v=>{WHO=String(v||"").trim();try{localStorage.setItem("staffWho",WHO)}catch(e){}};
@@ -280,16 +291,84 @@ $("#loginBtn").onclick=()=>login($("#pin").value.trim());
 $("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")login($("#pin").value.trim())});
 async function load(){
  clearTimeout(timer);
- try{ORD=await run("staffOrders",PIN,30);$("#msg").textContent="";if(CX){timer=setTimeout(load,20000);return}
+ try{ORD=await run("staffOrders",PIN,30);$("#msg").textContent="";if(Date.now()-invAt>10*6e4)invCheck();if(CX||ED){timer=setTimeout(load,20000);return}
   const t=new Date();$("#rt").textContent=`${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`;$("#upd").textContent=`마지막 새로고침 ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} · 20초마다 자동으로 새로고침돼요`;draw()}
  catch(e){$("#msg").textContent="불러오지 못했어요. "+(e.message||"")}
  timer=setTimeout(load,20000);
 }
 $("#refresh").onclick=load;
+/* ---------- 포장할 박스 수 · 입금 대기 · 송장 맞춰보기 ---------- */
+const dayTab=t=>{const d=new Date(t);return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}(${"일월화수목금토"[d.getDay()]})`};
+const baseTab=o=>String(o.tab||"").split(" ")[0];
+const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const waitD=o=>Math.round((day0(Date.now())-day0(o.at))/864e5);
+const lateL=()=>ORD.filter(o=>o.status==="확인 전"&&waitD(o)>=1).sort((a,b)=>a.at-b.at);
+const boxesOf=tab=>{const m={};let n=0;ORD.forEach(o=>{if(o.status!=="완료"||baseTab(o)!==tab)return;o.lines.forEach(l=>{const q=Number(l.qty)||0;n+=q;m[l.item]=(m[l.item]||0)+q})});return {n,m}};
+let PKT="";
+function drawSum(){
+ const today=dayTab(Date.now()),b=boxesOf(today),late=lateL().length;
+ $("#sumb").innerHTML=`<button type="button" data-s="pack" class="${PKT?"on":""}" aria-expanded="${!!PKT}">📦 오늘 포장 ${b.n}박스 ${PKT?"▴":"▾"}</button>`+(late||flt==="late"?`<button type="button" data-s="late" class="lt${flt==="late"?" on":""}">⏰ <span class="lg2">하루 넘게 </span>입금 대기 ${late}건</button>`:"");
+ const p=$("#pack");p.hidden=!PKT;if(!PKT)return;
+ const tabs=[...new Set([today,...ORD.filter(o=>o.status==="완료"&&o.tab).map(baseTab)])].sort(),i=tabs.indexOf(PKT),x=boxesOf(PKT);
+ p.innerHTML=`<div class="ph"><button type="button" data-p="${esc(tabs[i-1]||"")}" ${i>0?"":"disabled"}>◀ 전날</button><b>${PKT===today?"오늘 ":""}${esc(PKT)} · 총 ${x.n}박스</b><button type="button" data-p="${esc(tabs[i+1]||"")}" ${i<tabs.length-1?"":"disabled"}>다음 ▶</button></div>${x.n?`<ul>${Object.entries(x.m).sort((a,b)=>a[0].localeCompare(b[0],"ko",{numeric:true})).map(([k,n])=>`<li><span>${esc(k)}</span><b>${n}박스</b></li>`).join("")}</ul>`:`<p class="shint">이날 결제 확인한 주문이 없어요.</p>`}<p class="shint">그날 결제 확인해서 송장에 들어간 주문만 세요.</p>`;
+}
+$("#sumb").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;if(b.dataset.s==="pack"){PKT=PKT?"":dayTab(Date.now());drawSum();return}setFlt(flt==="late"?"todo":"late")});
+$("#pack").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b&&b.dataset.p){PKT=b.dataset.p;drawSum()}});
+function setFlt(f){flt=f;ED=null;if(f==="log")LOG=null;for(const c of document.querySelectorAll(".bar .chip"))c.classList.toggle("on",c.dataset.f===f);draw()}
+function askText(o){const c=window.PG_CFG||{},d=new Date(o.at),it={};o.lines.forEach(l=>it[l.item]=(it[l.item]||0)+Number(l.qty));
+ const amt=o.type==="단체"?(o.final?won(o.final):"안내드린 금액"):won(o.total);
+ return `[${c.farm}] ${o.sn} 님, 안녕하세요.\n${d.getMonth()+1}월 ${d.getDate()}일 주문하신 귤 입금이 아직 확인되지 않아 연락드려요.\n\n주문번호: ${o.no}\n${Object.entries(it).map(([k,n])=>`${k} ${n}박스`).join("\n")}\n입금하실 금액: ${amt}\n${c.bank} ${c.account} (예금주 ${c.holder})\n\n이미 입금하셨다면 입금자명을 문자로 알려주세요. 감사합니다.`}
+const hideInv=()=>{try{return JSON.parse(localStorage.getItem("invHide")||"[]")}catch(e){return []}};
+async function invCheck(){invAt=Date.now();try{const r=await run("staffInvoiceCheck",PIN);if(r){INV=r;drawInv()}else invAt=0}catch(e){}}
+function drawInv(){const h=hideInv(),el=$("#invW"),M=INV?INV.missing.filter(x=>!h.includes("m|"+x.no+"|"+x.tab)):[],X=INV?INV.extra.filter(x=>!h.includes("x|"+x.tab+"|"+x.rn+"|"+x.n)):[];
+ el.hidden=!(M.length||X.length);if(el.hidden)return;
+ el.innerHTML=`<b>⚠ 롯데송장 파일과 주문이 안 맞아요</b>`+M.map(x=>`<div><span><b>${esc(x.no)}</b> ${esc(x.sn)} 님 주문은 결제 완료인데 <b>${esc(x.rn)}</b> 님 송장이 ${esc(x.tab)} 탭에 없어요. 파일에서 직접 고친 거면 '괜찮아요'를 누르세요.</span><button type="button" class="f" data-i="fill" data-n="${esc(x.no)}">오늘 송장에 넣기</button><button type="button" data-i="hide" data-k="${esc("m|"+x.no+"|"+x.tab)}">괜찮아요</button></div>`).join("")
+ +X.map(x=>`<div><span><b>${esc(x.rn)}</b> 님 송장이 ${esc(x.tab)} 탭에 주문보다 ${x.n}줄 더 있어요. 취소한 주문이 남은 건지 확인해 주세요.</span>${LK.lot?`<button type="button" data-i="open">파일 열기</button>`:""}<button type="button" data-i="hide" data-k="${esc("x|"+x.tab+"|"+x.rn+"|"+x.n)}">괜찮아요</button></div>`).join("")}
+$("#invW").addEventListener("click",async e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=b.dataset.i;
+ if(i==="open"){window.open(LK.lot,"_blank","noopener");return}
+ if(i==="hide"){try{localStorage.setItem("invHide",JSON.stringify([...hideInv(),b.dataset.k].slice(-200)))}catch(_){}drawInv();return}
+ b.disabled=true;b.textContent="넣는 중…";
+ try{const r=await run("staffRefillInvoice",PIN,b.dataset.n,WHO);LOG=null;await invCheck();await load();$("#msg").textContent=`주문 ${b.dataset.n} 송장을 ${r.tab} 탭에 넣었어요.`}
+ catch(er){$("#msg").textContent="넣지 못했어요. "+(er.message||"");b.disabled=false;b.textContent="오늘 송장에 넣기"}});
+/* ---------- 주문 고치기 ---------- */
+const edLines=o=>o.lines.map(l=>({d:l.d,rn:String(l.rn),rp:String(l.rp),a1:l.a1,a2:l.a2,memo:l.memo,zip:l.zip,qty:l.qty}));
+function edDlg(o){
+ const G=[];ED.lines.forEach((l,i)=>{const g=G.find(x=>x.d===l.d);g?g.i.push(i):G.push({d:l.d,i:[i]})});
+ const f=(i,k,lab)=>`<div><label for="ed_${k}${i}">${lab}</label><input type="text" id="ed_${k}${i}" data-e="${k}" data-i="${i}" value="${esc(ED.lines[i][k])}"></div>`;
+ return `<div class="dlg ed"><b class="t">주문 고치기</b>${G.map(g=>{const i=g.i[0],l=ED.lines[i],c=ED.c[l.d]||{};return `<fieldset><legend>받는 곳 ${esc(g.d)}</legend><div class="g2">${f(i,"rn","받는 분")}${f(i,"rp","연락처")}</div>
+ <label for="ed_a1${i}">주소</label><div class="ar"><input type="text" id="ed_a1${i}" data-e="a1" data-i="${i}" value="${esc(l.a1)}"><button type="button" data-a="edaddr" data-i="${i}" ${c.busy?"disabled":""}>${c.busy?"확인 중…":"주소 확인"}</button></div>
+ <div class="as${l.zip?" ok":""}" id="ed_s${i}">${l.zip?`✓ 확인된 주소 (${esc(l.zip)})`:esc(c.msg||"확인 안 된 주소예요. '주소 확인'을 눌러주세요.")}</div>
+ ${c.list?`<div class="cd">${c.list.map((x,ci)=>`<button type="button" data-a="edpick" data-i="${i}" data-c="${ci}">${esc(x.addr)} [${esc(x.zip)}]</button>`).join("")}</div>`:""}
+ <div class="g2">${f(i,"a2","상세주소")}${f(i,"memo","배송 메모")}</div>
+ ${g.i.map(j=>`<div class="qr"><span>${esc(o.lines[j].item)}</span><input type="text" inputmode="numeric" aria-label="${esc(o.lines[j].item)} 수량" data-e="qty" data-i="${j}" value="${esc(ED.lines[j].qty)}">박스</div>`).join("")}</fieldset>`}).join("")}
+ ${o.invoiced?`<div class="warn">📦 송장이 이미 만들어진 주문이에요. 저장하면 롯데송장 파일도 같이 바뀌어요.<br><b>롯데택배에 이미 올렸다면</b> 롯데택배 사이트에서도 고쳐 주세요.</div>`:""}
+ <p class="shint">품목을 바꾸거나 받는 곳을 늘리려면 주문을 취소하고 새로 써 주세요.</p><p class="edm" id="edM">${esc(ED.msg||"")}</p>
+ <div class="foot"><button type="button" class="undo" data-a="edclose">닫기</button><button type="button" class="go3" data-a="edgo" data-n="${esc(o.no)}">저장</button></div></div>`}
+const edSame=i=>ED.lines.filter(l=>l.d===ED.lines[i].d);
+$("#list").addEventListener("input",e=>{const k=e.target.dataset.e;if(!ED||!k)return;const i=+e.target.dataset.i;ED.msg="";
+ if(k==="qty"){ED.lines[i].qty=e.target.value.replace(/\D/g,"");return}
+ edSame(i).forEach(l=>{l[k]=e.target.value;if(k==="a1")l.zip=e.target.value===ED.was[i].a1?ED.was[i].zip:""});
+ if(k==="a1"){const s=$("#ed_s"+i),z=ED.lines[i].zip;s.className="as"+(z?" ok":"");s.textContent=z?`✓ 확인된 주소 (${z})`:"확인 안 된 주소예요. '주소 확인'을 눌러주세요."}});
+async function edClick(a,b){const i=+b.dataset.i;
+ if(a==="edclose"){ED=null;draw();return}
+ if(a==="edpick"){const d=ED.lines[i].d,x=ED.c[d].list[+b.dataset.c],rest=ED.c[d].rest;edSame(i).forEach(l=>{l.a1=x.addr;l.zip=x.zip;if(rest&&!l.a2)l.a2=rest});ED.c[d]={};draw();return}
+ if(a==="edaddr"){const me=ED,d=me.lines[i].d,q=me.lines[i].a1.trim();if(!q)return;me.c[d]={busy:true};draw();
+  let r=null;try{r=await run("checkAddress",q)}catch(e){}if(ED!==me)return;
+  if(me.lines[i].a1.trim()!==q)me.c[d]={};else if(r&&r.list&&r.list.length===1){const x=r.list[0];edSame(i).forEach(l=>{l.a1=x.addr;l.zip=x.zip;if(r.rest&&!l.a2)l.a2=r.rest});me.c[d]={}}
+  else me.c[d]=r&&r.list&&r.list.length?{list:r.list,rest:r.rest,msg:"맞는 주소를 골라주세요."}:{msg:"주소를 못 찾았어요. 도로명과 번호를 다시 봐주세요."};draw();return}
+ if(a==="edgo"){const no=b.dataset.n,me=ED;
+  if(me.lines.some(l=>!(Number(l.qty)>=1&&Number(l.qty)<=99))){me.msg="수량은 1~99로 적어주세요.";draw();return}
+  const bad=me.lines.some((l,i)=>!l.zip&&l.a1!==me.was[i].a1);if(bad&&!me.ok1){me.ok1=true;me.msg="바꾼 주소가 확인되지 않았어요. 그대로 저장하려면 '저장'을 한 번 더 누르세요.";draw();return}
+  b.disabled=true;b.textContent="저장 중…";
+  try{const r=await run("staffEditOrder",PIN,no,{lines:me.lines,was:me.was},WHO);ED=null;LOG=null;await load();if(SR)await searchAll(true);
+   okNo="";$("#okm").innerHTML=`<span>${r.changed===0?`${esc(no)} 바뀐 곳이 없어요.`:`✓ <b>${esc(no)}</b> 주문을 고쳤어요.`+(r.diff?` 합계가 ${won(Math.abs(r.diff))} ${r.diff>0?"늘어":"줄어"} ${won(r.total)}이에요.${r.paid?` <b>이미 결제한 주문이라 차액을 손님과 확인해 주세요.</b>`:""}${r.group?" 단체 최종 금액도 확인해 주세요.":""}`:"")+(r.tab?` 롯데송장 ${esc(r.tab)} 탭도 바꿨어요.`:"")}${r.warn?`<br><b>⚠ ${esc(r.warn)}</b>`:""}</span>`;$("#okm").hidden=false;window.scrollTo(0,0)}
+  catch(er){me.msg="저장하지 못했어요. "+(er.message||"");if(ED===me)draw()}}}
 function draw(){
+ drawSum();
  if(VIEW==="search"){$("#list").innerHTML=!SR?`<p class="empty">찾을 말을 적고 Enter나 찾기를 누르세요.</p>`:`<div class="srh"><span>"${esc(SR.q)}" 검색 결과 ${SR.list.length}건${SR.list.length>=60?" (앞의 60건)":""}</span></div>`+(SR.list.length?SR.list.map(card).join(""):`<p class="empty">찾는 주문이 없어요.</p>`);return}
  if(flt==="log"){drawLog();return}
  $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${TLABEL[t]||t}<span class="sfx"> 주문</span><span class="cnt">${ORD.filter(o=>o.type===t&&o.status==="확인 전").length||""}</span></button>`).join("");
+ if(flt==="late"){for(const b of document.querySelectorAll("#tabs .on"))b.classList.remove("on");const L=lateL();$("#list").innerHTML=L.length?L.map(card).join(""):`<p class="empty">하루 넘게 입금을 기다리는 주문이 없어요.</p>`;return}
  const q=$("#q").value.trim();
  const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>[l.rn,l.rp||"",l.addr||"",l.item||""].join(" "))].join(" ").includes(q)||(/^[\d-]{4,}$/.test(q)&&[o.sp,...o.lines.map(l=>l.rp||"")].join(" ").replace(/\D/g,"").includes(q.replace(/\D/g,"")))));
  $("#list").innerHTML=rows.length?rows.map(card).join(""):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요."}</p>`;
@@ -297,10 +376,10 @@ function draw(){
 function card(o){
  const ok=o.status==="완료",d=new Date(o.at),hm=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
  const ca=o.confirmedAt?new Date(o.confirmedAt):null;
- const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,items:[]}).items.push(`${l.item} × ${l.qty}`));
+ const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push(`${l.item} × ${l.qty}`));
  const isCx=o.status==="취소";
  if(isCx)return `<div class="card cx">
- <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">취소됨</span></div>
+ <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">취소됨</span></div>
  <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)}${o.payer?` · 입금자 ${esc(o.payer)}`:""}</div>
  <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}</li>`).join("")}</ul>
  <div class="why">취소 ${esc(o.cx)}</div>
@@ -316,27 +395,27 @@ function card(o){
  <div class="foot"><button type="button" class="undo" data-a="cxclose">닫기</button><button type="button" class="go3" data-a="cxgo" data-n="${esc(o.no)}">주문 취소</button></div></div>`:"";
  const dup=dupsOf(sigOf(o.sp,o.lines),o.at,o.no);
  return `<div class="card${ok?" ok":""}">
- <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:"")+(o.up?" · 송장 올림":""):"결제 확인 전"}</span></div>
+ <div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${ok?"결제 완료"+(ca?` ${ca.getHours()}:${String(ca.getMinutes()).padStart(2,"0")}`:"")+(o.up?" · 송장 올림":""):waitD(o)>=1?`입금 대기 ${waitD(o)}일째`:"결제 확인 전"}</span></div>
  <div class="who"><b>${esc(o.sn)}</b> ${esc(o.sp)}${o.payer?` · 입금자 <b>${esc(o.payer)}</b>`:""}</div>
  ${dup.length?`<div class="dupw">⚠ <b>중복 주문일 수 있어요.</b> 같은 분·받는 곳·품목 주문이 또 있어요: ${dup.map(x=>`<b>${esc(x.no)}</b> (${md(x.at)}, ${esc(x.status)})`).join(", ")}. 손님께 확인하고 하나는 '주문 취소 → 중복 주문'으로 정리하세요.</div>`:""}
  ${o.note?`<div class="memo"><b>메시지</b> ${esc(o.note)}</div>`:""}
- <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}<div class="ad">${esc(x.addr)}</div></li>`).join("")}</ul>
+ <ul class="lines">${Object.values(byDest).map(x=>`<li>${esc(x.rn)} · ${esc(x.items.join(", "))}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!ok&&!x.zip?`<div class="nz">⚠ 확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</li>`).join("")}</ul>
  <div class="foot"><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span>
  ${o.type==="단체"?`<span class="fin"><input inputmode="numeric" aria-label="최종 금액" placeholder="할인 후 금액" value="${o.final===""?"":esc(o.final)}" data-fin="${esc(o.no)}"><button type="button" class="mini" data-a="fin" data-n="${esc(o.no)}">저장</button></span>`:""}
- <span class="act">${cxBtn}${btn}</span></div>${dlg}</div>`;
+ <span class="act">${cxBtn}${ED&&ED.no===o.no?"":`<button type="button" class="edb" data-a="edopen" data-n="${esc(o.no)}">고치기</button>`}${btn}</span></div>${!ok&&waitD(o)>=1?`<div class="foot"><button type="button" class="mini" data-a="ask" data-n="${esc(o.no)}">💬 입금 안내 문자 복사</button></div>`:""}${ED&&ED.no===o.no?edDlg(o):dlg}</div>`;
 }
 $("#list").addEventListener("click",e=>{const r=e.target.closest(".rs button[data-r]");if(r&&CX){CX.reason=r.dataset.r;if(CX.reason!=="기타")CX.etc="";draw();if(CX.reason==="기타"){const i=$("#cxEtc");if(i)i.focus()}}});
 $("#list").addEventListener("change",e=>{if(!CX)return;if(e.target.id==="cxDel")CX.del=e.target.checked;if(e.target.id==="cxRef")CX.refund=e.target.checked});
 $("#list").addEventListener("input",e=>{if(CX&&e.target.id==="cxEtc")CX.etc=e.target.value});
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;sure="";draw()}});
-document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flt=b.dataset.f;if(flt==="log")LOG=null;for(const c of document.querySelectorAll(".chip"))c.classList.toggle("on",c===b);draw()});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;sure="";ED=null;if(flt==="late"){setFlt("todo");return}draw()}});
+document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setFlt(b.dataset.f)});
 $("#q").addEventListener("input",()=>draw());
 async function searchAll(again){const q=again?SRQ:$("#sq").value.trim();if(q.length<2){if(!again)$("#msg").textContent="두 글자 이상 적어주세요.";return}SRQ=q;const g=$("#sqGo");g.disabled=true;g.textContent="찾는 중…";
  try{const list=await run("staffSearch",PIN,q);if(VIEW==="search"){SR={q,list};$("#msg").textContent="";draw()}}catch(er){$("#msg").textContent="찾지 못했어요. "+(er.message||"")}
  g.disabled=false;g.textContent="찾기"}
 $("#sqGo").onclick=()=>searchAll();
 $("#sq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)searchAll()});
-const ACTS=["결제 확인","확인 취소","주문 취소","복구","롯데에 올림","최종 금액","설정 변경"];
+const ACTS=["결제 확인","확인 취소","주문 취소","복구","롯데에 올림","최종 금액","주문 고침","송장 다시 넣음","설정 변경"];
 async function drawLog(){
  $("#tabs").innerHTML="";
  if(!LOG){$("#list").innerHTML=`<p class="empty">확인 기록을 불러오는 중…</p>`;try{LOG=await run("staffLog",PIN,300)}catch(er){$("#list").innerHTML=`<p class="empty">불러오지 못했어요. ${esc(er.message||"")}</p>`;return}if(flt!=="log")return}
@@ -357,7 +436,10 @@ $("#okm").addEventListener("click",async e=>{if(e.target.id!=="okUndo"||!okNo)re
 $("#list").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,no=b.dataset.n;
  if(a==="undo"){sure=no;draw();return}
- if(a==="cxopen"){CX={no,reason:"",etc:"",del:false,refund:false};sure="";draw();return}
+ if(a==="edopen"){const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));if(!o)return;ED={no,lines:edLines(o),was:edLines(o),c:{},msg:""};CX=null;sure="";draw();return}
+ if(a.startsWith("ed")){edClick(a,b);return}
+ if(a==="ask"){const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));if(await copyTxt(askText(o))){b.textContent="복사됨 ✓ 문자나 카톡에 붙여넣으세요";setTimeout(()=>b.textContent="💬 입금 안내 문자 복사",2500)}else b.textContent="복사하지 못했어요";return}
+ if(a==="cxopen"){ED=null;CX={no,reason:"",etc:"",del:false,refund:false};sure="";draw();return}
  if(a==="cxclose"){CX=null;draw();return}
  if(a==="cxgo"){
   const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));if(CX.reason==="기타")CX.etc=(($("#cxEtc")||{}).value||"").trim();
@@ -365,19 +447,19 @@ $("#list").addEventListener("click",async e=>{
   if(!why){$("#msg").textContent="취소 사유를 골라주세요.";return}
   if(o&&o.up&&!CX.del){$("#msg").textContent="롯데택배에서 송장을 지운 뒤 '지웠어요'에 체크해 주세요.";return}
   b.disabled=true;b.textContent="취소 중…";
-  try{await run("staffCancel",PIN,no,why,!!CX.del,!!CX.refund,WHO);CX=null;await load();if(SR)await searchAll(true);$("#msg").textContent=`주문 ${no}을 취소했어요. '취소' 목록에서 복구할 수 있어요.`}
+  try{const rc=await run("staffCancel",PIN,no,why,!!CX.del,!!CX.refund,WHO);CX=null;await load();if(SR)await searchAll(true);$("#msg").textContent=`주문 ${no}을 취소했어요. '취소' 목록에서 복구할 수 있어요.`+(rc&&rc.warn?" ⚠ "+rc.warn:"")}
   catch(er){$("#msg").textContent="취소하지 못했어요. "+(er.message||"");b.disabled=false;b.textContent="주문 취소"}
   return}
  if(a==="keep"){sure="";draw();return}
- b.disabled=true;b.textContent="저장 중…";
+ const bt=b.textContent;let wn="";b.disabled=true;b.textContent="저장 중…";
  try{
   if(a==="pay"){const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no))||{};await run("staffSetPaid",PIN,no,true,WHO);okShow(no,o)}
   if(a==="undo2")okHide();
-  if(a==="undo2")await run("staffSetPaid",PIN,no,false,WHO);
+  if(a==="undo2"){const r=await run("staffSetPaid",PIN,no,false,WHO);wn=r&&r.warn||""}
   if(a==="restore")await run("staffRestore",PIN,no,WHO);
   if(a==="fin"){const v=document.querySelector(`input[data-fin="${CSS.escape(no)}"]`).value.replace(/\D/g,"");await run("staffSetFinal",PIN,no,v,WHO)}
-  sure="";LOG=null;await load();if(SR)await searchAll(true);
- }catch(er){$("#msg").textContent="저장하지 못했어요. "+(er.message||"");b.disabled=false}
+  sure="";LOG=null;await load();if(SR)await searchAll(true);if(wn)$("#msg").textContent="⚠ "+wn;
+ }catch(er){$("#msg").textContent="저장하지 못했어요. "+(er.message||"");b.disabled=false;b.textContent=bt}
 });
 // 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안의 표에서 바로 입력
 function showPhone(on){

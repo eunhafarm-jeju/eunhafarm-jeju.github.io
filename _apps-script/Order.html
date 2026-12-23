@@ -87,6 +87,10 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .bar .big{width:auto;padding:0 22px}
 #err{color:var(--bad);font-size:14px;margin:8px 0 0}
 #done{display:none}
+.sms{border:2px solid var(--leaf);border-radius:14px;padding:14px;margin-top:12px}.sms>b{font-size:17px}.smsb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}.smsb a{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px}.smsb a[hidden]+button{grid-column:1/-1}.smsb button{min-height:54px;font-weight:700;font-size:17px;background:var(--card);border:1.5px solid var(--leaf);color:var(--ink)}
+.dh{font:700 17px "Gowun Dodum",sans-serif;margin:18px 0 4px}#doneList li{display:block}#doneList small{color:var(--sub);font-size:14px}
+#warnT{max-width:720px;margin:0 auto 8px;color:var(--bad);font-size:14px;font-weight:700}
+#lastGo{margin-bottom:16px;background:var(--card);border-style:solid}
 body.emb>header{display:none}body.emb main{margin-top:12px}
 table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:var(--soft)}.scroll{overflow-x:auto}
 #done pre{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font:14px/1.6 "Noto Sans KR",sans-serif;max-height:420px;overflow:auto}
@@ -108,6 +112,7 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 
 <main>
 <form id="f" novalidate>
+<button type="button" class="ghost" id="lastGo" hidden></button>
 <section id="pasteBox" hidden>
 <h2>문자·카톡 내용 붙여넣기</h2>
 <p class="hint" style="margin-top:0">손님이 보낸 글을 그대로 붙여넣고 "자동으로 채우기"를 누르세요. 채워진 내용은 꼭 한 번 확인해 주세요.</p>
@@ -146,7 +151,7 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <p class="note" id="onNote" hidden>결제는 현장에서 직원에게 확인받아 주세요. 계좌이체로 내시면 위 입금자명 칸에 통장에 찍히는 이름을 적어주세요.</p>
 <div class="acct" id="acctBox"><div><span id="bank"></span><br><b id="acc"></b><br><span id="holder"></span></div><button type="button" id="cpAcc">계좌 복사</button>
 <div class="anote"><p class="hint">주문을 마친 뒤 위 계좌로 입금해 주세요. 택배는 <span id="courier"></span>로 보내드려요.</p>
-<p class="paynote">입금 완료 시 입금완료 문자 부탁드립니다.</p></div></div>
+<p class="paynote">입금 완료 시 입금완료 문자 부탁드립니다.</p><p class="hint">주문을 마치면 문자 내용을 자동으로 채워드려요.</p></div></div>
 <p id="err" role="alert"></p>
 </section>
 </form>
@@ -157,13 +162,16 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <div class="paychk" id="payChk" hidden><div><span class="hint">결제 상태</span><b id="payState">결제 확인 전</b><span class="hint" id="payHint">직원에게 이 화면을 보여주세요. 결제를 확인하면 자동으로 바뀌어요.</span></div></div>
 <div class="acct" id="doneAcct"><div><span id="dBank"></span><br><b id="dAcc"></b><br><span id="dHolder"></span></div><button type="button" id="cpAcc2">계좌 복사</button>
 <div class="anote"><p class="hint" id="doneGrp" hidden>단체 할인이 적용된 최종 금액은 농장에서 따로 안내드려요.</p><p class="paynote">입금 완료 시 입금완료 문자 부탁드립니다.</p></div></div>
+<div class="sms" id="smsBox" hidden><b>입금하셨으면 문자로 알려주세요</b><p class="hint">주문 내용이 아래처럼 채워져 있어요. 입금한 뒤에 보내주세요.</p>
+<div class="smsb"><a class="big" id="smsGo">문자로 보내기</a><button type="button" id="smsCp">복사하기</button></div><pre id="smsT"></pre></div>
+<h3 class="dh">주문 내용</h3><ul class="sumlist" id="doneList"></ul>
 <div class="acts"><button type="button" class="ghost" id="again">새 주문 쓰기</button></div>
 <p class="hint" id="phones"></p>
 </section>
 <div id="pc" hidden><div class="pcin"><div class="pchead"><b>주소 검색</b><button type="button" id="pcClose">닫기</button></div><div id="pcBox"></div></div></div>
 </main>
 
-<div class="bar" id="bar"><div class="in"><div class="t">합계<b id="barTot">0원</b></div><button type="submit" form="f" class="big" id="sendBtn">주문하기</button></div></div>
+<div class="bar" id="bar"><p id="warnT" role="alert" hidden></p><div class="in"><div class="t">합계<b id="barTot">0원</b></div><button type="submit" form="f" class="big" id="sendBtn">주문하기</button></div></div>
 
 <script>
 // 직원 사이트 안에 들어가 있을 때: 서버 호출은 바깥 페이지(직원 사이트)의 연결을 써요
@@ -307,24 +315,44 @@ $("#f").addEventListener("submit",e=>{
  need($("#sName"),sn,"보내는 분 이름");need($("#sPhone"),telOk(sp),"보내는 분 연락처");if(MODE==="basic"||MODE==="group")need($("#payer"),pay,"입금자명");
  S.dests.forEach((d,di)=>{if(!d.self){need($("#n"+di),d.name.trim(),`받는 곳 ${di+1} 받는 분`);need($("#p"+di),telOk(d.phone),`받는 곳 ${di+1} 연락처`)}need($("#a"+di),d.addr.trim(),`받는 곳 ${di+1} 주소`);d.items.forEach((it,ii)=>{if(it.size==="기타")need($(`#e${di}_${ii}`),(it.sizeEtc||"").trim(),`받는 곳 ${di+1} 사이즈 직접 입력`)})});
  if(miss.length){$("#err").textContent="아직 비어 있어요: "+miss.join(", ");document.querySelector(".bad")?.focus();return}
- if(MODE==="phone"){const un=S.dests.map((d,i)=>d.ok?0:i+1).filter(Boolean);
-  if(un.length&&warnKey!==un.join()){warnKey=un.join();$("#err").textContent=`받는 곳 ${un.join(", ")} 주소가 검색으로 확인되지 않았어요. 그대로 저장하려면 주문하기를 한 번 더 눌러주세요.`;$("#a"+(un[0]-1))?.focus();return}}
  $("#err").textContent="";
+ {const un=S.dests.map((d,i)=>d.ok?0:i+1).filter(Boolean),nd=S.dests.map((d,i)=>d.ok&&/\)$/.test(d.addr)&&!d.addr2.trim()?i+1:0).filter(Boolean);
+  const k=JSON.stringify([un,nd,S.dests.map(d=>d.addr)]),few=a=>a.length>5?a.slice(0,5).join(", ")+" 등 "+a.length+"곳":a.join(", ");
+  if((un.length||nd.length)&&warnKey!==k){warnKey=k;$("#err").textContent=[un.length?`받는 곳 ${few(un)}의 주소가 아직 확인되지 않았어요. '주소 확인'이나 '주소 검색'으로 골라주세요.`:"",nd.length?`받는 곳 ${few(nd)}의 동·호수가 비어 있어요.`:""].filter(Boolean).join(" ")+" 이대로 주문하려면 '주문하기'를 한 번 더 눌러주세요.";
+   const el=$(un.length?"#a"+(un[0]-1):"#b"+(nd[0]-1));if(el){el.classList.add("bad");el.scrollIntoView({block:"center"})}$("#warnT").textContent=$("#err").textContent;$("#warnT").hidden=false;return}}
+ $("#warnT").hidden=true;
+ if(!S.key){S.key=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2,12);save()}
  const btn=$("#sendBtn");btn.disabled=true;btn.textContent="보내는 중…";
- const payload={mode:MODE,grp:$("#grp").value,sName:sn,sPhone:sp,payM:payM(),payer:pay,note:$("#note").value.trim(),
+ const payload={key:S.key,mode:MODE,grp:$("#grp").value,sName:sn,sPhone:sp,payM:payM(),payer:pay,note:$("#note").value.trim(),
   dests:S.dests.map(d=>({self:d.self,name:d.name,phone:d.phone,zip:d.zip||"",addr:d.addr,addr2:d.addr2,memo:d.memo,items:d.items.map(it=>({variety:it.variety,weight:it.weight,size:it.size,pack:it.pack,qty:it.qty,sizeEtc:it.sizeEtc||""}))}))};
  google.script.run.withSuccessHandler(r=>{
   btn.disabled=false;btn.textContent="주문하기";
-  $("#doneNo").textContent=r.no;$("#doneBox").textContent=r.boxes;$("#doneTot").textContent=(MODE==="group"?"정가 ":"")+won(r.total);
-  const showAcct=r.payM==="계좌이체";$("#doneAcct").hidden=!showAcct;$("#doneGrp").hidden=MODE!=="group";
-  $("#payChk").hidden=MODE!=="onsite";$("#payChk").classList.remove("ok");$("#payState").textContent="결제 확인 전";
-  $("#f").style.display="none";$("#bar").style.display="none";$("#done").style.display="block";window.scrollTo(0,0);
+  const rec={no:r.no,boxes:r.boxes,total:r.total,acct:r.payM==="계좌이체",at:Date.now(),payer:pay,sn,sp,dests:S.dests.map(d=>({name:d.self?sn:d.name.trim(),addr:(d.addr+" "+d.addr2).trim(),items:d.items.map(it=>`${it.variety} ${it.weight} ${sz(it)} ${it.pack} × ${it.qty}`)}))};
+  if(MODE!=="phone"){try{sessionStorage.setItem("gyulDone_"+MODE,JSON.stringify(rec));if(MODE!=="onsite")localStorage.setItem("gyulLast_"+MODE,JSON.stringify(rec))}catch(e){}}
+  S.key="";showDone(rec);
   try{localStorage.removeItem("gyulOrder_"+CFG.mode)}catch(e){}
   if(EMB)try{window.parent.staffPhoneDone(r.no)}catch(e){}
-  if(MODE==="onsite")poll(r.no);
- }).withFailureHandler(er=>{btn.disabled=false;btn.textContent="주문하기";$("#err").textContent="주문을 보내지 못했어요. "+(er&&er.message||"잠시 뒤 다시 눌러주세요.")}).submitOrder(payload);
+ }).withFailureHandler(er=>{if(/이미 접수/.test(er&&er.message||"")){S.key="";save()}btn.disabled=false;btn.textContent="주문하기";$("#err").textContent="주문을 보내지 못했어요. "+(er&&er.message||"잠시 뒤 다시 눌러주세요.")}).submitOrder(payload);
 });
 let pollT=null;
+/* 주문 완료 화면: 주문 내용 + 입금 완료 문자. 새로고침해도 다시 보여요 */
+const smsTel=(CFG.phones||[]).map(p=>p.replace(/\D/g,"")).find(p=>/^01/.test(p))||"";
+function smsText(r){
+ const L=r.dests.slice(0,10).map((d,i)=>`${r.dests.length>1?i+1+". ":""}${d.name} - ${d.items.join(", ")}`);
+ if(r.dests.length>10)L.push(`그 외 ${r.dests.length-10}곳`);
+ return [`[${CFG.farm} 귤 주문]`,`주문번호: ${r.no}`,`보내는 분: ${r.sn} (${r.sp.replace(/\D/g,"").replace(/^(\d{3})(\d{3,4})(\d{4})$/,"$1-$2-$3")})`,`입금자명: ${r.payer}`,"받는 분",...L,MODE==="group"?`총 ${r.boxes}박스`:`총 ${r.boxes}박스, ${won(r.total)}`,"","입금 완료했어요. 확인 부탁드려요."].join("\n")}
+function showDone(r){
+ $("#doneNo").textContent=r.no;$("#doneBox").textContent=r.boxes;$("#doneTot").textContent=(MODE==="group"?"정가 ":"")+won(r.total);
+ $("#doneAcct").hidden=!r.acct;$("#doneGrp").hidden=MODE!=="group";
+ $("#doneList").innerHTML=r.dests.map(d=>`<li><b>${esc(d.name)}</b><br>${d.items.map(esc).join("<br>")}<br><small>${esc(d.addr)}</small></li>`).join("");
+ const sms=r.acct&&MODE!=="phone";$("#smsBox").hidden=!sms;
+ if(sms){const t=smsText(r),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),mob=ios||/Android|Mobile/.test(ua);
+  $("#smsT").textContent=t;$("#smsGo").hidden=!(mob&&smsTel);$("#smsGo").href=`sms:${smsTel}${ios?"&":"?"}body=${encodeURIComponent(t)}`}
+ $("#payChk").hidden=MODE!=="onsite";$("#payChk").classList.remove("ok");$("#payState").textContent="결제 확인 전";
+ $("#f").style.display="none";$("#bar").style.display="none";$("#done").style.display="block";window.scrollTo(0,0);
+ if(MODE==="onsite")poll(r.no)}
+$("#smsCp").onclick=e=>copy($("#smsT").textContent,e.currentTarget,"복사하기");
+function lastBtn(){let r=null;try{r=JSON.parse(localStorage.getItem("gyulLast_"+MODE)||"null")}catch(e){}const b=$("#lastGo");b.hidden=!(r&&Date.now()-r.at<7*864e5);if(!b.hidden){b.textContent=`지난 주문 ${r.no} 다시 보기 (계좌, 입금 문자)`;b.onclick=()=>showDone(r)}}
 function poll(no){
  clearTimeout(pollT);
  google.script.run.withSuccessHandler(st=>{
@@ -332,7 +360,7 @@ function poll(no){
   pollT=setTimeout(()=>poll(no),5000);
  }).withFailureHandler(()=>{pollT=setTimeout(()=>poll(no),10000)}).getPayStatus(no);
 }
-$("#again").onclick=()=>{clearTimeout(pollT);S={dests:[newDest()]};for(const k of ["sName","sPhone","payer","grp","note"])$("#"+k).value="";$("#paySame").checked=false;syncPay();$("#f").style.display="";$("#bar").style.display="";$("#done").style.display="none";render();window.scrollTo(0,0)};
+$("#again").onclick=()=>{clearTimeout(pollT);try{sessionStorage.removeItem("gyulDone_"+MODE)}catch(e){}warnKey="";lastBtn();S={dests:[newDest()]};for(const k of ["sName","sPhone","payer","grp","note"])$("#"+k).value="";$("#paySame").checked=false;syncPay();$("#f").style.display="";$("#bar").style.display="";$("#done").style.display="none";render();window.scrollTo(0,0)};
 let postDi=0;
 function openPost(di,q){
  postDi=di;
@@ -346,7 +374,8 @@ function openPost(di,q){
  }}).embed($("#pcBox"),q?{q}:undefined);
 }
 $("#pcClose").onclick=()=>{$("#pc").hidden=true};
-applyMode();render();
+applyMode();render();lastBtn();
+try{const r=JSON.parse(sessionStorage.getItem("gyulDone_"+MODE)||"null");if(r)showDone(r)}catch(e){}
 function parseOrderText(txt){
  const out={sName:"",sPhone:"",payer:"",note:"",dests:[]};
  const lines=txt.split(/\r?\n/).map(l=>l.trim());
