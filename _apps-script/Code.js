@@ -71,6 +71,49 @@ function fixPhones_() {
   ['직원확인', '롯데송장'].forEach(k => { const b = bookFor_(k, false); if (b) b.getSheets().forEach(sh => fix(sh, ' ')); });
 }
 
+/* ---------- 자동 백업 ----------
+ *  직원 화면이 열려 있으면 하루에 한 번, 그날 첫 새로고침 때 주문 탭과 설정(비밀번호·키 빼고)을 '농장명 백업' 파일에
+ *  날짜 탭으로 베껴 둬요. 최근 14일치만 남겨요. 저장이 늦어지지 않게 화면이 따로 불러요. */
+const BK_KEEP = 14;
+function staffBackup(pin) {
+  checkPin_(pin);
+  const props = PropertiesService.getScriptProperties(), now = new Date();
+  const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd'), was = props.getProperty('bkDay') || '';
+  const url = () => { const b = bookFor_('백업', false); return b ? b.getUrl() : ''; };
+  if (was === day) return { day, url: url() };
+  if (now.getTime() - Number(props.getProperty('bkTry') || 0) < 10 * 6e4) return { busy: true };   // 다른 화면이 하는 중
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(3000)) return { busy: true };
+  let ord, set;
+  try {
+    if (now.getTime() - Number(props.getProperty('bkTry') || 0) < 10 * 6e4 || props.getProperty('bkDay') === day) return { busy: true };
+    ord = ordSheet_().getDataRange().getValues();
+    set = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.set).getDataRange().getValues()
+      .map(r => /비밀번호|API 키/.test(String(r[0])) ? [r[0]].concat(r.slice(1).map(() => '')) : r);
+    props.setProperty('bkTry', String(now.getTime()));
+  } finally { lock.releaseLock(); }
+  try {
+    if (props.getProperty('book_백업') && !bookFor_('백업', false)) throw new Error('백업 파일을 열지 못했어요.');
+    const b = bookFor_('백업', true);
+    const put = (name, v) => {
+      const old = b.getSheetByName(name); if (old) old.clear();
+      const sh = old || b.insertSheet(name, 0), w = Math.max.apply(null, v.map(r => r.length));
+      needRows_(sh, v.length); if (sh.getMaxColumns() < w) sh.insertColumnsAfter(sh.getMaxColumns(), w - sh.getMaxColumns());
+      // 0815 같은 글자가 바뀌지 않게 모두 글자 형식으로, 날짜는 읽을 수 있는 글로
+      const g = v.map(r => r.map(x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd HH:mm') : x));
+      sh.getRange(1, 1, g.length, w).setNumberFormat('@').setValues(g);
+    };
+    put(day + ' 설정', set); put(day, ord);
+    // 오래된 날짜 탭 지우기
+    const days = b.getSheets().map(x => x.getName()).filter(n => /^\d{4}-\d\d-\d\d$/.test(n)).sort();
+    days.slice(0, Math.max(0, days.length - BK_KEEP)).forEach(d => [d, d + ' 설정'].forEach(n => { const x = b.getSheetByName(n); if (x) b.deleteSheet(x); }));
+    props.setProperty('bkDay', day);
+    return { day, url: b.getUrl(), done: true };
+  } catch (e) {
+    props.deleteProperty('bkTry');   // 실패하면 다음에 다시
+    throw new Error('오늘 주문 백업을 하지 못했어요. ' + (e && e.message || ''));
+  }
+}
+
 /** 전화번호 자릿수 확인: 010은 꼭 11자리, 나머지는 9~12자리 */
 function phoneOk_(x) { const d = phoneDigits_(x); return /^010/.test(d) ? d.length === 11 : d.length >= 9 && d.length <= 12; }
 
@@ -492,6 +535,7 @@ function submitOrder(o) {
   });
   if (!rows.length) throw new Error('품목을 골라주세요.');
 
+  const staff = mode === 'phone' && isStaff_(o.pin);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     // 인터넷이 끊겨 다시 누른 주문: 같은 열쇠면 새로 저장하지 않고 처음 접수한 번호를 돌려줘요
@@ -502,6 +546,7 @@ function submitOrder(o) {
       if (was.sum === sum) return was.res;
       throw new Error('앞서 누른 주문이 이미 접수됐어요 (주문번호 ' + was.res.no + '). 내용을 바꾸려면 농장에 알려주세요. 한 건 더 주문하시는 거면 다시 눌러주세요.');
     }
+    const lim = staff ? null : limit_(cache, sp);   // 장난 주문 막기
     const sh = ordSheet_();
     const now = new Date();
     const day = Utilities.formatDate(now, 'Asia/Seoul', 'yyMMdd');
@@ -518,9 +563,28 @@ function submitOrder(o) {
     sh.getRange(sh.getLastRow() - rows.length + 1, 2, rows.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     sh.getRange(sh.getLastRow() - rows.length + 1, 3, rows.length, 1).setBackground(TYPE_COLOR[MODES[mode]]).setFontWeight('bold');
     const res = { no, total, boxes, payM };
+    if (lim) lim();
     if (ck) try { SpreadsheetApp.flush(); cache.put(ck, JSON.stringify({ sum, res }), 21600); } catch (e) {}
     return res;
   } finally { lock.releaseLock(); }
+}
+
+/* 장난 주문 막기: 10분 동안 같은 연락처 10건, 손님 주문 모두 합쳐 100건까지만 받아요. 직원이 쓰는 표는 세지 않아요.
+ *  돌려주는 함수는 저장이 끝난 뒤에 불러서 한 건을 세요. */
+const LIM_ONE = 10, LIM_ALL = 100;
+function limit_(cache, sp) {
+  const w = Math.floor(Date.now() / 6e5), a = 'lim_' + w + '_' + phoneDigits_(sp), b = 'lim_' + w + '_all';
+  const na = Number(cache.get(a) || 0), nb = Number(cache.get(b) || 0);
+  if (na >= LIM_ONE || nb >= LIM_ALL) {
+    const tel = readSettings_().phones[0] || '';
+    throw new Error((na >= LIM_ONE ? '같은 연락처로 주문이 짧은 시간에 많이 들어왔어요.' : '지금 주문이 한꺼번에 많이 들어오고 있어요.') + ' 10분 뒤에 다시 눌러주시거나 농장으로 전화해 주세요.' + (tel ? ' (' + tel + ')' : ''));
+  }
+  return () => { try { cache.put(a, String(na + 1), 1200); cache.put(b, String(nb + 1), 1200); } catch (e) {} };
+}
+/** 로그인한 직원의 열쇠인지 (틀려도 비밀번호 틀림으로 세지 않아요) */
+function isStaff_(tok) {
+  if (!/^t_[0-9a-f-]{36}$/.test(String(tok || ''))) return false;
+  try { checkPin_(tok); return true; } catch (e) { return false; }
 }
 
 function getPayStatus(no) {
@@ -570,7 +634,7 @@ function staffLogin(pin) {
 function staffLinks(pin) {
   checkPin_(pin);
   const u = k => { const b = bookFor_(k, false); return b ? b.getUrl() : ''; };
-  return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(), chk: u('직원확인'), lot: u('롯데송장'), cx: u('취소기록'), app: ScriptApp.getService().getUrl() };
+  return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(), chk: u('직원확인'), lot: u('롯데송장'), cx: u('취소기록'), bk: u('백업'), app: ScriptApp.getService().getUrl() };
 }
 
 function orderList_(v, keep) {
