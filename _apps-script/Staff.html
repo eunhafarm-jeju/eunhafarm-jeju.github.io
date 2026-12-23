@@ -126,9 +126,9 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 .srh{background:none;padding:0 16px;font-weight:600}.sbar:not(.clean){background:var(--ink)}.sbar.clean{background:#e9e6e2}.sbar.clean .sv1{background:#cfcac3;color:var(--sub)}
 .rs button{min-height:44px;background:#fff;color:var(--ink);font-weight:400}.rs button.on,.sw button.on{background:var(--soft);color:var(--or);border:0;box-shadow:inset 0 0 0 2px var(--or)}.sw button{background:var(--bg);color:var(--ink);font-weight:400}
 /* 한 줄 목록 */
-.rows{background:#fff;border-radius:18px;overflow:hidden}
+.rows{display:grid;gap:16px}
+.od{background:#fff;border:1px solid #d9d5cf;border-radius:18px;overflow:hidden}.od.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
 .rw{position:relative;display:flex;align-items:center;gap:8px;padding-right:12px}
-.rw::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--line)}.rows>:last-child::after{display:none}
 .rb{flex:1;min-width:0;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;padding:11px 0 11px 16px;line-height:1.4;cursor:pointer}
 .rb:focus-visible{outline-offset:-3px}
 .rb>span{display:block}.rb .r1{display:flex;gap:9px;font-size:18px;white-space:nowrap}.rb .r1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.rb .r1 strong{font-weight:700;flex:none}
@@ -137,14 +137,14 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 .it{display:inline-block;margin-right:10px;white-space:nowrap}.kg{display:inline-block;margin-right:6px;padding:0 7px;border-radius:7px;font-weight:600;font-size:15px;line-height:23px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #a9a29a}.kg.big1{background:#3d3630;color:#fff;box-shadow:none}.it .q{font-weight:700}
 .sum1{padding-top:8px;border-top:1px dashed #d9d5cf}.note1{padding:8px 12px;border-radius:12px;background:#fff3cd}
 .rw .rs1{flex:none;font-size:15px;font-weight:600;color:var(--leaf);white-space:nowrap}.rw .rs1.x{color:var(--sub)}
-.rw .pay,.rw .rs1{position:absolute;right:12px;top:12px}.rb .r1,.rb .r2{padding-right:112px}.rb{padding-right:4px!important}.rw .pay{flex:none;min-width:0;min-height:48px;padding:0 16px;background:var(--soft);color:var(--or)}
-.rw.on{background:var(--soft)}.rw.on .pay{background:var(--or);color:#fff}.rw.cx1 .r1{color:var(--sub);text-decoration:line-through}
+.rw .pay,.rw .rs1{position:absolute;right:12px;top:12px}.rb .r1,.rb .r2{padding-right:112px}.rb{padding:14px 4px 14px 16px!important}.rw .pay{flex:none;min-width:0;min-height:48px;padding:0 16px;background:var(--soft);color:var(--or)}
+.rw.on .pay{background:var(--or);color:#fff}.rw.cx1 .r1{color:var(--sub);text-decoration:line-through}
 /* 자세히 */
 .card,.card.ok,.card.cx{position:relative;background:#fff;border:0;border-radius:18px;padding:16px 20px 20px;margin:0;color:var(--ink)}
-.rows>.card{border-radius:0;padding:14px 16px 18px}.rows>.card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--bg)}.rows>.card{padding-bottom:26px}.rows>.card:last-child{padding-bottom:18px}
+.od>.card{border-radius:0;padding:0 16px 18px}
 .top{font-size:15px;color:var(--sub)}.top .no{font-size:15px;font-weight:400}.top .at{font-size:15px}.st{font-weight:600}
 .pn{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 2px}.pn b{font-size:22px;font-weight:600}.pn .tot{font-size:26px;color:var(--ink);white-space:nowrap}
-.rows>.card .pn{display:none}
+.od>.card .pn{display:none}
 .fx{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}.fx>.k{width:78px;flex:none;font-size:15px;color:var(--sub)}.fx>.v{flex:1;min-width:0}.fx .ad{font-size:15px;color:var(--sub)}
 .nz{font-size:15px;font-weight:600}.dupw{background:#fdf0ee;border:0;border-radius:14px;padding:10px 14px;margin:8px 0}
 .warn{border:0;border-radius:14px;padding:12px 14px}
@@ -157,7 +157,7 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 .ed fieldset{border:0;background:#fff;border-radius:14px;padding:4px 14px 14px;margin:10px 0}.ed legend{float:left;width:100%;padding:10px 0 0;font-weight:600}.ed legend+*{clear:both}.dlg.ed label{font-size:14px}
 .ed .ar button,.ed .cd button{background:var(--soft);color:var(--or);border:0;font-weight:600}
 @media(min-width:1000px){
- .two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px;align-items:start}
+ .two>.odt{border:1px solid #d9d5cf}.two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px;align-items:start}
  /* 목록은 화면 전체와 함께 마우스 휠로 내려가고, 자세히는 옆에 붙어 있어요. 자세히가 길면 그 안에서도 휠이 돼요 */
  .two>.odt{position:sticky;top:86px;max-height:calc(100vh - 100px);overflow-y:auto;border-radius:18px}
  .rowtop{display:flex;gap:14px}.rowtop .newo{width:220px;order:2;margin:0 0 10px;min-height:52px}.rowtop .tabs{flex:1}
@@ -410,8 +410,8 @@ function listH(L){
  const w=WIDE.matches,act=(ED&&ED.no)||(CX&&CX.no);if(act&&L.some(o=>o.no===act))SEL=act;
  let i=L.findIndex(o=>o.no===SEL);if(i<0&&w)i=Math.min(SELI,L.length-1);
  if(i>=0){SELI=i;if(w)SEL=L[i].no}
- return w?`<div class="two"><div class="rows">${L.map((o,k)=>row(o,k===i)).join("")}</div><div class="odt" data-n="${esc(L[i].no)}">${card(L[i])}</div></div>`
- :`<div class="rows">${L.map((o,k)=>row(o,k===i)+(k===i?card(o):"")).join("")}</div>`}
+ return w?`<div class="two"><div class="rows">${L.map((o,k)=>`<div class="od${k===i?" on":""}">${row(o,k===i)}</div>`).join("")}</div><div class="odt" data-n="${esc(L[i].no)}">${card(L[i])}</div></div>`
+ :`<div class="rows">${L.map((o,k)=>`<div class="od${k===i?" on":""}">${row(o,k===i)}${k===i?card(o):""}</div>`).join("")}</div>`}
 /* 품목 한 줄: 무게는 색으로 구분(10kg 이상 진하게), 수량은 굵게 */
 const itemH=(t,q)=>{const m=String(t).match(/(\d+(?:\.\d+)?)\s*kg/i);return `<span class="it">${m?`<b class="kg${Number(m[1])>=10?" big1":""}">${esc(m[0])}</b>`:""}${esc(m?String(t).replace(m[0],"").replace(/\s+/g," ").trim():t)} <b class="q">× ${esc(q)}</b></span>`};
 const destsOf=o=>{const m=new Map();o.lines.forEach(l=>{if(!m.has(l.d))m.set(l.d,{...l,items:[]});m.get(l.d).items.push(l)});return [...m.values()]};
