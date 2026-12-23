@@ -131,11 +131,13 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 .rw::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--line)}.rows>:last-child::after{display:none}
 .rb{flex:1;min-width:0;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;padding:11px 0 11px 16px;line-height:1.4;cursor:pointer}
 .rb:focus-visible{outline-offset:-3px}
-.rb span{display:block;font-size:15px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rb .r1{display:flex;gap:9px;color:var(--ink);font-size:18px;white-space:nowrap}.rb .r1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.rb .r1 strong{font-weight:700;flex:none}
-.rb .r3{font-size:14px}.rb .r3 em{font-style:normal;font-weight:600;color:var(--bad)}
+.rb>span{display:block}.rb .r1{display:flex;gap:9px;font-size:18px;white-space:nowrap}.rb .r1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.rb .r1 strong{font-weight:700;flex:none}
+.rb .r2{font-size:14px;color:var(--sub)}.rb em{font-style:normal;font-weight:600;color:var(--bad);font-size:14px}
+.rb .rd{margin-top:8px;font-size:16px}.rd>.rn{margin-right:8px;font-weight:600}.rd>.ra,.rd>em{display:block;font-size:15px;color:var(--sub)}.rd>em{color:var(--bad)}
+.it{display:inline-block;margin-right:10px;white-space:nowrap}.kg{display:inline-block;margin-right:6px;padding:0 7px;border-radius:7px;font-weight:600;font-size:15px;line-height:23px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #a9a29a}.kg.big1{background:#3d3630;color:#fff;box-shadow:none}.it .q{font-weight:700}
+.sum1{padding-top:8px;border-top:1px dashed #d9d5cf}.note1{padding:8px 12px;border-radius:12px;background:#fff3cd}
 .rw .rs1{flex:none;font-size:15px;font-weight:600;color:var(--leaf);white-space:nowrap}.rw .rs1.x{color:var(--sub)}
-.rw .pay{flex:none;min-width:0;min-height:48px;padding:0 16px;background:var(--soft);color:var(--or)}
+.rw .pay,.rw .rs1{position:absolute;right:12px;top:12px}.rb .r1,.rb .r2{padding-right:112px}.rb{padding-right:4px!important}.rw .pay{flex:none;min-width:0;min-height:48px;padding:0 16px;background:var(--soft);color:var(--or)}
 .rw.on{background:var(--soft)}.rw.on .pay{background:var(--or);color:#fff}.rw.cx1 .r1{color:var(--sub);text-decoration:line-through}
 /* 자세히 */
 .card,.card.ok,.card.cx{position:relative;background:#fff;border:0;border-radius:18px;padding:16px 20px 20px;margin:0;color:var(--ink)}
@@ -155,7 +157,7 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 .ed fieldset{border:0;background:#fff;border-radius:14px;padding:4px 14px 14px;margin:10px 0}.ed legend{float:left;width:100%;padding:10px 0 0;font-weight:600}.ed legend+*{clear:both}.dlg.ed label{font-size:14px}
 .ed .ar button,.ed .cd button{background:var(--soft);color:var(--or);border:0;font-weight:600}
 @media(min-width:1000px){
- .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
+ .two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px;align-items:start}
  /* 목록은 화면 전체와 함께 마우스 휠로 내려가고, 자세히는 옆에 붙어 있어요. 자세히가 길면 그 안에서도 휠이 돼요 */
  .two>.odt{position:sticky;top:86px;max-height:calc(100vh - 100px);overflow-y:auto;border-radius:18px}
  .rowtop{display:flex;gap:14px}.rowtop .newo{width:220px;order:2;margin:0 0 10px;min-height:52px}.rowtop .tabs{flex:1}
@@ -410,15 +412,22 @@ function listH(L){
  if(i>=0){SELI=i;if(w)SEL=L[i].no}
  return w?`<div class="two"><div class="rows">${L.map((o,k)=>row(o,k===i)).join("")}</div><div class="odt" data-n="${esc(L[i].no)}">${card(L[i])}</div></div>`
  :`<div class="rows">${L.map((o,k)=>row(o,k===i)+(k===i?card(o):"")).join("")}</div>`}
+/* 품목 한 줄: 무게는 색으로 구분(10kg 이상 진하게), 수량은 굵게 */
+const itemH=(t,q)=>{const m=String(t).match(/(\d+(?:\.\d+)?)\s*kg/i);return `<span class="it">${m?`<b class="kg${Number(m[1])>=10?" big1":""}">${esc(m[0])}</b>`:""}${esc(m?String(t).replace(m[0],"").replace(/\s+/g," ").trim():t)} <b class="q">× ${esc(q)}</b></span>`};
+const destsOf=o=>{const m=new Map();o.lines.forEach(l=>{if(!m.has(l.d))m.set(l.d,{...l,items:[]});m.get(l.d).items.push(l)});return [...m.values()]};
 function row(o,on){
- const ok=o.status==="완료",cx=o.status==="취소",D=[...new Map(o.lines.map(l=>[l.d,l])).values()],n=o.lines.reduce((a,l)=>a+(Number(l.qty)||0),0),nm=o.payer||o.sn;
- const F=[];if(!ok&&!cx){if(waitD(o)>=1)F.push(`입금 대기 ${waitD(o)}일째`);if(D.some(l=>!l.zip))F.push("주소 확인 필요")}
- if(!cx&&dupsOf(sigOf(o.sp,o.lines),o.at,o.no).length)F.push("중복일 수 있어요");if(o.note&&!cx)F.push("메시지 있음");
+ const ok=o.status==="완료",cx=o.status==="취소",D=destsOf(o),n=o.lines.reduce((a,l)=>a+(Number(l.qty)||0),0),nm=o.payer||o.sn,open=on&&!WIDE.matches;
+ const kg={};o.lines.forEach(l=>kg[l.item]=(kg[l.item]||0)+(Number(l.qty)||0));
+ const F=[];if(!ok&&!cx&&waitD(o)>=1)F.push(`입금 대기 ${waitD(o)}일째`);if(!cx&&dupsOf(sigOf(o.sp,o.lines),o.at,o.no).length)F.push("중복일 수 있어요");
  return `<div class="rw${on?" on":""}${cx?" cx1":""}"><button type="button" class="rb" data-a="sel" data-n="${esc(o.no)}" aria-expanded="${!!on}">
  <span class="r1"><b>${esc(nm)}</b><strong>${won(o.type==="단체"&&o.final!==""&&o.final!=null?o.final:o.total)}</strong></span>
- <span>${o.grp?esc(o.grp)+" · ":""}${o.sn!==nm?esc(o.sn)+" → ":""}${esc(D[0]?D[0].rn:"")}${D.length>1?` 외 ${D.length-1}곳`:""} · ${n}박스</span>
- <span class="r3">${F.length?`<em>${F.join(" · ")}</em>`:md(o.at)}</span></button>
- ${cx?`<span class="rs1 x">취소됨</span>`:ok?`<span class="rs1">결제 완료</span>`:on&&!WIDE.matches?"":`<button type="button" class="pay" data-a="pay" data-n="${esc(o.no)}">결제 확인</button>`}</div>`}
+ <span class="r2">${esc(o.no)} · ${md(o.at)}${SR||flt==="late"?` · ${esc(TLABEL[o.type]||o.type)}`:""}${o.grp?` · ${esc(o.grp)}`:""}${F.length?` · <em>${F.join(" · ")}</em>`:""}</span>
+ ${o.sn!==nm?`<span class="r2">보내는 분 ${esc(o.sn)}</span>`:""}
+ ${open?"":D.slice(0,3).map(x=>`<span class="rd"><span class="rn">${esc(x.rn)}</span>${x.items.map(l=>itemH(l.item,l.qty)).join("")}<span class="ra">${esc(x.addr)}</span>${x.memo?`<span class="ra">배송 메모: ${esc(x.memo)}</span>`:""}${!ok&&!cx&&!x.zip?`<em>주소 확인 필요</em>`:""}</span>`).join("")
+ +(D.length>3?`<span class="rd"><span class="rn">나머지 ${D.length-3}곳은 눌러서 보기</span></span>`:"")
+ +(D.length>1?`<span class="rd sum1"><span class="rn">합계 ${n}박스</span>${Object.entries(kg).map(([k,q])=>itemH(k,q)).join("")}</span>`:"")
+ +(o.note&&!cx?`<span class="rd note1">메시지: ${esc(o.note)}</span>`:"")}</button>
+ ${cx?`<span class="rs1 x">취소됨</span>`:ok?`<span class="rs1">결제 완료</span>`:open?"":`<button type="button" class="pay" data-a="pay" data-n="${esc(o.no)}">결제 확인</button>`}</div>`}
 function draw(){
  const old=document.querySelector(".two>.odt"),top=old?old.scrollTop:0;draw0();
  const el=document.querySelector(".two>.odt");if(el&&old&&el.dataset.n===old.dataset.n)el.scrollTop=top}
@@ -435,12 +444,12 @@ function draw0(){
 function card(o){
  const ok=o.status==="완료",d=new Date(o.at),hm=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
  const ca=o.confirmedAt?new Date(o.confirmedAt):null;
- const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push(`${l.item} × ${l.qty}`));
+ const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push([l.item,l.qty]));
  const isCx=o.status==="취소";
  const top=t=>`<div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${t}</span></div>
  <div class="pn"><b>${o.payer?`입금자 ${esc(o.payer)}`:esc(o.sn)}</b><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span></div>
  <div class="fx who"><span class="k">보내는 분</span><span class="v">${esc(o.sn)} ${tel(o.sp)}</span></div>`;
- const G=Object.values(byDest),dest=G.map((x,i)=>`<div class="fx"><span class="k">받는 곳${G.length>1?" "+(i+1):""}</span><div class="v">${esc(x.rn)}${x.items.map(t=>`<div>${esc(t)}</div>`).join("")}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!isCx&&!ok&&!x.zip?`<div class="nz">확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</div></div>`).join("");
+ const G=Object.values(byDest),dest=G.map((x,i)=>`<div class="fx"><span class="k">받는 곳${G.length>1?" "+(i+1):""}</span><div class="v">${esc(x.rn)}${x.items.map(t=>`<div>${itemH(t[0],t[1])}</div>`).join("")}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!isCx&&!ok&&!x.zip?`<div class="nz">확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</div></div>`).join("");
  if(isCx)return `<div class="card cx">${top("취소됨")}${dest}
  <div class="why">취소 ${esc(o.cx)}</div>
  <div class="foot"><span class="act"><button type="button" class="rest" data-a="restore" data-n="${esc(o.no)}">복구</button></span></div></div>`;

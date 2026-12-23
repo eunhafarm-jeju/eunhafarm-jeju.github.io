@@ -39,7 +39,7 @@ h2,.dest h3{font-weight:600;font-size:18px;line-height:1.3;margin:0;padding:0 16
 input:disabled{color:var(--sub);-webkit-text-fill-color:var(--sub);opacity:1}
 .fr:has(>input:focus,>textarea:focus,>select:focus-visible)::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px;background:var(--acc)}
 .fr:has(>.bad){background:var(--badbg)}.fr:has(>.bad)>label:first-child{color:var(--bad);font-weight:600}
-.fr>select{flex:1;border:0;background:none;min-height:52px;padding:0 26px 0 0;font-size:17px;text-align:right;text-align-last:right;appearance:none;-webkit-appearance:none;cursor:pointer;outline:0}
+.fr>select{flex:1;border:0;background:none;min-height:52px;padding:0 26px 0 0;font-size:17px;font-weight:600;text-align:right;text-align-last:right;appearance:none;-webkit-appearance:none;cursor:pointer;outline:0}
 .fr>select option{color:#211d19;background:#fff}
 .fr.sel::before{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;margin-top:-7px;border:solid var(--sub);border-width:0 2px 2px 0;border-radius:1px;transform:rotate(45deg);pointer-events:none}
 .pay{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:600;color:var(--acc);white-space:nowrap;cursor:pointer}
@@ -79,7 +79,7 @@ button:active,.big:active{filter:brightness(.92)}
 .qty button{position:relative;width:46px;padding:0;color:var(--acc);font-size:24px;line-height:1;border-radius:14px}
 .qty input{width:34px;border:0;text-align:center;padding:0;height:44px;background:none;font-size:18px;font-weight:600;border-radius:8px}
 .qty input:focus{outline:2px solid var(--acc);outline-offset:-4px}
-.ihead{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 0 16px;font-size:15px;font-weight:600}
+.ihead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;min-height:44px;margin-bottom:-6px;font-size:17px;font-weight:600}
 /* 안내, 합계, 계좌 */
 .hint{font-size:14px;color:var(--sub);margin:6px 0 0}.cap{padding:0 16px}
 .note{background:var(--tint);border-radius:14px;padding:12px 14px;margin:12px 0 0}
@@ -141,7 +141,7 @@ button:active,.big:active{filter:brightness(.92)}
 <div class="fr"><label for="sName">이름</label><input id="sName" autocomplete="name" placeholder="홍길동"></div>
 <div class="fr"><label for="sPhone">연락처</label><input id="sPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
 <div class="fr" id="payerBox"><label for="payer">입금자명</label><input id="payer" placeholder="통장 이름"><label class="pay"><input type="checkbox" id="paySame">본인과 동일</label><span id="payOpt" class="hint" hidden>계좌이체로 내실 때만 적어주세요</span></div>
-<div class="fr"><label for="note">메시지</label><textarea id="note" rows="1" maxlength="300" placeholder="농장에 전할 말 (선택)"></textarea></div>
+<div class="fr"><label for="note">농장에<br>전할 말</label><textarea id="note" rows="1" maxlength="300" placeholder="요청 사항 (선택)"></textarea></div>
 </div>
 </section>
 
@@ -305,8 +305,8 @@ function render(){
  <div class="fr"><label for="m${di}">배송 메모</label><input id="m${di}" data-d="${di}" data-k="memo" value="${esc(d.memo)}" placeholder="문 앞에 놓아주세요 (선택)"></div>
  </div>
  ${d.items.map((it,ii)=>`<div class="grp item">
-  ${d.items.length>1?`<div class="ihead"><span>품목 ${ii+1}</span><button type="button" class="mini del" data-act="delI" data-d="${di}" data-i="${ii}">빼기</button></div>`:""}
-  ${sel("variety",it,"품종",di,ii)}${sel("weight",it,"무게",di,ii)}${sel("size",it,"사이즈",di,ii)}${it.size==="기타"?`<div class="fr"><label for="e${di}_${ii}">직접 입력</label><input id="e${di}_${ii}" data-d="${di}" data-i="${ii}" data-k="sizeEtc" aria-label="사이즈 직접 입력" value="${esc(it.sizeEtc||"")}"></div>`:""}${sel("pack",it,"포장",di,ii)}
+  <div class="ihead"><span>품목${d.items.length>1?" "+(ii+1):""}</span>${d.items.length>1?`<button type="button" class="mini del" data-act="delI" data-d="${di}" data-i="${ii}">빼기</button>`:""}</div>
+  ${sel("variety",it,"품종",di,ii)}${sel("weight",it,"무게",di,ii)}${sel("size",it,"사이즈",di,ii)}${it.size==="기타"?`<div class="fr"><label for="e${di}_${ii}">사이즈<br>직접 입력</label><input id="e${di}_${ii}" data-d="${di}" data-i="${ii}" data-k="sizeEtc" aria-label="사이즈 직접 입력" value="${esc(it.sizeEtc||"")}"></div>`:""}${sel("pack",it,"포장",di,ii)}
   <div class="fr"><span class="lb q">박스 수</span><span class="price" id="pr${di}_${ii}">${won(priceOf(it)*it.qty)}</span><div class="qty"><button type="button" aria-label="수량 줄이기" data-act="minus" data-d="${di}" data-i="${ii}">−</button><input aria-label="수량" inputmode="numeric" data-d="${di}" data-i="${ii}" data-k="qty" value="${it.qty}"><button type="button" aria-label="수량 늘리기" data-act="plus" data-d="${di}" data-i="${ii}">+</button></div></div>
   ${ii===d.items.length-1?`<button type="button" class="lk" data-act="addI" data-d="${di}">이 곳에 다른 품목 추가</button>`:""}
  </div>`).join("")}
