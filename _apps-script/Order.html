@@ -155,7 +155,6 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <div class="acct" id="acctBox"><div><span id="bank"></span><br><b id="acc"></b><br><span id="holder"></span></div><button type="button" id="cpAcc">계좌 복사</button>
 <div class="anote"><p class="hint">주문을 마친 뒤 위 계좌로 입금해 주세요. 택배는 <span id="courier"></span>로 보내드려요.</p>
 <p class="paynote">입금 완료 시 입금완료 문자 부탁드립니다.</p><p class="hint">주문을 마치면 문자 내용을 자동으로 채워드려요.</p></div></div>
-<p class="hint" id="priv"></p>
 <p id="err" role="alert"></p>
 </section>
 </form>
@@ -208,7 +207,7 @@ $("#paySame").checked=!!S.paySame;syncPay();
 $("#paySame").addEventListener("change",()=>{syncPay();save()});
 const save=()=>{try{S.paySame=$("#paySame").checked;S.sName=$("#sName").value;S.sPhone=$("#sPhone").value;S.payer=$("#payer").value;S.grp=$("#grp").value;S.note=$("#note").value;S.payM=payM();localStorage.setItem("gyulOrder_"+CFG.mode,JSON.stringify(S))}catch(e){}};
 
-$("#bank").textContent=CFG.bank;$("#acc").textContent=CFG.account;$("#holder").textContent="예금주 "+CFG.holder;$("#courier").textContent=CFG.courier;$("#priv").textContent=`적어주신 이름, 연락처, 주소는 주문 확인과 배송에 쓰고, 배송을 위해 택배사(${CFG.courier})에 전달해요. 다음 주문을 도와드리려고 농장에서 보관해요.`;
+$("#bank").textContent=CFG.bank;$("#acc").textContent=CFG.account;$("#holder").textContent="예금주 "+CFG.holder;$("#courier").textContent=CFG.courier;
 $("#phones").innerHTML="문의 "+CFG.phones.map(p=>`<a href="tel:${p.replace(/\D/g,"")}" style="color:inherit">${esc(p)}</a>`).join(", ");$("#h1farm").textContent=CFG.farm;$("#notice").textContent=CFG.notice;
 $("#dBank").textContent=CFG.bank;$("#dAcc").textContent=CFG.account;$("#dHolder").textContent="예금주 "+CFG.holder;
 
