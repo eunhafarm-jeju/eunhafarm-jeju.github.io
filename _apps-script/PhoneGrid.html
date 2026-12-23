@@ -74,7 +74,7 @@ body.pgwide main{max-width:1560px}
 #pg .okb{position:relative}#pg .xl .okb input{position:absolute;inset:0;height:100%;opacity:0}#pg .xl .okb input:focus{opacity:1;background:#f4fff6;z-index:1;padding-right:60px}
 #pg .xl tr.slf td.nm,#pg .xl tr.slf td.ph{background:#f3ece3}#pg .xl td.un{background:#fff1e2}
 #pg .chips,#pg .stp,#pg .mo{display:none}
-@media(min-width:1150px){
+@media(min-width:821px){
  #pg .ad:not(.un) .k1,#pg .xl tr.dit .ad:not(.un) .adw{display:none}
  #pg .ad:not(.un) .adw{position:absolute;right:4px;top:5px}#pg .xl .ad:not(.un)>input{padding-right:72px}
  #pg .xl .me input:focus{position:absolute;top:0;right:0;width:150px;z-index:3;box-shadow:0 4px 12px #0003}
@@ -86,7 +86,7 @@ body.pgwide main{max-width:1560px}
 #pg .foot2 .err{order:-1;color:#ffb3a8}
 #pgDD .o.sr{display:flex;align-items:center;gap:10px}#pgDD .o.sr>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #pgDD .all{flex:none;min-height:30px;padding:0 10px;font-size:13px;font-weight:700;border-radius:7px;background:#fff;border:1.5px solid #1f7a3a;color:#1f7a3a}
-@media(max-width:1149px){
+@media(max-width:820px){
  #pg .xl tr.slf td.nm input.dt,#pg .xl tr.slf td.nm .ml,#pg .xl tr.slf td.ph{display:none}#pg .xl tr.slf td.nm{grid-column:1/-1}
  #pg .okv{min-height:46px;border:1.5px solid #9ccfab;border-radius:8px;background:#f1faf3;font-size:15px;padding:6px 8px}#pg .okv .clr{height:32px;padding:0 10px;font-size:14px}
  #pg .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}#pg .chips button{min-height:46px;padding:4px;font-size:15px;line-height:1.25;background:#fff;border:1.5px solid #e6cfb4;border-radius:8px}
@@ -100,7 +100,7 @@ body.pgwide main{max-width:1560px}
  #pg .foot2 .save kbd{display:none}
  #pgDD{left:12px!important;right:12px;max-width:none}#pgDD .o{padding:10px 12px;font-size:15px}#pgDD .o.sr{white-space:normal}#pgDD .all{min-height:44px}
 }
-@media(max-width:1149px){
+@media(max-width:820px){
  #pg .pastebar{flex-direction:column}#pg .pastebar textarea{height:80px}#pg .pbtns button{flex:1 1 0;min-height:46px}
  #pg .keys:not(.m){display:none}#pg .keys.m{display:flex}
  #pg .tw{background:none;border:0}
@@ -126,7 +126,9 @@ body.pgwide main{max-width:1560px}
  #pg .etc{height:40px!important;margin-top:4px}
  #pg .foot2 .save{min-width:0;flex:none;min-height:50px;padding:0 18px}
 }
-@media(min-width:1150px){#pg .cands{right:auto;width:max(100%,340px)}}
+/* PC는 창이 좁아도 한 줄 표를 지켜요. 다 안 들어가면 표만 옆으로 넘겨요 (2026-12-23 사용자) */
+@media(min-width:821px){#pg .cands{right:auto;width:max(100%,340px)}}
+@media(min-width:821px) and (max-width:1239px){#pg .tw{overflow-x:auto}#pg table.xl{min-width:1160px}#pg table.xl.showPay{min-width:1230px}#pg .tw:has(.cands){padding-bottom:190px}}
 @media(max-width:360px){#pg .xl input{padding:0 4px;font-size:15px}}
 </style>
 <div id="pg">
@@ -222,7 +224,7 @@ const NARROW=matchMedia("(max-width:1239px)");NARROW.addEventListener("change",(
 function render(focus){
  const a=document.activeElement,tr=a&&a.closest&&a.closest("#pgBody .r");
  const keep=focus||(tr&&a.dataset.k?{i:+tr.dataset.i,k:a.dataset.k}:null);
- $("#pgT").classList.toggle("showPay",showPay);$("#pgCols").innerHTML=(NARROW.matches?[6,28,74,116].concat(showPay?[70]:[],[74,116,36,0,118,104,40,70,66,80,28]):[6,28,76,116].concat(showPay?[74]:[],[74,116,40,0,162,122,40,74,76,80,28])).map(w=>w?`<col style="width:${w}px">`:"<col>").join("");$("#pgShowPay").checked=showPay;$("#pgShowPayM").checked=showPay;
+ $("#pgT").classList.toggle("showPay",showPay);$("#pgCols").innerHTML=(NARROW.matches?[6,28,74,116].concat(showPay?[70]:[],[74,116,36,0,118,122,40,70,66,80,28]):[6,28,76,116].concat(showPay?[74]:[],[74,116,40,0,162,122,40,74,76,80,28])).map(w=>w?`<col style="width:${w}px">`:"<col>").join("");$("#pgShowPay").checked=showPay;$("#pgShowPayM").checked=showPay;
  $("#pgBody").innerHTML=R.map(rowHtml).join("");decorate();
  if(keep){const el=cellOf(keep.i,keep.k);if(el&&!el.disabled)el.focus()}
 }
@@ -293,7 +295,7 @@ function matchProd(q){
 
 /* 아래로 펼쳐지는 추천 목록 (품목, 지난 손님) */
 let DD=null;
-const phone=()=>matchMedia("(max-width:1149px)").matches;
+const phone=()=>matchMedia("(max-width:820px)").matches;
 function showDD(el,title,items,foot,onPick,passive){
  const box=$("#pgDD");if(!items.length){hideDD();return}
  DD={el,items,sel:passive?-1:0,onPick,passive};
