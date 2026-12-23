@@ -82,8 +82,8 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
 .total b{font-size:28px;color:var(--orD)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
-.bar .in{max-width:720px;margin:auto;display:flex;gap:12px;align-items:center}
-.bar .t{flex:1;font-size:14px;color:var(--sub)}.bar .t b{display:block;font-size:20px;color:var(--ink)}
+.bar .in{max-width:720px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bar .t{flex:1 0 auto;font-size:14px;color:var(--sub)}.bar .t b{display:block;font-size:20px;color:var(--ink)}
 .bar .big{width:auto;padding:0 22px}
 #err{color:var(--bad);font-size:14px;margin:8px 0 0}
 #done{display:none}
@@ -155,6 +155,7 @@ table{border-collapse:collapse;font-size:13px;margin-top:12px;white-space:nowrap
 <div class="acct" id="acctBox"><div><span id="bank"></span><br><b id="acc"></b><br><span id="holder"></span></div><button type="button" id="cpAcc">계좌 복사</button>
 <div class="anote"><p class="hint">주문을 마친 뒤 위 계좌로 입금해 주세요. 택배는 <span id="courier"></span>로 보내드려요.</p>
 <p class="paynote">입금 완료 시 입금완료 문자 부탁드립니다.</p><p class="hint">주문을 마치면 문자 내용을 자동으로 채워드려요.</p></div></div>
+<p class="hint" id="priv"></p>
 <p id="err" role="alert"></p>
 </section>
 </form>
@@ -207,7 +208,7 @@ $("#paySame").checked=!!S.paySame;syncPay();
 $("#paySame").addEventListener("change",()=>{syncPay();save()});
 const save=()=>{try{S.paySame=$("#paySame").checked;S.sName=$("#sName").value;S.sPhone=$("#sPhone").value;S.payer=$("#payer").value;S.grp=$("#grp").value;S.note=$("#note").value;S.payM=payM();localStorage.setItem("gyulOrder_"+CFG.mode,JSON.stringify(S))}catch(e){}};
 
-$("#bank").textContent=CFG.bank;$("#acc").textContent=CFG.account;$("#holder").textContent="예금주 "+CFG.holder;$("#courier").textContent=CFG.courier;
+$("#bank").textContent=CFG.bank;$("#acc").textContent=CFG.account;$("#holder").textContent="예금주 "+CFG.holder;$("#courier").textContent=CFG.courier;$("#priv").textContent=`적어주신 이름, 연락처, 주소는 주문 확인과 배송에 쓰고, 배송을 위해 택배사(${CFG.courier})에 전달해요. 다음 주문을 도와드리려고 농장에서 보관해요.`;
 $("#phones").innerHTML="문의 "+CFG.phones.map(p=>`<a href="tel:${p.replace(/\D/g,"")}" style="color:inherit">${esc(p)}</a>`).join(", ");$("#h1farm").textContent=CFG.farm;$("#notice").textContent=CFG.notice;
 $("#dBank").textContent=CFG.bank;$("#dAcc").textContent=CFG.account;$("#dHolder").textContent="예금주 "+CFG.holder;
 
@@ -322,13 +323,16 @@ $("#cpAcc2").onclick=e=>copy(CFG.account.replace(/\D/g,""),e.currentTarget,"계�
 
 const telOk=v=>{const d=v.replace(/\D/g,"");return /^010/.test(d)?d.length===11:d.length>=9&&d.length<=12};
 let warnKey="";
+/* 안내 글은 화면 맨 아래 '주문하기' 바로 위에도 보여줘요 (위쪽 칸을 보고 있어도 보이게) */
+function barSay(t){$("#warnT").textContent=t;$("#warnT").hidden=false}
+$("#f").addEventListener("input",()=>{$("#warnT").hidden=true});
 $("#f").addEventListener("submit",e=>{
  e.preventDefault();const miss=[];
  const need=(el,ok,msg)=>{if(!ok){el.classList.add("bad");miss.push(msg)}};
  const sn=$("#sName").value.trim(),sp=$("#sPhone").value.trim(),pay=$("#payer").value.trim();
  need($("#sName"),sn,"보내는 분 이름");need($("#sPhone"),telOk(sp),"보내는 분 연락처");if(MODE==="basic"||MODE==="group")need($("#payer"),pay,"입금자명");
  S.dests.forEach((d,di)=>{if(!d.self){need($("#n"+di),d.name.trim(),`받는 곳 ${di+1} 받는 분`);need($("#p"+di),telOk(d.phone),`받는 곳 ${di+1} 연락처`)}need($("#a"+di),d.addr.trim(),`받는 곳 ${di+1} 주소`);d.items.forEach((it,ii)=>{if(it.size==="기타")need($(`#e${di}_${ii}`),(it.sizeEtc||"").trim(),`받는 곳 ${di+1} 사이즈 직접 입력`)})});
- if(miss.length){$("#err").textContent="비어 있거나 번호가 잘못된 칸이 있어요: "+miss.join(", ");document.querySelector(".bad")?.focus();return}
+ if(miss.length){$("#err").textContent="비어 있거나 번호가 잘못된 칸이 있어요: "+miss.join(", ");barSay("빈칸이나 잘못된 번호가 있어요: "+miss.slice(0,3).join(", ")+(miss.length>3?` 외 ${miss.length-3}곳`:""));const b=document.querySelector(".bad");if(b){b.focus({preventScroll:true});b.scrollIntoView({block:"center"})}return}
  $("#err").textContent="";
  {const un=S.dests.map((d,i)=>d.ok?0:i+1).filter(Boolean),nd=S.dests.map((d,i)=>d.ok&&/\)$/.test(d.addr)&&!d.addr2.trim()?i+1:0).filter(Boolean);
   const k=JSON.stringify([un,nd,S.dests.map(d=>d.addr)]),few=a=>a.length>5?a.slice(0,5).join(", ")+" 등 "+a.length+"곳":a.join(", ");
@@ -346,7 +350,7 @@ $("#f").addEventListener("submit",e=>{
   S.key="";showDone(rec);
   try{localStorage.removeItem("gyulOrder_"+CFG.mode)}catch(e){}
   if(EMB)try{window.parent.staffPhoneDone(r.no)}catch(e){}
- }).withFailureHandler(er=>{if(/이미 접수/.test(er&&er.message||"")){S.key="";save()}btn.disabled=false;btn.textContent="주문하기";$("#err").textContent="주문을 보내지 못했어요. "+(er&&er.message||"잠시 뒤 다시 눌러주세요.")}).submitOrder(payload);
+ }).withFailureHandler(er=>{if(/이미 접수/.test(er&&er.message||"")){S.key="";save()}btn.disabled=false;btn.textContent="주문하기";$("#err").textContent="주문을 보내지 못했어요. "+(er&&er.message||"잠시 뒤 다시 눌러주세요.")+" "+`계속 안 되면 ${(CFG.phones||[]).join(", ")} 로 연락해 주세요.`;barSay($("#err").textContent)}).submitOrder(payload);
 });
 let pollT=null;
 /* 주문 완료 화면: 주문 내용 + 입금 완료 문자. 새로고침해도 다시 보여요 */
