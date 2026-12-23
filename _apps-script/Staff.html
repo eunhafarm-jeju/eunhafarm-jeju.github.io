@@ -175,6 +175,22 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
  .sumb button{flex:1 1 auto;padding:0 10px;white-space:nowrap}.sfx{display:none}
 }
 @media(max-width:600px){main{padding:12px 12px 150px}.tabs button{font-size:15px}.act{flex:1 1 100%;margin:0}.act button{padding:0 10px}.act .cxb{flex:none}.act .edb,.act .undo,.act .sure,.act .rest{flex:1}.act .pay{flex:1.6;min-width:0}}
+/* 이름·금액·숫자가 길거나 화면이 좁아도 잘리지 않게 (2026-12-23 전체 점검) */
+.tabs{display:flex;flex-wrap:wrap}.tabs button{flex:1 1 0;min-width:max-content}.bar .chip{white-space:nowrap}
+.rows,.odt,.okm,.newn,.logt,.pack,.srh{overflow-wrap:anywhere}
+.rb .r1{flex-wrap:wrap;gap:0 9px;white-space:normal}.rb .r1 b{overflow:visible}.rb .r1 strong,.pn .tot,.fx .tel,.it .q,.kg{white-space:nowrap}
+.it{max-width:100%;white-space:normal}.pn{flex-wrap:wrap;gap:0 12px}.pn .tot{margin-left:auto}
+.lph button,.lk button,.lk input,.okm button,.okm .msgb,.mini,.tgl,.pt input,.sw button,.logw .who2 input,.pack .ph button,.invw button,.srh button{min-height:44px}
+.lk a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:15px}.pt .mv{gap:4px}.pt .mv button{min-width:40px;min-height:44px;padding:0}
+.invw>div:first-child{border-top:0;margin-top:0;padding-top:0}.invw>div:last-child{padding-bottom:0}.sbar span{min-width:100px}.pack li b{white-space:nowrap}.logt td:nth-child(3){min-width:3.4em}
+@media(max-width:600px){
+ .invw div span{flex:1 0 100%}.invw button{flex:1}
+ .lph b{flex:1}.lph span{order:3;flex:1 0 100%}.lk input{flex:1 0 100%}.lk button{flex:1}.lk .wt{flex:1.6}
+ .okm span{flex:1 0 100%}.okm button,.okm .msgb{flex:1 1 auto;justify-content:center;padding:0 10px}
+ .ed .ar{flex-wrap:wrap}.ed .ar input{flex:1 0 100%}.ed .ar button{flex:1}.dlg.ed input[type=text]{padding:10px}.dlg.ed{padding:12px}.ed fieldset{padding:4px 12px 12px}
+ .pinf input{flex:1 0 100%}.pinf button{flex:1}.logt td,.logt th{padding:8px 4px}.logt .t{font-size:13px}
+}
+@media(max-width:360px){.ed .g2{grid-template-columns:1fr}.tabs button{gap:3px;padding:0 2px;font-size:14px}.tabs .cnt{padding:0 5px;font-size:13px}.bar .chip,.bar .chip.far,#refresh{padding:0 8px}.rb .r1,.rb .r2{padding-right:104px}}
 </style>
 </head>
 <body>
@@ -194,7 +210,7 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 <div id="newN" class="newn" role="status" hidden></div>
 <section id="app" hidden>
 <div id="phoneP" hidden><div class="phead"><b>직접 주문 작성</b><button type="button" id="phoneClose">접기 ▲</button></div><div id="phoneMsg" class="pok" hidden></div><script>window.PG_CFG=<?!= cfgJson ?>;</script><?!= phoneGrid ?></div>
-<div id="srchV" hidden><div class="sv"><h2>주문 검색 <small style="font-weight:400;color:var(--sub);font-size:14px">전체 기간</small></h2><input id="sq" type="search" placeholder="이름, 전화 뒷자리, 입금자명, 주문번호, 주소, 품목" aria-label="주문 검색"><button type="button" class="go4" id="sqGo">찾기</button><button type="button" class="bk" id="srBack">← 처음 화면</button></div><p class="shint">손님이 보낸 입금 완료 문자를 통째로 붙여넣어도 주문번호로 찾아요. 여러 낱말은 띄어 쓰면 모두 들어간 주문만 찾아요. 예: 김민수 10kg, 서귀포 혼합</p></div>
+<div id="srchV" hidden><div class="sv"><h2>주문 검색 <small style="font-weight:400;color:var(--sub);font-size:14px">전체 기간</small></h2><input id="sq" type="search" placeholder="이름, 전화, 주문번호, 주소" aria-label="주문 검색"><button type="button" class="go4" id="sqGo">찾기</button><button type="button" class="bk" id="srBack">← 처음 화면</button></div><p class="shint">손님이 보낸 입금 완료 문자를 통째로 붙여넣어도 주문번호로 찾아요. 입금자명과 품목으로도 찾아요. 여러 낱말은 띄어 쓰면 모두 들어간 주문만 찾아요. 예: 김민수 10kg, 서귀포 혼합</p></div>
 <div id="setV" hidden><div class="sv"><h2>설정 <small style="font-weight:400;color:var(--sub);font-size:14px">품목·가격·판매중지·농장 정보</small></h2><button type="button" class="bk" id="setBack">← 처음 화면</button></div><div id="setBody"><p class="empty">설정을 불러오는 중…</p></div></div>
 <div id="listArea">
 <div class="rowtop"><button type="button" class="newo" id="phoneOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>직접 주문 작성</button><div class="tabs" id="tabs"></div></div>
@@ -445,7 +461,7 @@ function askText(o,k){const c=window.PG_CFG||{},d=new Date(o.at),it={};o.lines.f
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1),MOB=IOS||/Android|Mobile/.test(UA);
 const isFarm=o=>{const c=window.PG_CFG||{};return o.sn===c.farm||(c.phones||[]).some(p=>dg(p)===dg(o.sp))};
 const findO=no=>ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no));
-const tel=p=>MOB?`<a class="tel" href="tel:${dg(p)}" target="_top">${esc(p)}</a>`:esc(p);
+const tel=p=>MOB?`<a class="tel" href="tel:${dg(p)}" target="_top">${esc(p)}</a>`:`<span class="tel">${esc(p)}</span>`;
 function msgBtn(o,k,label){if(isFarm(o))return "";const at=`class="mini msgb" data-msg="${k}" data-n="${esc(o.no)}"`;
  return MOB&&/^01/.test(dg(o.sp))?`<a ${at} href="sms:${dg(o.sp)}${IOS?"&":"?"}body=${encodeURIComponent(askText(o,k))}" target="_top">${IC.msg}${label} 보내기</a>`:`<button type="button" ${at}>${IC.msg}${label} 복사</button>`}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-msg]");if(!b)return;const o=findO(b.dataset.n);if(!o)return;const t=b.innerHTML,ok=await copyTxt(askText(o,b.dataset.msg));
@@ -541,12 +557,12 @@ function draw0(){
 function card(o){
  const ok=o.status==="완료",d=new Date(o.at),hm=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
  const ca=o.confirmedAt?new Date(o.confirmedAt):null;
- const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push([l.item,l.qty]));
+ const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,rp:l.rp,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push([l.item,l.qty]));
  const isCx=o.status==="취소";
  const top=t=>`<div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${t}</span></div>
  <div class="pn"><b>${o.payer?`입금자 ${esc(o.payer)}`:esc(o.sn)}</b><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span></div>
  <div class="fx who"><span class="k">보내는 분</span><span class="v">${esc(o.sn)} ${tel(o.sp)}</span></div>`;
- const G=Object.values(byDest),dest=G.map((x,i)=>`<div class="fx"><span class="k">받는 곳${G.length>1?" "+(i+1):""}</span><div class="v">${esc(x.rn)}${x.items.map(t=>`<div>${itemH(t[0],t[1])}</div>`).join("")}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!isCx&&!ok&&!x.zip?`<div class="nz">확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</div></div>`).join("");
+ const G=Object.values(byDest),dest=G.map((x,i)=>`<div class="fx"><span class="k">받는 곳${G.length>1?" "+(i+1):""}</span><div class="v">${esc(x.rn)}${x.rp?` ${tel(x.rp)}`:""}${x.items.map(t=>`<div>${itemH(t[0],t[1])}</div>`).join("")}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!isCx&&!ok&&!x.zip?`<div class="nz">확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</div></div>`).join("");
  if(isCx)return `<div class="card cx">${top("취소됨")}${dest}
  <div class="why">취소 ${esc(o.cx)}</div>
  <div class="foot"><span class="act"><button type="button" class="rest" data-a="restore" data-n="${esc(o.no)}">복구</button></span></div></div>`;

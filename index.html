@@ -75,7 +75,7 @@ button:active,.big:active{filter:brightness(.92)}
 /* 품목 */
 .price{flex:1;font-size:17px;font-weight:600;white-space:nowrap}
 .fr>.lb.q{width:auto}
-.fr:has(>.qty){flex-wrap:wrap}.fr:has(>.qty)>.price{flex:1 0 auto;white-space:nowrap}
+.fr:has(>.qty){flex-wrap:wrap}.fr>.qty{margin-left:auto}.fr:has(>.qty)>.price{flex:1 0 auto;white-space:nowrap}
 .qty{display:flex;align-items:center;border-radius:14px;background:var(--bg);margin:4px 0}
 .qty button{position:relative;width:46px;padding:0;color:var(--acc);font-size:24px;line-height:1;border-radius:14px}
 .qty input{width:34px;border:0;text-align:center;padding:0;height:44px;background:none;font-size:18px;font-weight:600;border-radius:8px}
@@ -93,7 +93,7 @@ button:active,.big:active{filter:brightness(.92)}
 .sumlist li>*:last-child{white-space:nowrap;flex:none}
 .total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px}.total b{font-size:24px;font-weight:700;white-space:nowrap}
 .acct{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.acct b{font-size:19px;font-weight:700;white-space:nowrap}.acct button{margin-left:auto;white-space:nowrap}
+.acct b{font-size:19px;font-weight:700;white-space:nowrap}.acct button{margin-left:auto;white-space:nowrap}#done .paychk{margin-top:14px}#phones{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}#phones a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
 .anote{flex-basis:100%;border-top:1px solid var(--line);padding-top:12px}.anote .hint:first-child{margin:0}.paynote{margin:8px 0 0;font-weight:600;color:var(--acc)}.anote .paynote:first-child,.anote .hint[hidden]+.paynote{margin-top:0}
 #err{color:var(--bad);font-size:15px;margin:10px 16px 0}#err:empty{display:none}
 #lastGo,#reGo{margin-bottom:10px}
@@ -240,7 +240,7 @@ $("#paySame").addEventListener("change",()=>{syncPay();save()});
 const save=()=>{try{S.paySame=$("#paySame").checked;S.sName=$("#sName").value;S.sPhone=$("#sPhone").value;S.payer=$("#payer").value;S.grp=$("#grp").value;S.note=$("#note").value;S.payM=payM();localStorage.setItem("gyulOrder_"+CFG.mode,JSON.stringify(S))}catch(e){}};
 
 $("#bank").textContent=CFG.bank;$("#acc").textContent=CFG.account;$("#holder").textContent="예금주 "+CFG.holder;$("#courier").textContent=CFG.courier;
-$("#phones").innerHTML="문의 "+CFG.phones.map(p=>`<a href="tel:${p.replace(/\D/g,"")}" style="color:inherit">${esc(p)}</a>`).join(", ");$("#h1farm").textContent=CFG.farm;$("#notice").textContent=CFG.notice;
+$("#phones").innerHTML="문의 "+CFG.phones.map(p=>`<a href="tel:${p.replace(/\D/g,"")}" style="color:inherit">${esc(p)}</a>`).join("");$("#h1farm").textContent=CFG.farm;$("#notice").textContent=CFG.notice;
 $("#dBank").textContent=CFG.bank;$("#dAcc").textContent=CFG.account;$("#dHolder").textContent="예금주 "+CFG.holder;
 
 function applyMode(){
