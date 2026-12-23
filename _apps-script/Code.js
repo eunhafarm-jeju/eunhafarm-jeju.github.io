@@ -114,7 +114,7 @@ function staffBackup(pin) {
     const put = (name, v) => {
       const old = b.getSheetByName(name); if (old) old.clear();
       const sh = old || b.insertSheet(name, 0), w = Math.max.apply(null, v.map(r => r.length));
-      needRows_(sh, v.length); if (sh.getMaxColumns() < w) sh.insertColumnsAfter(sh.getMaxColumns(), w - sh.getMaxColumns());
+      needRows_(sh, v.length); needCols_(sh, w);
       // 0815 같은 글자가 바뀌지 않게 모두 글자 형식으로, 날짜는 읽을 수 있는 글로
       const g = v.map(r => r.map(x => x instanceof Date ? Utilities.formatDate(x, 'Asia/Seoul', 'yyyy-MM-dd HH:mm') : x));
       sh.getRange(1, 1, g.length, w).setNumberFormat('@').setValues(g);
@@ -143,6 +143,9 @@ function needRows_(sh, last) {
   sh.insertRowsAfter(max, add);
   sh.getRange(max + 1, 1, add, sh.getMaxColumns()).clearFormat();   // 마지막 줄의 취소 회색 등이 따라오지 않게
 }
+
+/** 시트 칸이 모자라면 늘려요 (새 탭은 26칸, 취소기록은 27칸이에요) */
+function needCols_(sh, w) { const max = sh.getMaxColumns(); if (max < w) sh.insertColumnsAfter(max, w - max); }
 
 /* ---------- 처음 설정 ---------- */
 function setup_() {
@@ -193,6 +196,7 @@ function setup_() {
 
   let o = ss.getSheetByName(SH.ord);
   if (!o) o = ss.insertSheet(SH.ord);
+  needCols_(o, ORD_H.length);
   if (o.getLastRow() <= 1) {
     o.clear();
     o.getRange(1, 1, 1, ORD_H.length).setValues([ORD_H]).setFontWeight('bold').setBackground('#f4a340').setFontColor('#ffffff');
@@ -233,7 +237,7 @@ function openBatch_(now) {
 /** 주문 탭 (새 칸이 생기면 머리글·칸 수를 맞춰요) */
 function ordSheet_() {
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.ord);
-  if (sh.getMaxColumns() < ORD_H.length) sh.insertColumnsAfter(sh.getMaxColumns(), ORD_H.length - sh.getMaxColumns());
+  needCols_(sh, ORD_H.length);
   const head = sh.getRange(1, 1, 1, ORD_H.length).getValues()[0];
   if (head[ORD_H.length - 1] !== ORD_H[ORD_H.length - 1]) sh.getRange(1, 1, 1, ORD_H.length).setValues([ORD_H]).setFontWeight('bold').setBackground('#f4a340').setFontColor('#ffffff');
   return sh;
@@ -836,10 +840,13 @@ function cxSheet_(date) {
   if (!v) {
     const first = ss.getSheets()[0];
     v = (ss.getSheets().length === 1 && first.getLastRow() === 0) ? first.setName(name) : ss.insertSheet(name, 0);
+    needCols_(v, CX_H.length);
     v.getRange(1, 1, 1, CX_H.length).setValues([CX_H]).setFontWeight('bold').setBackground('#c0392b').setFontColor('#ffffff');
     v.setFrozenRows(1);
     [130, 95, 55, 90, 75, 115, 80, 75, 115, 65, 300, 150, 150, 65, 50, 75, 60, 45, 80, 85, 90, 160, 200, 60, 130, 220, 140].forEach((w, i) => v.setColumnWidth(i + 1, w));
   }
+  needCols_(v, CX_H.length);
+  if (v.getLastRow() === 0) { v.getRange(1, 1, 1, CX_H.length).setValues([CX_H]).setFontWeight('bold').setBackground('#c0392b').setFontColor('#ffffff'); v.setFrozenRows(1); }
   return v;
 }
 
