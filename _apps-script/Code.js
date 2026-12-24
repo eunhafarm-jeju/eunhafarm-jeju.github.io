@@ -362,7 +362,7 @@ function doGet(e) {
     t.farm = cfg.farm;
 
     jusoKey_();
-    ensureCxBook_();
+    ensureCxBook_(); cxFillOnce_();
     // 전화·문자 주문: 직원 사이트 안의 표(PhoneGrid)에서 바로 입력
     const pub = Object.assign({}, cfg); delete pub.pin; pub.mode = 'phone';
     t.cfgJson = JSON.stringify(pub).replace(/</g, '\\u003c');
@@ -656,7 +656,7 @@ function staffLogin(pin) {
 function staffLinks(pin) {
   checkPin_(pin);
   const u = k => { const b = bookFor_(k, false); return b ? b.getUrl() : ''; };
-  return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(), chk: u('직원확인'), lot: u('롯데송장'), cx: u('취소기록'), bk: bkUrl_(), app: ScriptApp.getService().getUrl() };
+  return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(), chk: u('직원확인'), lot: u('롯데송장'), cx: cxUrl_(), bk: bkUrl_(), app: ScriptApp.getService().getUrl() };
 }
 
 function orderList_(v, keep) {
@@ -850,6 +850,74 @@ function cxSheet_(date) {
   return v;
 }
 
+/** 취소기록 한 줄 */
+function cxRow_(r, when, before, lotNote, reason, refund) {
+  return [when, String(r[0]), r[C['구분']], r[C['단체명']], r[C['보내는분']], fmtPhone_(r[C['보내는분연락처']]), r[C['입금자명']], r[C['받는분']], fmtPhone_(r[C['받는분연락처']]),
+    String(r[C['우편번호']] || ''), r[C['주소']], r[C['상세주소']], r[C['배송메모']], r[C['품종']], r[C['무게']], String(r[C['사이즈']]).replace(/^기타:/, '기타 '), r[C['포장']],
+    r[C['수량']], r[C['금액']], r[C['주문합계']], before, lotNote, reason, refund ? '필요' : '', r[C['접수일시']], r[C['메시지']], ''];
+}
+
+/** 취소기록 탭에 쓰기. 앞서 쓰다 멈춘 같은 주문의 줄(복구 안 된 것)이 있으면 지우고 다시 써요 */
+function cxPut_(cx, no, rows) {
+  const last = cx.getLastRow();
+  if (last > 1) {
+    const c = cx.getRange(2, 1, last - 1, CX_H.length).getValues();
+    for (let i = c.length - 1; i >= 0; i--) if (String(c[i][1]) === String(no) && !c[i][CX_H.length - 1]) cx.deleteRow(i + 2);
+  }
+  const start = cx.getLastRow() + 1, n = rows.length;
+  needRows_(cx, start + n - 1);
+  cx.getRange(start, 4, n, 14).setNumberFormat('@'); cx.getRange(start, 26, n, 1).setNumberFormat('@');
+  cx.getRange(start, 1, n, CX_H.length).setValues(rows);
+  cx.getRange(start, 1, n, 1).setNumberFormat('yyyy-mm-dd hh:mm'); cx.getRange(start, 25, n, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+  SpreadsheetApp.flush();
+}
+
+/** 주문 탭에는 취소인데 취소기록 파일에 없는 주문을 찾아 채워요.
+ *  (2026-12-23 전에는 새 달 탭의 칸이 모자라 기록만 빠진 취소가 있었어요) */
+function cxFill_() {
+  const sh = ordSheet_(); if (sh.getLastRow() < 2) return 0;
+  const miss = {};
+  sh.getRange(2, 1, sh.getLastRow() - 1, ORD_H.length).getValues().forEach(r => {
+    if (r[0] && r[C['결제확인']] === '취소') (miss[r[0]] = miss[r[0]] || []).push(r);
+  });
+  bookFor_('취소기록', true).getSheets().forEach(cx => {
+    if (cx.getLastRow() < 1 || cx.getLastColumn() < CX_H.length) return;
+    cx.getRange(1, 1, cx.getLastRow(), CX_H.length).getValues().forEach(r => { if (!r[CX_H.length - 1]) delete miss[r[1]]; });
+  });
+  const nos = Object.keys(miss);
+  nos.forEach(no => {
+    const rows = miss[no].map(r => {
+      // 주문 탭 '취소' 칸: "12/20 14:03 · 사유 · 송장 없음 · 환불 필요"
+      const p = String(r[C['취소']] || '').split(' · '), m = /^(\d\d)\/(\d\d) (\d\d:\d\d)$/.exec(p[0]), at = r[C['접수일시']] instanceof Date ? r[C['접수일시']] : new Date();
+      const refund = p[p.length - 1] === '환불 필요'; if (refund) p.pop();
+      const lotNote = p.length > 2 ? p.pop() : '';
+      let when = at;
+      if (m) {
+        const y = Number(Utilities.formatDate(at, 'Asia/Seoul', 'yyyy')), d = k => new Date(k + '-' + m[1] + '-' + m[2] + 'T' + m[3] + ':59+09:00');
+        when = d(y) < at ? d(y + 1) : d(y);   // 해를 넘겨 취소한 주문
+      }
+      return cxRow_(r, when, r[C['확인시각']] ? '완료' : '확인 전', lotNote, p.slice(1).join(' · '), refund);
+    });
+    cxPut_(cxSheet_(rows[0][0]), no, rows);
+  });
+  return nos.length;
+}
+
+/** 빠진 취소기록 채우기는 직원 화면을 열 때 한 번만. 실패해도 화면은 열리고, 다음에 다시 해요 */
+function cxFillOnce_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('cxFill')) return;
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(1000)) return;
+  try { if (!props.getProperty('cxFill')) { cxFill_(); props.setProperty('cxFill', '1'); } } catch (e) {} finally { lock.releaseLock(); }
+}
+
+/** 취소기록 파일 주소. 이번 달 탭이 있으면 그 탭이 바로 열리게 */
+function cxUrl_() {
+  const b = bookFor_('취소기록', false); if (!b) return '';
+  const v = b.getSheetByName(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM'));
+  return b.getUrl() + (v ? '#gid=' + v.getSheetId() : '');
+}
+
 /** 설정 탭에 '취소기록 파일' 링크 줄을 한 번만 넣어요 (처음 설정을 다시 안 해도 됨) */
 function ensureCxBook_() {
   const props = PropertiesService.getScriptProperties();
@@ -895,13 +963,15 @@ function staffCancel(pin, no, reason, lotDeleted, refund, who) {
     const v = sh.getRange(2, 1, n, ORD_H.length).getValues();
     const mine = v.map((r, i) => ({ r, row: i + 2 })).filter(x => String(x.r[0]) === String(no));
     if (!mine.length) throw new Error('주문을 찾지 못했어요. 새로고침해 주세요.');
-    if (mine.every(x => x.r[C['결제확인']] === '취소')) return;
+    if (mine.every(x => x.r[C['결제확인']] === '취소')) { cxFill_(); return; }
     const up = mine.some(x => x.r[C['송장올림']]);
     if (up && !lotDeleted) throw new Error('롯데택배에 이미 올린 송장이에요. 롯데에서 송장을 지운 뒤 "지웠어요"에 체크해 주세요.');
     const now = new Date();
     const lotNote = up ? '송장 올린 뒤 취소(롯데에서 지움)' : (mine.some(x => x.r[C['송장작성']]) ? '송장 올리기 전 취소' : '송장 없음');
     const info = hm_(now) + ' · ' + reason + ' · ' + lotNote + (refund ? ' · 환불 필요' : '');
-    const old = byTab_(mine), log = []; let warn = 0;
+    const old = byTab_(mine); let warn = 0;
+    // 취소기록을 가장 먼저 써요. 기록을 못 쓰면 여기서 멈춰서, 기록 없이 취소되는 주문이 없게 해요
+    cxPut_(cxSheet_(now), no, mine.map(x => cxRow_(x.r, now, x.r[C['결제확인']], lotNote, reason, refund)));
     // 송장부터 지우고 취소로 바꿔요 (중간에 멈춰도 취소된 주문의 송장이 남지 않게)
     const props = PropertiesService.getScriptProperties(), pend = props.getProperty('pend_' + no);
     if (pend && !old[pend]) dropInv_(cfg, no, pend, []);
@@ -910,21 +980,13 @@ function staffCancel(pin, no, reason, lotDeleted, refund, who) {
       warn += dropInv_(cfg, no, k, old[k], up);
       if (up) markChk_(tabSheet_('직원확인', k, false), no, '취소 ' + hm_(now) + ' (롯데에서 지움) · ' + reason, '#fdeceb', '#aa3333');
     });
-    mine.forEach(({ r, row }) => {
-      log.push([now, String(r[0]), r[C['구분']], r[C['단체명']], r[C['보내는분']], fmtPhone_(r[C['보내는분연락처']]), r[C['입금자명']], r[C['받는분']], fmtPhone_(r[C['받는분연락처']]),
-        String(r[C['우편번호']] || ''), r[C['주소']], r[C['상세주소']], r[C['배송메모']], r[C['품종']], r[C['무게']], String(r[C['사이즈']]).replace(/^기타:/, '기타 '), r[C['포장']],
-        r[C['수량']], r[C['금액']], r[C['주문합계']], r[C['결제확인']], lotNote, reason, refund ? '필요' : '', r[C['접수일시']], r[C['메시지']], '']);
+    mine.forEach(({ row }) => {
       sh.getRange(row, C['결제확인'] + 1).setValue('취소');
       sh.getRange(row, C['송장작성'] + 1).setValue('');
       sh.getRange(row, C['취소'] + 1).setValue(info);
       sh.getRange(row, 1, 1, ORD_H.length).setBackground('#eeeeee').setFontColor('#999999');
       sh.getRange(row, C['결제확인'] + 1).setFontColor('#c0392b').setFontWeight('bold');
     });
-    const cx = cxSheet_(now), start = cx.getLastRow() + 1;
-    needRows_(cx, start + log.length - 1);
-    cx.getRange(start, 4, log.length, 14).setNumberFormat('@'); cx.getRange(start, 26, log.length, 1).setNumberFormat('@');
-    cx.getRange(start, 1, log.length, CX_H.length).setValues(log);
-    cx.getRange(start, 1, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm'); cx.getRange(start, 25, log.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     log_(who, '주문 취소', no, mine[0].r[C['보내는분']], mine[0].r[C['주문합계']], reason + ' · ' + lotNote + (refund ? ' · 환불 필요' : ''));
     return { warn: lotWarn_(warn, Object.keys(old)) };
   } finally { lock.releaseLock(); }
