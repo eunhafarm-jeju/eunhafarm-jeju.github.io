@@ -467,10 +467,12 @@ function msgBtn(o,k,label){if(isFarm(o))return "";const at=`class="mini msgb" da
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-msg]");if(!b)return;const o=findO(b.dataset.n);if(!o)return;const t=b.innerHTML,ok=await copyTxt(askText(o,b.dataset.msg));
  if(b.tagName==="A")return;b.textContent=ok?"복사됨 ✓ 문자나 카톡에 붙여넣으세요":"복사하지 못했어요";setTimeout(()=>b.innerHTML=t,2500)});
 const hideInv=()=>{try{return JSON.parse(localStorage.getItem("invHide")||"[]")}catch(e){return []}};
-async function invCheck(){invAt=Date.now();try{const r=await run("staffInvoiceCheck",PIN);if(r){INV=r;drawInv()}else invAt=0}catch(e){}}
+/* 맞춰보기 자체가 이어서 실패하면 '이상 없음'으로 보이지 않게 알려요 (10분마다 해요) */
+let invBad=0;
+async function invCheck(){invAt=Date.now();try{const r=await run("staffInvoiceCheck",PIN);if(r){INV=r;invBad=0;drawInv()}else invAt=0}catch(e){invBad++;drawInv()}}
 function drawInv(){const h=hideInv(),el=$("#invW"),M=INV?INV.missing.filter(x=>!h.includes("m|"+x.no+"|"+x.tab)):[],X=INV?INV.extra.filter(x=>!h.includes("x|"+x.tab+"|"+x.rn+"|"+x.n)):[];
- el.hidden=!(M.length||X.length);if(el.hidden)return;
- el.innerHTML=`<b>⚠ 롯데송장 파일과 주문이 안 맞아요</b>`+M.map(x=>`<div><span><b>${esc(x.no)}</b> ${esc(x.sn)} 님 주문은 결제 완료인데 <b>${esc(x.rn)}</b> 님 송장이 ${esc(x.tab)} 탭에 없어요. 파일에서 직접 고친 거면 '괜찮아요'를 누르세요.</span><button type="button" class="f" data-i="fill" data-n="${esc(x.no)}">오늘 송장에 넣기</button><button type="button" data-i="hide" data-k="${esc("m|"+x.no+"|"+x.tab)}">괜찮아요</button></div>`).join("")
+ const B=invBad>=3;el.hidden=!(M.length||X.length||B);if(el.hidden)return;
+ el.innerHTML=(B?`<div><span>롯데송장 파일과 주문이 맞는지 확인하지 못하고 있어요. 롯데송장 파일이 열리는지 봐주세요.</span></div>`:"")+(M.length||X.length?`<b>⚠ 롯데송장 파일과 주문이 안 맞아요</b>`:"")+M.map(x=>`<div><span><b>${esc(x.no)}</b> ${esc(x.sn)} 님 주문은 결제 완료인데 <b>${esc(x.rn)}</b> 님 송장이 ${esc(x.tab)} 탭에 없어요. 파일에서 직접 고친 거면 '괜찮아요'를 누르세요.</span><button type="button" class="f" data-i="fill" data-n="${esc(x.no)}">오늘 송장에 넣기</button><button type="button" data-i="hide" data-k="${esc("m|"+x.no+"|"+x.tab)}">괜찮아요</button></div>`).join("")
  +X.map(x=>`<div><span><b>${esc(x.rn)}</b> 님 송장이 ${esc(x.tab)} 탭에 주문보다 ${x.n}줄 더 있어요. 취소한 주문이 남은 건지 확인해 주세요.</span>${LK.lot?`<button type="button" data-i="open">파일 열기</button>`:""}<button type="button" data-i="hide" data-k="${esc("x|"+x.tab+"|"+x.rn+"|"+x.n)}">괜찮아요</button></div>`).join("")}
 $("#invW").addEventListener("click",async e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=b.dataset.i;
  if(i==="open"){window.open(LK.lot,"_blank","noopener");return}
