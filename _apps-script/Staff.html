@@ -348,10 +348,10 @@ async function login(p){
 $("#loginBtn").onclick=()=>login($("#pin").value.trim());
 $("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")login($("#pin").value.trim())});
 /* 저장 실패·확인이 필요한 안내는 자동 새로고침에 바로 지워지지 않게 3분 동안 남겨요 (다음 저장을 누르면 다시 시작) */
-let msgHold=0;const warnMsg=t=>{$("#msg").textContent=t;msgHold=Date.now()};
+let msgHold=0,saving=false;const warnMsg=t=>{$("#msg").textContent=t;msgHold=Date.now()};
 async function load(){
  clearTimeout(timer);
- try{ORD=await run("staffOrders",PIN,30);if(Date.now()-msgHold>3*6e4)$("#msg").textContent="";if(Date.now()-invAt>10*6e4)invCheck();backup();newCheck();const act=document.activeElement;if(CX||ED||(act&&(act.dataset.fin||act.id==="whoSet"))){timer=setTimeout(load,20000);return}
+ try{ORD=await run("staffOrders",PIN,30);if(Date.now()-msgHold>3*6e4)$("#msg").textContent="";if(Date.now()-invAt>10*6e4)invCheck();backup();newCheck();const act=document.activeElement;if(saving||CX||ED||(act&&(act.dataset.fin||act.id==="whoSet"))){timer=setTimeout(load,20000);return}
   const t=new Date();$("#rt").textContent=`${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`;$("#upd").textContent=`마지막 새로고침 ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")} · 20초마다 자동으로 새로고침돼요`;draw()}
  catch(e){msgHold=0;$("#msg").textContent="불러오지 못했어요. "+(e.message||"")}
  timer=setTimeout(load,20000);
@@ -643,15 +643,15 @@ $("#list").addEventListener("click",async e=>{
   catch(er){warnMsg("취소하지 못했어요. "+(er.message||""));b.disabled=false;b.textContent="주문 취소"}
   return}
  if(a==="keep"){sure="";draw();return}
- msgHold=0;const bt=b.textContent;let wn="";b.disabled=true;b.textContent="저장 중…";
+ msgHold=0;const bt=b.textContent;let wn="";saving=true;b.disabled=true;b.textContent="저장 중…";   // 저장하는 동안은 자동 새로고침이 목록을 다시 그리지 않아요
  try{
   if(a==="pay"){const o=ORD.find(x=>x.no===no)||(SR&&SR.list.find(x=>x.no===no))||{};await run("staffSetPaid",PIN,no,true,WHO);okShow(no,o)}
   if(a==="undo2")okHide();
   if(a==="undo2"){const r=await run("staffSetPaid",PIN,no,false,WHO);wn=r&&r.warn||""}
   if(a==="restore")await run("staffRestore",PIN,no,WHO);
   if(a==="fin"){const v=document.querySelector(`input[data-fin="${CSS.escape(no)}"]`).value.replace(/\D/g,"");await run("staffSetFinal",PIN,no,v,WHO);delete FIN[no]}
-  sure="";LOG=null;await load();if(SR)await searchAll(true);if(ED||CX)draw();if(wn)warnMsg("⚠ "+wn);
- }catch(er){warnMsg("저장하지 못했어요. "+(er.message||""));b.disabled=false;b.textContent=bt}
+  saving=false;sure="";LOG=null;await load();if(SR)await searchAll(true);if(ED||CX)draw();if(wn)warnMsg("⚠ "+wn);
+ }catch(er){saving=false;warnMsg("저장하지 못했어요. "+(er.message||""));b.disabled=false;b.textContent=bt}
 });
 // 전화·문자 주문: 페이지를 옮기지 않고 이 화면 안의 표에서 바로 입력
 function showPhone(on){
