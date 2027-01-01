@@ -1090,6 +1090,7 @@ function staffEditOrder(pin, no, ed, who) {
     // 앞서 고치다 멈춘 적이 있으면(fix_주문번호) 바뀐 곳이 없어도 송장을 다시 맞춰요
     const props = PropertiesService.getScriptProperties(), fk = 'fix_' + no, fix = !!props.getProperty(fk);
     if (!ch.length && !zipNew && !fix) return { changed: 0 };
+    if (!ch.length && zipNew) ch.push('주소 확인(우편번호)');   // 우편번호만 바뀌어도 '바뀐 곳이 없어요'라고 하지 않게
     const total = nu.reduce((s, r) => s + Number(r[C['금액']] || 0), 0);
     nu.forEach(r => { r[C['주문합계']] = total; if (r[C['구분']] !== '단체') r[C['최종금액']] = total; });
     const old = byTab_(mine); let warn = 0;
