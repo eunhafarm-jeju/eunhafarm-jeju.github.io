@@ -106,7 +106,6 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:4px;margin:0 0 10px;border-radius:17px;background:#e9e6e2}.tabs:empty{display:none}
 .tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 4px;border:0;border-radius:13px;background:none;color:var(--sub);font-size:16px;font-weight:400;white-space:nowrap}
 .tabs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px #211d1920}
-.tabs .sfx{margin-left:-6px;white-space:pre}
 .tabs .cnt{min-width:20px;margin:0;padding:0 6px;border-radius:10px;background:#d8d4ce;color:var(--ink);font-size:14px;line-height:20px;font-weight:600}.tabs .on .cnt{background:var(--or);color:#fff}.tabs .cnt:empty{display:none}
 .bar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
 .seg{display:flex;flex:none}.bar .chip,#refresh{border:0;background:none;color:var(--sub);min-height:44px;padding:0 12px;font-size:16px;font-weight:400}
@@ -169,13 +168,19 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 }
 @media(max-width:999px){.lgw{display:none}}
 @media(max-width:820px){header{flex-wrap:wrap;justify-content:center;gap:0;padding:10px 8px 4px;position:static}#home{margin:0;flex:0 0 100%;justify-content:center;font-size:18px}#home img{width:34px;height:34px}
- .hl:not([hidden]),.hr:not([hidden]){display:contents}header a[data-k=lot],header .hl button,header .hr button,.more{flex:1 1 18%;min-width:0}
- header a[data-k=lot],header .hl button,header .hr button,.more summary{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:0;font-size:14px;width:100%}.lg2{display:none}
+ .hl:not([hidden]),.hr:not([hidden]){display:contents}header .hl button,header .hr button,.more{flex:1 1 18%;min-width:0}
+ header .hl button,header .hr button,.more summary{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:0;font-size:14px;width:100%}.lg2{display:none}
  .more .menu a{font-size:16px}
  .bar{flex-wrap:wrap;gap:0}.bar .qw{order:3;flex:1 1 100%;margin-top:2px}.seg{flex:1}.bar .chip{padding:0 11px}.bar .chip.far{padding:0 12px}.bar .chip.far span,#rt{display:none}
- .sumb button{flex:1 1 auto;padding:0 10px;white-space:nowrap}.sfx{display:none}
+ .sumb button{flex:1 1 auto;padding:0 10px;white-space:nowrap}
 }
 @media(max-width:600px){main{padding:12px 12px 150px}.tabs button{font-size:15px}.act{flex:1 1 100%;margin:0}.act button{padding:0 10px}.act .cxb{flex:none}.act .edb,.act .undo,.act .sure,.act .rest{flex:1}.act .pay{flex:1.6;min-width:0}}
+/* 2026-12-31 일 순서 메뉴: 탭은 할 일(입금 확인·오늘 포장·전체 주문·취소), 주문 종류는 그 아래에서 고르기 */
+.bar{margin:0 0 16px}.bar .sumb{margin:0 0 0 auto;flex-wrap:nowrap}.bar .sumb:empty,.bar [hidden]{display:none}.bar .qw{min-width:180px}
+.sumb a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:14px;padding:0 16px;font-size:15px;font-weight:600;background:var(--or);color:#fff;text-decoration:none}
+.more .menu button{min-height:48px;border:0;border-radius:12px;background:none;color:var(--ink);text-align:left;padding:0 14px;font-size:16px}
+.tagt{display:inline-block;padding:0 7px;border-radius:7px;background:#e9e6e2;color:var(--ink);font-size:14px;line-height:22px;font-weight:600}
+@media(max-width:820px){.bar{gap:0 4px}.bar .seg{flex:1 1 0;flex-wrap:wrap}.bar .sumb{order:4;flex:1 1 100%;margin-top:4px}.sumb a{flex:1}.sfx2{display:none}.bar .qw{order:3;margin-top:4px}}
 /* 이름·금액·숫자가 길거나 화면이 좁아도 잘리지 않게 (2026-12-23 전체 점검) */
 .tabs{display:flex;flex-wrap:wrap}.tabs button{flex:1 1 0;min-width:max-content}.bar .chip{white-space:nowrap}
 .rows,.odt,.okm,.newn,.logt,.pack,.srh{overflow-wrap:anywhere}
@@ -197,8 +202,8 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 <body>
 <header><button type="button" id="home" title="처음 화면으로"><img alt="" src="data:image/png;base64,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"><?= farm ?> 주문관리</button>
 <div class="hl" id="hbL" hidden><button type="button" id="searchBtn" class="hmain"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>주문 검색</button></div>
-<div class="hr" id="hbR" hidden><a data-k="lot" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>롯데송장<span class="lg2"> 파일</span></a><button type="button" id="linkBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></svg>링크<span class="lg2"> 복사</span></button><button type="button" id="setBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>설정</button>
-<details class="more"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</summary><div class="menu"><a data-k="chk" href="#" target="_blank" rel="noopener">직원확인 파일</a><a data-k="cx" href="#" target="_blank" rel="noopener">취소기록 파일</a><a data-k="bk" href="#" target="_blank" rel="noopener" hidden>주문 백업 파일</a><a data-k="sheet" href="#" target="_blank" rel="noopener">주문 시트 (시스템용)</a></div></details></div></header>
+<div class="hr" id="hbR" hidden><button type="button" id="linkBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></svg>링크<span class="lg2"> 복사</span></button><button type="button" id="setBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>설정</button>
+<details class="more"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>더보기</summary><div class="menu"><button type="button" id="logBtn">확인 기록</button><a data-k="chk" href="#" target="_blank" rel="noopener">직원확인 파일</a><a data-k="cx" href="#" target="_blank" rel="noopener">취소기록 파일</a><a data-k="bk" href="#" target="_blank" rel="noopener" hidden>주문 백업 파일</a><a data-k="sheet" href="#" target="_blank" rel="noopener">주문 시트 (시스템용)</a></div></details></div></header>
 <main>
 <section id="linkP" hidden><div class="lph"><b>링크 복사</b><span>손님에게 보낼 주소와 자주 여는 파일이에요. 복사를 누르면 바로 붙여넣을 수 있어요.</span><button type="button" id="linkClose">닫기 ✕</button></div>
 <div id="linkList"></div></section>
@@ -216,13 +221,13 @@ header a,header .hl button,header .hr button,.more summary{display:inline-flex;a
 <div id="listArea">
 <div class="rowtop"><button type="button" class="newo" id="phoneOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>직접 주문 작성</button><div class="tabs" id="tabs"></div></div>
 <div class="bar">
-<span class="seg"><button type="button" class="chip on" data-f="todo">확인 전</button><button type="button" class="chip" data-f="done">완료</button><button type="button" class="chip" data-f="all">전체</button><button type="button" class="chip sub2" data-f="cx">취소</button></span>
-<span class="qw"><input id="q" type="search" placeholder="이 목록에서 찾기: 이름, 전화, 주소, 품목" aria-label="이 목록에서 찾기"></span>
-<span class="bend"><button type="button" class="chip far" data-f="log" aria-label="확인 기록"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>확인 기록</span></button><button type="button" id="refresh" title="지금 새로고침 (20초마다 자동)" aria-label="새로고침"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg><span id="rt">새로고침</span></button></span>
+<span class="seg" id="types"></span>
+<span class="qw" id="qw" hidden><input id="q" type="search" placeholder="이 목록에서 찾기: 이름, 전화, 주소, 품목" aria-label="이 목록에서 찾기"></span>
+<span id="sumb" class="sumb"></span>
+<button type="button" id="refresh" title="지금 새로고침 (20초마다 자동)" aria-label="새로고침"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg><span id="rt">새로고침</span></button>
 </div>
 <div id="invW" class="invw" role="alert" hidden></div>
 <div id="bkW" class="invw" role="alert" hidden><div><span>주문 자동 백업이 세 번 이어서 실패했어요. 주문 받기는 그대로 되니, 시간 날 때 관리자에게 알려주세요.</span></div></div>
-<div id="sumb" class="sumb"></div>
 <div id="pack" class="pack" hidden></div>
 <div id="bank" class="pack bank" hidden><div class="ph"><b style="text-align:left">입금 내역 맞추기</b><button type="button" data-b="x">닫기</button></div>
 <label for="bankT">은행 앱이나 인터넷뱅킹의 입금 내역을 복사해서 붙여넣으세요. 이름과 금액이 같은 주문을 찾아드려요. 붙여넣은 내용은 저장하지 않아요.</label>
@@ -246,6 +251,7 @@ let LK={};
 const SITE="https://eunhafarm-jeju.github.io/";
 let bkUrl="";
 function setLinks(L){LK={...L};if(bkUrl)LK.bk=bkUrl;for(const a of document.querySelectorAll("header a[data-k]")){const u=LK[a.dataset.k];if(u)a.href=u;else a.removeAttribute("href");if(a.dataset.k==="bk")a.hidden=!u}
+ if(!$("#app").hidden)drawSum();   // 롯데송장 파일 주소가 오면 '오늘 포장'에 단추를 보여요
  const LINKS=[["손님에게 보내는 주소",[["일반 주문서",SITE],["현장 주문서",SITE+"?mode=onsite"],["단체 주문서",SITE+"?mode=group"]]],
  ["직원용",[["주문관리 프로그램",LK.app?LK.app+"?page=staff":""],["롯데송장 파일",LK.lot],["직원확인 파일",LK.chk],["취소기록 파일",LK.cx],["주문 시트 (시스템용)",LK.sheet]].filter(x=>x[1])]];
  $("#linkList").innerHTML=LINKS.map(([g,l])=>`<div class="lg">${g}</div>`+l.map(([n,u],i)=>`<div class="lk"><span class="nm">${esc(n)}</span><input readonly value="${esc(u)}" aria-label="${esc(n)} 주소"><button type="button" data-cp="${esc(u)}">복사</button>${u.startsWith(SITE)?`<button type="button" class="wt" data-cp="${esc(`[${(window.PG_CFG||{}).farm||""}] 귤 택배 주문서예요. 아래 주소를 눌러 주문해 주세요.\n${u}`)}">안내 글과 함께</button>`:""}<a href="${esc(u)}" target="_blank" rel="noopener">열기</a></div>`).join("")).join("")}
@@ -258,7 +264,7 @@ $("#linkClose").onclick=()=>{$("#linkP").hidden=true};
 let VIEW="home";
 function showView(v){if($("#app").hidden)return;
  if(VIEW==="settings"&&v!=="settings"&&setDirty()&&!setLeaveOk){setLeaveOk=true;setMsg("저장 안 한 바뀐 곳이 있어요. 저장하거나, 버리려면 한 번 더 누르세요.","serr");return}
- setLeaveOk=false;okHide();VIEW=v;document.body.classList.toggle("vs",v==="search");document.body.classList.toggle("vset",v==="settings");$("#srchV").hidden=v!=="search";$("#setV").hidden=v!=="settings";if(v==="settings"){window.scrollTo(0,0);loadSet();return}$("#linkP").hidden=true;CX=null;ED=null;sure="";if(v==="home"&&(flt==="log"||flt==="late")){flt="todo";for(const c of document.querySelectorAll(".bar .chip"))c.classList.toggle("on",c.dataset.f==="todo")}
+ setLeaveOk=false;okHide();VIEW=v;document.body.classList.toggle("vs",v==="search");document.body.classList.toggle("vset",v==="settings");$("#srchV").hidden=v!=="search";$("#setV").hidden=v!=="settings";if(v==="settings"){window.scrollTo(0,0);loadSet();return}$("#linkP").hidden=true;CX=null;ED=null;sure="";if(v==="home"&&(flt==="log"||flt==="late")){flt="todo";tab=""}
  const d=document.querySelector("details.more");if(d)d.open=false;
  if(v==="search"){$("#msg").textContent="";draw();const i=$("#sq");i.focus();i.select()}else{SR=null;$("#msg").textContent="";draw()}window.scrollTo(0,0)}
 $("#searchBtn").onclick=()=>showView("search");
@@ -332,7 +338,7 @@ const dg=x=>String(x||"").replace(/\D/g,"");
 const sigOf=(sp,lines)=>dg(sp)+"|"+lines.map(l=>[String(l.rn||"").trim(),dg(l.rp),String(l.item||"").replace(/\s+/g," ").trim(),l.qty].join("/")).sort().join(";");
 function dupsOf(sig,at,no){return ORD.filter(x=>x.no!==no&&x.status!=="취소"&&Math.abs((x.at||0)-at)<3*864e5&&sigOf(x.sp,x.lines)===sig)}
 window.staffFindDup=p=>{const lines=[];(p.dests||[]).forEach(d=>(d.items||[]).forEach(it=>lines.push({rn:d.self?p.sName:d.name,rp:d.self?p.sPhone:d.phone,item:[it.variety,it.weight,it.size==="기타"?it.sizeEtc:it.size,it.pack].join(" "),qty:it.qty})));return dupsOf(sigOf(p.sPhone,lines),Date.now(),"").map(x=>x.no)};
-let WHO="",SR=null,SRQ="",LOG=null,PIN="",ORD=[],tab="현장",flt="todo",sure="",timer=null,CX=null,ED=null,INV=null,invAt=0,SEEN=null;const FIN={};
+let WHO="",SR=null,SRQ="",LOG=null,PIN="",ORD=[],tab="",flt="todo",sure="",timer=null,CX=null,ED=null,INV=null,invAt=0,SEEN=null;const FIN={};
 const REASONS=["손님 요청","중복 주문","입금 안 됨","재고 없음","기타"];
 try{PIN=sessionStorage.getItem("staffPin")||"";WHO=localStorage.getItem("staffWho")||""}catch(e){}
 const setWho=v=>{WHO=String(v||"").trim();try{localStorage.setItem("staffWho",WHO)}catch(e){}};
@@ -382,7 +388,7 @@ $("#newN").addEventListener("click",e=>{const b=e.target.closest("button[data-w]
  const o=findO(NEWS[NEWS.length-1]);
  if(w==="go"&&o){const dirty=ED&&JSON.stringify(ED.lines)!==JSON.stringify(ED.was);if(dirty){ED.msg="고치던 주문이 있어요. '저장'이나 '닫기'를 먼저 눌러주세요.";draw();return}
   if(VIEW!=="home"){showView("home");if(VIEW!=="home")return}
-  CX=null;tab=o.type;SEL=o.no;$("#q").value="";setFlt("todo");const r=document.querySelector(`.rb[data-n="${CSS.escape(o.no)}"]`);if(r)r.scrollIntoView({block:"center"})}
+  CX=null;tab="";SEL=o.no;setFlt("todo");const r=document.querySelector(`.rb[data-n="${CSS.escape(o.no)}"]`);if(r)r.scrollIntoView({block:"center"})}
  NEWS=[];drawNew()});
 /* ---------- 포장할 박스 수 · 입금 대기 · 송장 맞춰보기 ---------- */
 const dayTab=t=>{const d=new Date(t);return `${String(d.getFullYear()).slice(2)}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}(${"일월화수목금토"[d.getDay()]})`};
@@ -391,17 +397,18 @@ const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const waitD=o=>Math.round((day0(Date.now())-day0(o.at))/864e5);
 const lateL=()=>ORD.filter(o=>o.status==="확인 전"&&waitD(o)>=1).sort((a,b)=>a.at-b.at);
 const boxesOf=tab=>{const m={};let n=0;ORD.forEach(o=>{if(o.status!=="완료"||baseTab(o)!==tab)return;o.lines.forEach(l=>{const q=Number(l.qty)||0;n+=q;m[l.item]=(m[l.item]||0)+q})});return {n,m}};
-let PKT="";
+let PKT="";   // '오늘 포장'에서 보는 날. 비어 있으면 오늘
+const packDay=()=>PKT||dayTab(Date.now());
 function drawSum(){
- const today=dayTab(Date.now()),b=boxesOf(today),late=lateL().length;
- $("#sumb").innerHTML=`<button type="button" data-s="pack" class="${PKT?"on":""}" aria-expanded="${!!PKT}">${IC.box}오늘 포장 ${b.n}박스${PKT?IC.up:IC.dn}</button>`+(late||flt==="late"?`<button type="button" data-s="late" class="lt${flt==="late"?" on":""}">${IC.clk}<span class="lgw">하루 넘게</span>입금 대기 ${late}건</button>`:"");
- $("#sumb").insertAdjacentHTML("beforeend",`<button type="button" data-s="bank" class="${$("#bank").hidden?"":"on"}" aria-expanded="${!$("#bank").hidden}">입금 맞추기</button>`);
- const p=$("#pack");p.hidden=!PKT;if(!PKT)return;
- const tabs=[...new Set([today,...ORD.filter(o=>o.status==="완료"&&o.tab).map(baseTab)])].sort(),i=tabs.indexOf(PKT),x=boxesOf(PKT);
- p.innerHTML=`<div class="ph"><button type="button" data-p="${esc(tabs[i-1]||"")}" ${i>0?"":"disabled"}>◀ 전날</button><b>${PKT===today?"오늘 ":""}${esc(PKT)} · 총 ${x.n}박스</b><button type="button" data-p="${esc(tabs[i+1]||"")}" ${i<tabs.length-1?"":"disabled"}>다음 ▶</button></div>${x.n?`<ul>${Object.entries(x.m).sort((a,b)=>a[0].localeCompare(b[0],"ko",{numeric:true})).map(([k,n])=>`<li><span>${esc(k)}</span><b>${n}박스</b></li>`).join("")}</ul>`:`<p class="shint">이날 결제 확인한 주문이 없어요.</p>`}<p class="shint">그날 결제 확인해서 송장에 들어간 주문만 세요.</p>`;
+ const today=dayTab(Date.now()),late=lateL().length,bk=$("#bank");
+ $("#sumb").innerHTML=flt==="todo"||flt==="late"?(late||flt==="late"?`<button type="button" data-s="late" class="lt${flt==="late"?" on":""}" aria-pressed="${flt==="late"}">${IC.clk}하루 넘은 것 ${late}건</button>`:"")+`<button type="button" data-s="bank" class="${bk.hidden?"":"on"}" aria-expanded="${!bk.hidden}">입금 맞추기</button>`
+  :flt==="done"&&LK.lot?`<a href="${esc(LK.lot)}" target="_blank" rel="noopener">${IC.box}롯데송장 파일 열기</a>`:"";
+ const p=$("#pack");p.hidden=flt!=="done"||VIEW!=="home";if(p.hidden)return;
+ const day=packDay(),tabs=[...new Set([today,day,...ORD.filter(o=>o.status==="완료"&&o.tab).map(baseTab)])].sort(),i=tabs.indexOf(day),x=boxesOf(day);
+ p.innerHTML=`<div class="ph"><button type="button" data-p="${esc(tabs[i-1]||"")}" ${i>0?"":"disabled"}>◀ 전날</button><b>${day===today?"오늘 ":""}${esc(day)} <span style="white-space:nowrap">총 ${x.n}박스</span></b><button type="button" data-p="${esc(tabs[i+1]||"")}" ${i<tabs.length-1?"":"disabled"}>다음 ▶</button></div>${x.n?`<ul>${Object.entries(x.m).sort((a,b)=>a[0].localeCompare(b[0],"ko",{numeric:true})).map(([k,n])=>`<li><span>${esc(k)}</span><b>${n}박스</b></li>`).join("")}</ul>`:""}<p class="shint">그날 결제 확인해서 송장에 들어간 주문만 세요.</p>`;
 }
-$("#sumb").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;if(b.dataset.s==="pack"){PKT=PKT?"":dayTab(Date.now());drawSum();return}if(b.dataset.s==="bank"){const k=$("#bank");k.hidden=!k.hidden;drawSum();if(!k.hidden)$("#bankT").focus();return}setFlt(flt==="late"?"todo":"late")});
-$("#pack").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b&&b.dataset.p){PKT=b.dataset.p;drawSum()}});
+$("#sumb").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;if(b.dataset.s==="bank"){const k=$("#bank");k.hidden=!k.hidden;drawSum();if(!k.hidden)$("#bankT").focus();return}setFlt(flt==="late"?"todo":"late")});
+$("#pack").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b&&b.dataset.p){PKT=b.dataset.p===dayTab(Date.now())?"":b.dataset.p;sure="";ED=null;CX=null;draw()}});
 /* ---------- 입금 내역 맞추기: 붙여넣은 글을 이 화면 안에서만 읽어 이름·금액이 같은 '확인 전' 주문과 짝지어요 ---------- */
 const nmKey=t=>String(t||"").replace(/[^0-9A-Za-z가-힣]/g,"");
 const payAmt=o=>Number(o.type==="단체"&&o.final!==""&&o.final!=null?o.final:o.total)||0;
@@ -453,7 +460,7 @@ $("#bank").addEventListener("click",async e=>{const b=e.target.closest("button[d
  if(k==="one")bankPay([b.dataset.n]);
  if(k==="all")bankPay(BK.ok.map(x=>x.o.no))});
 window.BANKTEST={bankRecs,bankMatch};
-function setFlt(f){flt=f;ED=null;if(f==="log")LOG=null;for(const c of document.querySelectorAll(".bar .chip"))c.classList.toggle("on",c.dataset.f===f);draw()}
+function setFlt(f){flt=f;ED=null;if(f==="log")LOG=null;sure="";$("#q").value="";if(f!=="todo")$("#bank").hidden=true;draw()}
 function askText(o,k){const c=window.PG_CFG||{},d=new Date(o.at),it={};o.lines.forEach(l=>it[l.item]=(it[l.item]||0)+Number(l.qty));
  const amt=o.type==="단체"?(o.final?won(o.final):"안내드린 금액"):won(o.total);
  const its=Object.entries(it).map(([k,n])=>`${k} ${n}박스`).join("\n"),acct=`입금하실 금액: ${amt}\n${c.bank} ${c.account} (예금주 ${c.holder})`,hi=`[${c.farm}] ${o.sn} 님, 안녕하세요.\n`;
@@ -521,7 +528,7 @@ const WIDE=matchMedia("(min-width:1000px)");let SEL="",SELI=0,LIM=60,LIMK="";
 WIDE.addEventListener("change",()=>{if(!$("#app").hidden&&VIEW!=="settings"&&flt!=="log")draw()});
 /* 주문이 많으면 60건씩 보여줘요 (한꺼번에 그리면 화면이 멈칫해요) */
 function listH(L){
- const key=[VIEW,flt,tab,$("#q").value,SR&&SR.q].join("|");if(key!==LIMK){LIMK=key;LIM=60}
+ const key=[VIEW,flt,tab,PKT,$("#q").value,SR&&SR.q].join("|");if(key!==LIMK){LIMK=key;LIM=60}
  const act0=(ED&&ED.no)||(CX&&CX.no)||SEL,at=L.findIndex(o=>o.no===act0);if(at>=LIM)LIM=at+10;
  const rest=L.length-LIM;return listB(rest>0?L.slice(0,LIM):L)+(rest>0?`<button type="button" class="moreb" data-a="more">더 보기 (남은 ${rest}건)</button>`:"")}
 function listB(L){
@@ -539,7 +546,7 @@ function row(o,on){
  const F=[];if(!ok&&!cx&&waitD(o)>=1)F.push(`입금 대기 ${waitD(o)}일째`);if(!cx&&dupsOf(sigOf(o.sp,o.lines),o.at,o.no).length)F.push("중복일 수 있어요");
  return `<div class="rw${on?" on":""}${cx?" cx1":""}"><button type="button" class="rb" data-a="sel" data-n="${esc(o.no)}" aria-expanded="${!!on}">
  <span class="r1"><b>${esc(nm)}</b><strong>${won(o.type==="단체"&&o.final!==""&&o.final!=null?o.final:o.total)}</strong></span>
- <span class="r2">${esc(o.no)} · ${md(o.at)}${SR||flt==="late"?` · ${esc(TLABEL[o.type]||o.type)}`:""}${o.grp?` · ${esc(o.grp)}`:""}${F.length?` · <em>${F.join(" · ")}</em>`:""}</span>
+ <span class="r2">${esc(o.no)} · ${md(o.at)}${o.grp?` · ${esc(o.grp)}`:""}${F.length?` · <em>${F.join(" · ")}</em>`:""} <span class="tagt">${esc(TLABEL[o.type]||o.type)}</span></span>
  ${o.sn!==nm?`<span class="r2">보내는 분 ${esc(o.sn)}</span>`:""}
  ${open?"":D.slice(0,3).map(x=>`<span class="rd"><span class="rn">${esc(x.rn)}</span>${x.items.map(l=>itemH(l.item,l.qty)).join("")}<span class="ra">${esc(x.addr)}</span>${x.memo?`<span class="ra">배송 메모: ${esc(x.memo)}</span>`:""}${!ok&&!cx&&!x.zip?`<em>주소 확인 필요</em>`:""}</span>`).join("")
  +(D.length>3?`<span class="rd"><span class="rn">나머지 ${D.length-3}곳은 눌러서 보기</span></span>`:"")
@@ -552,19 +559,24 @@ function draw(){
 function draw0(){
  drawSum();
  if(VIEW==="search"){$("#list").innerHTML=!SR?`<p class="empty">찾을 말을 적고 Enter나 찾기를 누르세요.</p>`:`<div class="srh"><span>"${esc(SR.q)}" 검색 결과 ${SR.list.length}건${SR.list.length>=60?" (앞의 60건)":""}</span></div>`+(SR.list.length?listH(SR.list):`<p class="empty">찾는 주문이 없어요.</p>`);return}
- if(flt==="log"){drawLog();return}
- $("#tabs").innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}" class="${t===tab?"on":""}">${TLABEL[t]||t}<span class="sfx"> 주문</span><span class="cnt">${ORD.filter(o=>o.type===t&&o.status==="확인 전").length||""}</span></button>`).join("");
- if(flt==="late"){for(const b of document.querySelectorAll("#tabs .on"))b.classList.remove("on");const L=lateL();$("#list").innerHTML=L.length?listH(L):`<p class="empty">하루 넘게 입금을 기다리는 주문이 없어요.</p>`;return}
- const q=onlyNo($("#q").value.trim());
- const rows=ORD.filter(o=>o.type===tab&&(flt==="all"||(flt==="done"&&o.status==="완료")||(flt==="todo"&&o.status==="확인 전")||(flt==="cx"&&o.status==="취소"))&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>[l.rn,l.rp||"",l.addr||"",l.item||""].join(" "))].join(" ").includes(q)||(/^[\d-]{4,}$/.test(q)&&[o.sp,...o.lines.map(l=>l.rp||"")].join(" ").replace(/\D/g,"").includes(q.replace(/\D/g,"")))));
- $("#list").innerHTML=rows.length?listH(rows):`<p class="empty">${flt==="todo"?"확인할 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요."}</p>`;
+ const inV={todo:o=>o.status==="확인 전",late:o=>o.status==="확인 전"&&waitD(o)>=1,done:o=>o.status==="완료"&&baseTab(o)===packDay(),all:()=>true,cx:o=>o.status==="취소"}[flt];
+ const nT=ORD.filter(o=>o.status==="확인 전").length,nP=boxesOf(dayTab(Date.now())).n,cur=flt==="late"?"todo":flt;
+ $("#tabs").innerHTML=[["todo","입금 확인",nT,""],["done","오늘 포장",nP,"박스"],["all","전체 주문",0,""],["cx","취소",0,""]].map(([f,t,n,u])=>`<button type="button" data-f="${f}" class="${f===cur?"on":""}" aria-pressed="${f===cur}">${t}${n?`<span class="cnt">${n}${u?`<span class="sfx2">${u}</span>`:""}</span>`:""}</button>`).join("");
+ $("#qw").hidden=flt!=="all"&&flt!=="log";
+ if(flt==="log"){$("#types").innerHTML="";drawLog();return}
+ const V=flt==="late"?lateL():ORD.filter(inV);
+ $("#types").innerHTML=[["","전체"],...TYPES.map(t=>[t,t==="전화·문자"?"직접":t])].map(([t,l])=>{const n=t?V.filter(o=>o.type===t).length:V.length;return `<button type="button" class="chip${t===tab?" on":""}" data-t="${t}" aria-pressed="${t===tab}">${l}${n?" "+n:""}</button>`}).join("");
+ const q=$("#qw").hidden?"":onlyNo($("#q").value.trim());
+ const rows=V.filter(o=>(!tab||o.type===tab)&&(!q||[o.no,o.sn,o.sp,o.payer,o.grp,o.note,...o.lines.map(l=>[l.rn,l.rp||"",l.addr||"",l.item||""].join(" "))].join(" ").includes(q)||(/^[\d-]{4,}$/.test(q)&&[o.sp,...o.lines.map(l=>l.rp||"")].join(" ").replace(/\D/g,"").includes(q.replace(/\D/g,"")))));
+ const other=tab&&V.length?` 다른 종류에는 ${V.length}건 있어요.`:"";
+ $("#list").innerHTML=rows.length?listH(rows):`<p class="empty">${q?"찾는 주문이 없어요. 오래된 주문은 위의 '주문 검색'에서 찾아 주세요.":(flt==="todo"?"입금을 확인할 주문이 없어요.":flt==="late"?"하루 넘게 입금을 기다리는 주문이 없어요.":flt==="done"?"이날 결제 확인한 주문이 없어요.":flt==="cx"?"취소된 주문이 없어요.":"주문이 없어요.")+other}</p>`;
 }
 function card(o){
  const ok=o.status==="완료",d=new Date(o.at),hm=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
  const ca=o.confirmedAt?new Date(o.confirmedAt):null;
  const byDest={};o.lines.forEach(l=>(byDest[l.d]=byDest[l.d]||{rn:l.rn,rp:l.rp,addr:l.addr,zip:l.zip,memo:l.memo,items:[]}).items.push([l.item,l.qty]));
  const isCx=o.status==="취소";
- const top=t=>`<div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span>${SR||flt==="late"?`<span class="tag">${esc(TLABEL[o.type]||o.type)}</span>`:""}${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${t}</span></div>
+ const top=t=>`<div class="top"><span class="no">${esc(o.no)}</span><span class="at">${hm}</span><span class="tag">${esc(TLABEL[o.type]||o.type)}</span>${o.grp?`<span class="tag">${esc(o.grp)}</span>`:""}<span class="st">${t}</span></div>
  <div class="pn"><b>${o.payer?`입금자 ${esc(o.payer)}`:esc(o.sn)}</b><span class="tot">${o.type==="단체"?"정가 ":""}${won(o.total)}</span></div>
  <div class="fx who"><span class="k">보내는 분</span><span class="v">${esc(o.sn)} ${tel(o.sp)}</span></div>`;
  const G=Object.values(byDest),dest=G.map((x,i)=>`<div class="fx"><span class="k">받는 곳${G.length>1?" "+(i+1):""}</span><div class="v">${esc(x.rn)}${x.rp?` ${tel(x.rp)}`:""}${x.items.map(t=>`<div>${itemH(t[0],t[1])}</div>`).join("")}<div class="ad">${esc(x.addr)}${x.memo?` · 메모: ${esc(x.memo)}`:""}</div>${!isCx&&!ok&&!x.zip?`<div class="nz">확인 안 된 주소예요. 맞는지 보고 '고치기'로 확인해 주세요.</div>`:""}</div></div>`).join("");
@@ -592,8 +604,9 @@ function card(o){
 $("#list").addEventListener("click",e=>{const r=e.target.closest(".rs button[data-r]");if(r&&CX){CX.reason=r.dataset.r;if(CX.reason!=="기타")CX.etc="";draw();if(CX.reason==="기타"){const i=$("#cxEtc");if(i)i.focus()}}});
 $("#list").addEventListener("change",e=>{if(!CX)return;if(e.target.id==="cxDel")CX.del=e.target.checked;if(e.target.id==="cxRef")CX.refund=e.target.checked});
 $("#list").addEventListener("input",e=>{if(CX&&e.target.id==="cxEtc")CX.etc=e.target.value});
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;sure="";ED=null;if(flt==="late"){setFlt("todo");return}draw()}});
-document.querySelector(".bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setFlt(b.dataset.f)});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){tab="";PKT="";CX=null;setFlt(b.dataset.f)}});
+$("#types").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;sure="";ED=null;CX=null;draw()}});
+$("#logBtn").onclick=()=>{document.querySelector("details.more").open=false;if(VIEW!=="home"){showView("home");if(VIEW!=="home")return}$("#linkP").hidden=true;CX=null;setFlt("log");window.scrollTo(0,0)};
 $("#q").addEventListener("input",()=>draw());
 const onlyNo=t=>{const m=t.match(/(?:^|\D)(\d{6}-\d{3,})(?!\d)/);return m?m[1]:t};
 async function searchAll(again){const raw=$("#sq").value.trim(),q=again?SRQ:onlyNo(raw);if(!again&&q!==raw)$("#sq").value=q;if(q.length<2){if(!again)$("#msg").textContent="두 글자 이상 적어주세요.";return}SRQ=q;const g=$("#sqGo");g.disabled=true;g.textContent="찾는 중…";
@@ -603,7 +616,6 @@ $("#sqGo").onclick=()=>searchAll();
 $("#sq").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)searchAll()});
 const ACTS=["결제 확인","확인 취소","주문 취소","복구","롯데에 올림","최종 금액","주문 고침","송장 다시 넣음","설정 변경"];
 async function drawLog(){
- $("#tabs").innerHTML="";
  if(!LOG){$("#list").innerHTML=`<p class="empty">확인 기록을 불러오는 중…</p>`;try{LOG=await run("staffLog",PIN,300)}catch(er){$("#list").innerHTML=`<p class="empty">불러오지 못했어요. ${esc(er.message||"")}</p>`;return}if(flt!=="log")return}
  const q=$("#q").value.trim();
  const L=LOG.filter(x=>!q||[x.who,x.act,x.no,x.sn,x.d].join(" ").includes(q));
@@ -615,11 +627,11 @@ $("#list").addEventListener("input",e=>{if(e.target.dataset.fin)FIN[e.target.dat
 $("#list").addEventListener("change",e=>{if(e.target.id==="whoSet"){setWho(e.target.value);$("#msg").textContent=WHO?`이제부터 기록에 "${WHO}"(으)로 남아요.`:""}});
 /* 결제 확인 뒤: 무엇을 확인했는지 보여주고 바로 되돌릴 수 있게 */
 let okNo="";
-function okShow(no,o){okNo=no;const el=$("#okm");el.innerHTML=`<span>✓ <b>${esc(no)}</b> ${esc(o.sn||"")} 님 ${won(o.total)} 결제 확인했어요. '완료' 목록과 롯데송장 파일에 들어갔어요.</span>${o.no?msgBtn(o,"paid","입금 확인 문자"):""}<button type="button" id="okUndo">되돌리기</button>`;okOpen()}
+function okShow(no,o){okNo=no;const el=$("#okm");el.innerHTML=`<span>✓ <b>${esc(no)}</b> ${esc(o.sn||"")} 님 ${won(o.total)} 결제 확인했어요. '오늘 포장'과 롯데송장 파일에 들어갔어요.</span>${o.no?msgBtn(o,"paid","입금 확인 문자"):""}<button type="button" id="okUndo">되돌리기</button>`;okOpen()}
 function okOpen(){const el=$("#okm");el.insertAdjacentHTML("beforeend",`<button type="button" id="okX">닫기</button>`);el.hidden=false}
 function okHide(){okNo="";$("#okm").hidden=true}
 $("#okm").addEventListener("click",async e=>{if(e.target.id==="okX"){okHide();return}if(e.target.id!=="okUndo"||!okNo)return;const b=e.target;b.disabled=true;b.textContent="되돌리는 중…";
- try{await run("staffSetPaid",PIN,okNo,false,WHO);const n=okNo;okHide();LOG=null;await load();if(SR)await searchAll(true);$("#msg").textContent="";$("#okm").innerHTML=`<span>↩ ${esc(n)} 결제 확인을 되돌렸어요. 다시 '확인 전' 목록에 있어요.</span>`;okOpen()}
+ try{await run("staffSetPaid",PIN,okNo,false,WHO);const n=okNo;okHide();LOG=null;await load();if(SR)await searchAll(true);$("#msg").textContent="";$("#okm").innerHTML=`<span>↩ ${esc(n)} 결제 확인을 되돌렸어요. 다시 '입금 확인' 목록에 있어요.</span>`;okOpen()}
  catch(er){warnMsg("되돌리지 못했어요. "+(er.message||""));b.disabled=false;b.textContent="되돌리기"}});
 $("#list").addEventListener("click",async e=>{
  const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,no=b.dataset.n;
@@ -658,13 +670,13 @@ $("#list").addEventListener("click",async e=>{
 function showPhone(on){
  if(on&&VIEW==="search")showView("home");
  $("#phoneOpen").hidden=on;$("#phoneP").hidden=!on;document.body.classList.toggle("pgwide",on);
- if(on){tab="전화·문자";draw()}
+ if(on){tab="전화·문자";flt="todo";draw()}
  try{localStorage.setItem("staffPhoneOpen",on?"1":"")}catch(e){}
 }
 try{if(window.PG_DRAFT||localStorage.getItem("staffPhoneOpen")==="1")setTimeout(()=>showPhone(true),0)}catch(e){}
 $("#phoneOpen").onclick=()=>{$("#phoneMsg").hidden=true;showPhone(true)};
 $("#phoneClose").onclick=()=>showPhone(false);
-window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 아래 '직접 작성' 목록에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;$("#phoneP").scrollIntoView({block:"start"});tab="전화·문자";load()};
+window.staffPhoneDone=(no,boxes,tot)=>{$("#phoneMsg").textContent=`주문 ${no} 저장됐어요 (${boxes||""}박스 · ${won(tot)}). 아래 '입금 확인' 목록에 들어갔어요. 바로 다음 주문을 적으면 돼요.`;$("#phoneMsg").hidden=false;$("#phoneP").scrollIntoView({block:"start"});tab="전화·문자";flt="todo";load()};
 if(PIN)login(PIN);
 }
 document.addEventListener("click",e=>{const d=document.querySelector("details.more");if(d&&d.open&&!d.contains(e.target))d.open=false});
